@@ -91,12 +91,13 @@ body.dark-mode #dashboard #stHome .st-chip.on{background:#22615D;color:#fff}
 /* keep the Reports page light when the app is in dark mode, like the dashboard */
 body.dark-mode #reports{background:#fff;color:#1f2a29}
 
-/* Dashboard font: the app-wide serif rule in style.css (!important) was overriding the Lexend the Books dashboard uses.
-   Scoped to #dashboard only, so every other page keeps the app font. Icons (<i>) are left alone. */
-#dashboard,#dashboard *:not(i):not(svg):not(svg *){font-family:'Lexend','Inter',system-ui,-apple-system,'Segoe UI',sans-serif!important}
-#dashboard .bx-head h1{font-size:28px!important;line-height:1.2!important;font-weight:600!important}
-#dashboard .bx-head p{font-size:13px!important}
-#dashboard #stSwitch button{font-size:13px!important;font-weight:500!important}
+/* Dashboard font: follows the Appearance settings (--app-font / --app-fs) set in script.js.
+   Lexend is only the default when the user has not picked a font. Icons (<i>) and svg are left alone.
+   Pinned sizes are expressed relative to --app-fs (14px = .875rem base) so the size setting scales them too. */
+#dashboard,#dashboard *:not(i):not(svg):not(svg *){font-family:var(--app-font,'Lexend','Inter',system-ui,-apple-system,'Segoe UI',sans-serif)!important}
+#dashboard .bx-head h1{font-size:calc(var(--app-fs,.875rem)*2)!important;line-height:1.2!important;font-weight:600!important}
+#dashboard .bx-head p{font-size:calc(var(--app-fs,.875rem)*.93)!important}
+#dashboard #stSwitch button{font-size:calc(var(--app-fs,.875rem)*.93)!important;font-weight:500!important}
 
 /* ---------- Developer Dashboard: same bento grid as the Books Platform Overview ---------- */
 #dashboard #stHome .st-quick{margin-bottom:16px}
