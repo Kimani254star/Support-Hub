@@ -162,7 +162,10 @@
     return true;
   }
   function mountHome(tries) {
-    if ($('crHome')) return; var dash = $('dashboard'); if (!dash) return;
+    /* dashboard enquiries card removed; the Contact requests page is unchanged */
+    var old = $('crHome'); if (old) old.remove();
+    return;
+    var dash = $('dashboard'); if (!dash) return;
     var sw = $('stSwitch'), hdr = dash.querySelector('h1'); hdr = hdr && hdr.closest('#dashboard > div');
     if (!sw && tries < 6) return setTimeout(function () { mountHome(tries + 1); }, 300);   /* wait briefly for the Studio switch */
     var el = document.createElement('div'); el.id = 'crHome'; el.addEventListener('click', onClick);
