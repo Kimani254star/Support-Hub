@@ -2382,13 +2382,13 @@ function acxDashExtras(range){
     var nu = devSeries(users, range, "registered"), sales = devSeries(done, range, "date", function(p){ return calculateInvoiceAmount(p); });
     set("dashNewUsers", nu.reduce(function(t2, b){ return t2 + b.count; }, 0));
     if (typeof Chart === "undefined") return;
-    [["dashNewUsersChart", nu.map(function(b){ return b.count; }), nu, "rgba(255,255,255,.85)", true],
-     ["dashSalesBars", sales.map(function(b){ return b.value; }), sales, "rgba(147,197,253,.9)", false]].forEach(function(d){
+    [["dashNewUsersChart", nu.map(function(b){ return b.count; }), nu, "#22615D", true],
+     ["dashSalesBars", sales.map(function(b){ return b.value; }), sales, "#5fa8a3", false]].forEach(function(d){
         var c = document.getElementById(d[0]); if (!c) return; if (acxDashCharts[d[0]]) acxDashCharts[d[0]].destroy();
         acxDashCharts[d[0]] = new Chart(c, { type: "bar", data: { labels: d[2].map(function(b){ return b.label; }), datasets: [{ data: d[1], backgroundColor: d[3], borderRadius: 4 }] },
             options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
                        scales: d[4] ? { x: { display: false }, y: { display: false, beginAtZero: true } }
-                                    : { x: { grid: { display: false }, ticks: { color: "rgba(255,255,255,.6)", maxTicksLimit: 10 } }, y: { beginAtZero: true, grid: { color: "rgba(255,255,255,.1)" }, ticks: { color: "rgba(255,255,255,.6)", maxTicksLimit: 4 } } } } });
+                                    : { x: { grid: { display: false }, ticks: { color: "#6b7573", maxTicksLimit: 10 } }, y: { beginAtZero: true, grid: { color: "rgba(14,43,41,.08)" }, ticks: { color: "#6b7573", maxTicksLimit: 4 } } } } });
     });
 }
 
@@ -2422,12 +2422,12 @@ function loadDashboard(){
             dashboardChartRef = new Chart(canvas, {
                 type: "line",
                 data: { labels: rev.map(b => b.label),
-                        datasets: [{ label: "Revenue (KES)", data: rev.map(b => b.value), borderColor: "#ffffff", borderWidth: 2,
-                                     backgroundColor: devGradient(canvas, "#ffffff"), fill: true, tension: 0.4, pointRadius: 0, pointHoverRadius: 5 }] },
+                        datasets: [{ label: "Revenue (KES)", data: rev.map(b => b.value), borderColor: "#22615D", borderWidth: 2,
+                                     backgroundColor: devGradient(canvas, "#22615D"), fill: true, tension: 0.4, pointRadius: 0, pointHoverRadius: 5 }] },
                 options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
                            plugins: { legend: { display: false } },
-                           scales: { x: { grid: { display: false }, ticks: { color: "rgba(255,255,255,.6)", maxTicksLimit: 8 } },
-                                     y: { beginAtZero: true, grid: { color: "rgba(255,255,255,0.1)" }, ticks: { color: "rgba(255,255,255,.6)", maxTicksLimit: 5 } } } }
+                           scales: { x: { grid: { display: false }, ticks: { color: "#6b7573", maxTicksLimit: 8 } },
+                                     y: { beginAtZero: true, grid: { color: "rgba(14,43,41,.08)" }, ticks: { color: "#6b7573", maxTicksLimit: 5 } } } }
             });
             acxDashExtras(months);
         }
