@@ -90,3 +90,10 @@ body.dark-mode #dashboard #stHome .st-chip.on{background:#22615D;color:#fff}
 @media(max-width:800px){#reports .rp-body{flex-direction:column}#reports .rp-side{width:100%;flex:none}}
 /* keep the Reports page light when the app is in dark mode, like the dashboard */
 body.dark-mode #reports{background:#fff;color:#1f2a29}
+
+/* Dashboard font: the app-wide serif rule in style.css (!important) was overriding the Lexend the Books dashboard uses.
+   Scoped to #dashboard only, so every other page keeps the app font. Icons (<i>) are left alone. */
+#dashboard,#dashboard *:not(i):not(svg):not(svg *){font-family:'Lexend','Inter',system-ui,-apple-system,'Segoe UI',sans-serif!important}
+#dashboard .bx-head h1{font-size:28px!important;line-height:1.2!important;font-weight:600!important}
+#dashboard .bx-head p{font-size:13px!important}
+#dashboard #stSwitch button{font-size:13px!important;font-weight:500!important}
