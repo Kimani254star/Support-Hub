@@ -920,7 +920,7 @@
     (S.charts || []).forEach(function (c) { try { c.destroy(); } catch (e) { } }); S.charts = [];
     if (!$('stCh1')) return;
     if (typeof Chart === 'undefined') { ['stCh1', 'stCh2', 'stCh3', 'stCh4'].forEach(function (id) { var c = $(id); if (c) c.parentNode.innerHTML = '<p class="st-mut">Charts library not loaded.</p>'; }); return; }
-    var dark = document.body.classList.contains('dark-mode'), tc = dark ? '#cbd5e1' : '#4b5563', gc = dark ? '#1c2f2d' : '#e5e7eb';
+    var dark = false, tc = dark ? '#cbd5e1' : '#4b5563', gc = dark ? '#1c2f2d' : '#e5e7eb';
     var base = function (extra) { return Object.assign({ responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: tc, boxWidth: 12 } } } }, extra || {}); };
     var axes = function (o) { return { x: Object.assign({ ticks: { color: tc, maxRotation: 0, autoSkip: true }, grid: { color: gc } }, o && o.x), y: Object.assign({ beginAtZero: true, ticks: { color: tc }, grid: { color: gc } }, o && o.y) }; };
     var empty = function (id, msg) { var c = $(id); if (c) c.parentNode.innerHTML = '<p class="st-mut" style="padding:20px 0;text-align:center">' + msg + '</p>'; };
