@@ -2241,48 +2241,118 @@ function drawAnalyticsCharts(users, companies, payments, websites){
 }
 
 let reportState = {
-    users: { name: 'Users', desc: 'System users report', format: 'PDF / Excel', generated: '-', email: 'users-reports@acaciabooks.com' },
-    companies: { name: 'Companies', desc: 'Registered companies', format: 'PDF / Excel', generated: '-', email: 'companies-reports@acaciabooks.com' },
-    payments: { name: 'Payments', desc: 'Revenue and payments', format: 'PDF / Excel', generated: '-', email: 'finance-reports@acaciabooks.com' },
-    websites: { name: 'Websites', desc: 'Installed websites', format: 'PDF / Excel', generated: '-', email: 'dev-reports@acaciabooks.com' },
-    analytics: { name: 'Analytics', desc: 'Business analytics', format: 'PDF / Excel', generated: '-', email: 'analytics-reports@acaciabooks.com' },
-    backup: { name: 'System Backup', desc: 'Backup summary', format: 'PDF', generated: '-', email: 'admin-reports@acaciabooks.com' }
+    users: { name: 'Users', desc: 'System users report', format: 'PDF / Excel', generated: '-', email: 'users-reports@acaciabooks.com', cat: 'business', by: 'System Generated' },
+    companies: { name: 'Companies', desc: 'Registered companies', format: 'PDF / Excel', generated: '-', email: 'companies-reports@acaciabooks.com', cat: 'business', by: 'System Generated' },
+    payments: { name: 'Payments', desc: 'Revenue and payments', format: 'PDF / Excel', generated: '-', email: 'finance-reports@acaciabooks.com', cat: 'business', by: 'System Generated' },
+    websites: { name: 'Websites', desc: 'Installed websites', format: 'PDF / Excel', generated: '-', email: 'dev-reports@acaciabooks.com', cat: 'platform', by: 'System Generated' },
+    analytics: { name: 'Analytics', desc: 'Business analytics', format: 'PDF / Excel', generated: '-', email: 'analytics-reports@acaciabooks.com', cat: 'platform', by: 'System Generated' },
+    backup: { name: 'System Backup', desc: 'Backup summary', format: 'PDF', generated: '-', email: 'admin-reports@acaciabooks.com', cat: 'platform', by: 'System Generated' }
 };
+
+const REPORT_CATS = { business: 'Business Reports', platform: 'Platform Reports' };
+let reportUI = { cat: 'all', tab: 'all', q: '', open: { business: true, platform: false }, sel: {} };
+
+function rpEsc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function rpLoad(k, d) { try { return JSON.parse(localStorage.getItem(k) || '') || d; } catch (e) { return d; } }
+function rpSave(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function rpFavs() { return rpLoad('acx_report_favs', []); }
+function rpVisits() { return rpLoad('acx_report_visited', {}); }
+function rpMarkVisited(key) { const v = rpVisits(); v[key] = new Date().toISOString(); rpSave('acx_report_visited', v); }
+function rpFmtDate(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso); if (isNaN(d)) return '-';
+    return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).replace(' at ', ', ');
+}
+function toggleReportFav(key, ev) {
+    if (ev) ev.stopPropagation();
+    const f = rpFavs(), i = f.indexOf(key);
+    if (i >= 0) f.splice(i, 1); else f.push(key);
+    rpSave('acx_report_favs', f);
+    renderReports();
+}
+function toggleReportCat(cat) { reportUI.open[cat] = !reportUI.open[cat]; reportUI.cat = cat; reportUI.tab = 'all'; renderReports(); }
+function setReportTab(tab) { reportUI.tab = tab; if (tab === 'fav') reportUI.cat = 'all'; renderReports(); }
+function reportSelect(key, on) { if (on) reportUI.sel[key] = true; else delete reportUI.sel[key]; }
+function rpVisibleKeys() {
+    const favs = rpFavs(), q = (reportUI.q || '').trim().toLowerCase();
+    return Object.keys(reportState).filter(k => {
+        const r = reportState[k];
+        if (reportUI.tab === 'fav' && favs.indexOf(k) < 0) return false;
+        if (reportUI.cat !== 'all' && reportUI.cat !== 'fav' && r.cat !== reportUI.cat) return false;
+        if (q && (r.name + ' ' + (REPORT_CATS[r.cat] || '') + ' ' + (r.desc || '')).toLowerCase().indexOf(q) < 0) return false;
+        return true;
+    });
+}
+function exportReportsCSV() {
+    const visits = rpVisits();
+    let keys = Object.keys(reportUI.sel).filter(k => reportState[k]);
+    if (!keys.length) keys = rpVisibleKeys();
+    const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const rows = [['Report Name', 'Category', 'Created By', 'Last Visited'].map(q).join(',')];
+    keys.forEach(k => { const r = reportState[k]; rows.push([r.name, REPORT_CATS[r.cat] || '', r.by || '', rpFmtDate(visits[k])].map(q).join(',')); });
+    const blob = new Blob([rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'reports.csv';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 
 let reportDownloads = 0;
 
 function renderReports() {
     const tbody = document.getElementById("reportsTable");
     if (!tbody) return;
+    const favs = rpFavs(), visits = rpVisits(), all = Object.keys(reportState);
 
-    tbody.innerHTML = "";
+    // sidebar
+    const side = document.getElementById("rpSide");
+    if (side) {
+        let sh = `<div class="rp-cat rp-fav ${reportUI.tab === 'fav' ? 'on' : ''}" onclick="setReportTab('fav')"><span class="rp-star">&#9733;</span><span class="rp-cn">Favorites</span></div>`;
+        Object.keys(REPORT_CATS).forEach(c => {
+            const keys = all.filter(k => reportState[k].cat === c), open = !!reportUI.open[c];
+            sh += `<div class="rp-cat ${reportUI.cat === c && reportUI.tab !== 'fav' ? 'on' : ''}" onclick="toggleReportCat('${c}')"><span class="rp-arrow">${open ? '&#9660;' : '&#9654;'}</span><span class="rp-cn">${REPORT_CATS[c]}</span><span class="rp-count">(${keys.length})</span></div>`;
+            if (open) keys.forEach(k => {
+                sh += `<div class="rp-sub" onclick="previewReport('${k}')"><span class="rp-folder">&#128193;</span><span class="rp-cn">${rpEsc(reportState[k].name)}</span><span class="rp-sstar ${favs.indexOf(k) >= 0 ? 'on' : ''}" title="Favorite" onclick="toggleReportFav('${k}', event)">${favs.indexOf(k) >= 0 ? '&#9733;' : '&#9734;'}</span></div>`;
+            });
+        });
+        side.innerHTML = sh;
+    }
 
-    Object.keys(reportState).forEach(key => {
-        const r = reportState[key];
-        tbody.innerHTML += `
-            <tr>
-                <td class="p-3 border font-medium">${r.name}</td>
-                <td class="p-3 border text-gray-600">${r.desc}</td>
-                <td class="p-3 border text-gray-500">${r.generated}</td>
-                <td class="p-3 border text-sm">${r.format}</td>
-                <td class="p-3 border text-right">
-                    <button class="bg-blue-900 text-white px-2 py-1 text-xs rounded hover:bg-blue-700 mr-1" onclick="generateReport('${key}')">Generate</button>
-                    <button class="bg-blue-900 text-white px-2 py-1 text-xs rounded hover:bg-gray-900 mr-1" onclick="previewReport('${key}')">Preview</button>
-                    <button class="bg-blue-900 text-white px-2 py-1 text-xs rounded hover:bg-amber-700 mr-1" onclick="editReportModal('${key}')">Edit</button>
-                    <button class="bg-blue-900 text-white px-2 py-1 text-xs rounded hover:bg-purple-700 mr-1" onclick="emailReport('${key}')">Email</button>
-                    <button class="bg-blue-900 text-white px-2 py-1 text-xs rounded hover:bg-red-700" onclick="deleteReport('${key}')">Delete</button>
+    // tabs
+    const tabs = document.getElementById("rpTabs");
+    if (tabs) {
+        const favCount = all.filter(k => favs.indexOf(k) >= 0).length;
+        tabs.innerHTML = `<button type="button" class="rp-tab ${reportUI.tab === 'fav' ? 'on' : ''}" onclick="setReportTab('fav')">&#9733; Favorites (${favCount})</button><button type="button" class="rp-tab ${reportUI.tab !== 'fav' ? 'on' : ''}" onclick="reportUI.cat='all';setReportTab('all')">All reports</button>`;
+    }
+
+    // rows
+    const keys = rpVisibleKeys();
+    if (!keys.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="rp-empty">${reportUI.tab === 'fav' ? 'No favorite reports yet. Click the star next to a report to add it.' : 'No reports match.'}</td></tr>`;
+    } else {
+        tbody.innerHTML = keys.map(key => {
+            const r = reportState[key];
+            return `<tr>
+                <td class="rp-name"><input type="checkbox" ${reportUI.sel[key] ? 'checked' : ''} onchange="reportSelect('${key}', this.checked)"><span class="rp-folder">&#128193;</span><a href="javascript:void(0)" onclick="previewReport('${key}')">${rpEsc(r.name)}</a></td>
+                <td>${rpEsc(REPORT_CATS[r.cat] || '-')}</td>
+                <td>${rpEsc(r.by || 'System Generated')}</td>
+                <td>${rpFmtDate(visits[key])}</td>
+                <td class="rp-acts">
+                    <button type="button" onclick="generateReport('${key}')">Generate</button>
+                    <button type="button" onclick="editReportModal('${key}')">Edit</button>
+                    <button type="button" onclick="emailReport('${key}')">Email</button>
+                    <button type="button" class="del" onclick="deleteReport('${key}')">Delete</button>
                 </td>
-            </tr>
-        `;
-    });
+            </tr>`;
+        }).join('');
+    }
 
-    document.getElementById("reportCount").textContent = Object.keys(reportState).length;
+    document.getElementById("reportCount").textContent = all.length;
 }
 
 function generateReport(key) {
     if (!reportState[key]) return;
     const timestamp = new Date().toLocaleString();
     reportState[key].generated = timestamp;
+    rpMarkVisited(key);
 
     document.getElementById("lastReport").textContent = timestamp;
     reportDownloads++;
@@ -2295,6 +2365,7 @@ function generateReport(key) {
 function previewReport(key) {
     const r = reportState[key];
     if (!r) return;
+    rpMarkVisited(key); renderReports();
     alert(`Report Preview:\n\nName: ${r.name}\nDescription: ${r.desc}\nFormat: ${r.format}\nLast Generated: ${r.generated}\nTarget Email: ${r.email}`);
 }
 

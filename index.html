@@ -1413,89 +1413,22 @@ body.dark-mode #dashboard.page{background-color:#f6f6f4!important}
 </div>
 </div>
 <div class="page" id="reports">
-<h1 class="text-2xl font-bold">Reports Center</h1>
-<p class="my-2 text-gray-500">Generate, view and export business reports.</p>
-<div class="flex flex-wrap gap-2 mb-4">
-<button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition" onclick="generateReport('users')">👥 Users Report</button>
-<button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition" onclick="generateReport('companies')">🏢 Companies Report</button>
-<button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition" onclick="generateReport('payments')">💰 Payments Report</button>
-<button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition" onclick="generateReport('websites')">🌐 Websites Report</button>
-<button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition" onclick="generateReport('analytics')">📊 Analytics Report</button>
-<button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition" onclick="generateReport('backup')">💾 Backup Report</button>
-</div>
-<div class="cards">
-<div class="card">
-<h2>Total Reports</h2>
-<h1 id="reportCount">6</h1>
-</div>
-<div class="card">
-<h2>Last Generated</h2>
-<h1 id="lastReport">Never</h1>
-</div>
-<div class="card">
-<h2>Downloads</h2>
-<h1 id="reportDownloads">0</h1>
-</div>
-<div class="card">
-<h2>Export Format</h2>
-<h1 class="text-lg">PDF / Excel / CSV</h1>
-</div>
-</div>
-<table class="w-full mt-4 border-collapse bg-white">
-<thead>
-<tr>
-<th>Report</th>
-<th>Description</th>
-<th>Generated</th>
-<th>Format</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody id="reportsTable">
-<tr>
-<td>Users</td>
-<td>System users report</td>
-<td>-</td>
-<td>PDF / Excel</td>
-<td><button class="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm transition" onclick="generateReport('users')">Generate</button></td>
-</tr>
-<tr>
-<td>Companies</td>
-<td>Registered companies</td>
-<td>-</td>
-<td>PDF / Excel</td>
-<td><button class="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm transition" onclick="generateReport('companies')">Generate</button></td>
-</tr>
-<tr>
-<td>Payments</td>
-<td>Revenue and payments</td>
-<td>-</td>
-<td>PDF / Excel</td>
-<td><button class="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm transition" onclick="generateReport('payments')">Generate</button></td>
-</tr>
-<tr>
-<td>Websites</td>
-<td>Installed websites</td>
-<td>-</td>
-<td>PDF / Excel</td>
-<td><button class="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm transition" onclick="generateReport('websites')">Generate</button></td>
-</tr>
-<tr>
-<td>Analytics</td>
-<td>Business analytics</td>
-<td>-</td>
-<td>PDF / Excel</td>
-<td><button class="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm transition" onclick="generateReport('analytics')">Generate</button></td>
-</tr>
-<tr>
-<td>System Backup</td>
-<td>Backup summary</td>
-<td>-</td>
-<td>PDF</td>
-<td><button class="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm transition" onclick="generateReport('backup')">Generate</button></td>
-</tr>
-</tbody>
-</table>
+  <div class="rp-top"><h1 class="rp-title">Reports</h1><button type="button" class="rp-export" onclick="exportReportsCSV()">&#x2B07; Export CSV</button></div>
+  <div class="rp-total"><small>REPORTS</small><b>Total Reports: <span id="reportCount">0</span></b></div>
+  <div class="rp-search"><span class="rp-mag">&#x1F50D;</span><input id="reportSearch" type="search" placeholder="Search Reports&hellip;" oninput="reportUI.q=this.value;renderReports()"></div>
+  <div class="rp-body">
+    <aside class="rp-side" id="rpSide"></aside>
+    <section class="rp-main">
+      <div class="rp-tabs" id="rpTabs"></div>
+      <div class="rp-tablewrap">
+        <table class="rp-table">
+          <thead><tr><th>Report Name</th><th>Category</th><th>Created By</th><th>Last Visited</th><th class="rp-act-h">Actions</th></tr></thead>
+          <tbody id="reportsTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <span id="lastReport" hidden>Never</span><span id="reportDownloads" hidden>0</span>
 </div>
 <div class="page p-4 sm:p-6 w-full bg-gray-50 min-h-screen" id="notifications">
     <div class="flex flex-col md:flex-row md:items-center md:justify-between border-b border-gray-200 pb-5 mb-6">

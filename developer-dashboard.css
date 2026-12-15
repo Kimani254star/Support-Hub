@@ -40,3 +40,53 @@ body.dark-mode #dashboard #stHome .st-stat b.r{color:#dc2626}
 body.dark-mode #dashboard #stHome .st-chip{background:#eef3f2;color:#22615D}
 body.dark-mode #dashboard #stHome .st-chip.on{background:#22615D;color:#fff}
 @media(max-width:700px){#dashboard #stHome .st-charts,#dashboard #stHome .st-cols{grid-template-columns:1fr}}
+
+/* ---------- Reports page: category sidebar + table, same layout as Acacia Books Reports ---------- */
+#reports{background:#fff;color:#1f2a29;font-family:inherit;padding:0 8px 24px}
+#reports .rp-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+#reports .rp-title{font-size:15px;font-weight:600;margin:28px 0 0}
+#reports .rp-export{background:#fff;border:0;border-radius:0 0 8px 8px;box-shadow:0 1px 4px rgba(14,43,41,.15);padding:8px 14px;font-size:13px;cursor:pointer;color:#1f2a29}
+#reports .rp-export:hover{background:#f3f6f5}
+#reports .rp-total{width:220px;margin:0 auto 12px;background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(14,43,41,.12);text-align:center;padding:10px 12px}
+#reports .rp-total small{display:block;font-size:13px;letter-spacing:.06em;color:#6b7573}
+#reports .rp-total b{font-size:14px;font-weight:600;color:#4b5a58}
+#reports .rp-search{position:relative;margin-bottom:16px}
+#reports .rp-mag{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:12px;opacity:.5}
+#reports .rp-search input{width:100%;box-sizing:border-box;border:1px solid #e7e5e0;border-radius:10px;padding:10px 12px 10px 36px;font-size:13px;background:#fff;color:#1f2a29;box-shadow:0 1px 3px rgba(14,43,41,.06)}
+#reports .rp-body{display:flex;gap:0;align-items:flex-start}
+#reports .rp-side{width:220px;flex:0 0 220px;background:#fff;padding:6px 0 12px;font-size:13px}
+#reports .rp-cat,#reports .rp-sub{display:flex;align-items:center;gap:8px;cursor:pointer;border-bottom:1px solid #f0f1f0}
+#reports .rp-cat{padding:10px 10px;font-weight:600}
+#reports .rp-cat:hover,#reports .rp-sub:hover{background:#f6f8f7}
+#reports .rp-cat.on{background:#f0f6f5;color:#22615D}
+#reports .rp-fav{border-bottom:0;margin-bottom:4px}
+#reports .rp-star{color:#e6a700;font-size:15px}
+#reports .rp-arrow{font-size:9px;color:#4b5a58;width:10px}
+#reports .rp-cn{flex:1;min-width:0}
+#reports .rp-count{font-size:11px;font-weight:400;color:#6b7573}
+#reports .rp-sub{padding:8px 10px 8px 24px;font-weight:400}
+#reports .rp-folder{font-size:14px}
+#reports .rp-sstar{font-size:13px;color:#6b7573;padding:0 4px}
+#reports .rp-sstar.on{color:#e6a700}
+#reports .rp-main{flex:1;min-width:0;background:#f4f7fb;padding:14px 18px 18px;border-radius:4px}
+#reports .rp-tabs{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+#reports .rp-tab{background:#fff;border:1px solid #e7e5e0;border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer;color:#1f2a29}
+#reports .rp-tab.on{background:#fff4d6;border-color:#f0b429;font-weight:600}
+#reports .rp-tablewrap{overflow-x:auto}
+#reports .rp-table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+#reports .rp-table th{background:#eef3ee;text-align:left;font-weight:600;padding:8px;border-right:1px solid #e1e6e1;white-space:nowrap}
+#reports .rp-table td{padding:5px 8px;border-right:1px solid #eef0ee;white-space:nowrap}
+#reports .rp-table tbody tr:nth-child(even){background:#f4f7fb}
+#reports .rp-table tbody tr:hover{background:#eaf3f1}
+#reports .rp-name{display:flex;align-items:center;gap:6px}
+#reports .rp-name a{color:#1f2a29;text-decoration:none}
+#reports .rp-name a:hover{text-decoration:underline}
+#reports .rp-act-h{text-align:right}
+#reports .rp-acts{text-align:right}
+#reports .rp-acts button{background:#fff;border:1px solid #d7d5cf;border-radius:999px;padding:2px 10px;font-size:11px;cursor:pointer;color:#22615D;margin-left:4px}
+#reports .rp-acts button:hover{background:#eef5f4}
+#reports .rp-acts button.del{color:#b91c1c}
+#reports .rp-empty{text-align:center;color:#6b7573;padding:24px}
+@media(max-width:800px){#reports .rp-body{flex-direction:column}#reports .rp-side{width:100%;flex:none}}
+/* keep the Reports page light when the app is in dark mode, like the dashboard */
+body.dark-mode #reports{background:#fff;color:#1f2a29}
