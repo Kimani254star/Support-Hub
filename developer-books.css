@@ -1,0 +1,92 @@
+/* Developer panel -> Acacia Books look (app shell, dashboard tabs, page styling).
+   Loaded after style.css and the inline dashboard styles, so it wins. */
+:root{--bk-pri:#22615D;--bk-pri-d:#1A4B48;--bk-ink:#0E2B29;--bk-mute:#6b7573;--bk-line:#e7e5e0;--bk-bg:#f6f6f4;--bk-soft:#eef5f4}
+
+/* ---------- Sidebar ---------- */
+.sidebar{width:226px!important;min-width:226px!important;max-width:226px!important;border-right:0}
+.sidebar .logo{display:flex;align-items:center;gap:10px;padding:16px 16px;text-align:left;font-size:15px!important;font-weight:700;letter-spacing:0}
+.sidebar .logo img{width:34px!important;height:34px;margin:0!important;border-radius:8px;object-fit:contain}
+.sidebar ul{padding:12px 10px}
+.sidebar li{margin-bottom:2px}
+.sidebar button{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;font-size:14px;position:relative}
+.sidebar button .bk-ic{width:18px;text-align:center;font-size:14px;opacity:.9;flex:0 0 18px}
+.sidebar button.sb-active{font-weight:600}
+.sidebar button.sb-active::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--sb-text,#fff)}
+.sidebar li:last-child{margin-top:10px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--sb-text,#E7ECEB) 15%,transparent)}
+
+/* ---------- Top bar ---------- */
+.topbar{height:60px;gap:12px;padding:0 24px;box-shadow:0 1px 0 var(--bk-line)}
+.topbar #welcome{font-size:15px!important;font-weight:600;color:var(--bk-ink);white-space:nowrap}
+.topbar #role{margin-left:0}
+.bk-search{display:flex;align-items:center;gap:8px;background:var(--bk-bg);border:1px solid var(--bk-line);border-radius:999px;padding:6px 14px;width:min(340px,30vw);margin-left:18px}
+.bk-search i{color:var(--bk-mute);font-size:12px}
+.bk-search input{border:0;background:transparent;outline:0;width:100%;color:var(--bk-ink)}
+#themeToggleBtn{border-radius:999px!important;border-color:var(--bk-line)!important}
+
+/* ---------- Page chrome (all pages) ---------- */
+.page{background:var(--bk-bg)!important}
+.page:not(#dashboard) h1{font-size:22px!important;line-height:1.9rem!important;font-weight:600!important;color:var(--bk-ink)!important;letter-spacing:0!important}
+.page:not(#dashboard)>div:first-child{border-color:var(--bk-line)!important}
+.page:not(#dashboard) .bg-white{border-color:var(--bk-line)!important;border-radius:12px!important;box-shadow:0 1px 2px rgba(14,43,41,.05)!important}
+.page:not(#dashboard) .shadow-sm:hover,.page:not(#dashboard) .hover\:shadow-md:hover{box-shadow:0 4px 12px rgba(14,43,41,.08)!important}
+/* primary buttons / accents: blue -> Books teal */
+.page .bg-blue-600,.page .bg-blue-500,.page .bg-indigo-600{background-color:var(--bk-pri)!important;color:#fff!important}
+.page .bg-blue-600:hover,.page .hover\:bg-blue-700:hover,.page .hover\:bg-blue-600:hover{background-color:var(--bk-pri-d)!important}
+.page .bg-blue-100,.page .bg-blue-50{background-color:var(--bk-soft)!important}
+.page .text-blue-800,.page .text-blue-700,.page .text-blue-600,.page .text-blue-500{color:var(--bk-pri)!important}
+.page .border-blue-500,.page .border-blue-600{border-color:var(--bk-pri)!important}
+.page .focus\:ring-blue-100:focus,.page .focus\:ring-blue-500:focus{--tw-ring-color:rgba(34,97,93,.2)!important}
+.page input:focus,.page select:focus,.page textarea:focus{border-color:var(--bk-pri)!important;outline:0}
+/* tables: Zoho/Books list style */
+.page:not(#dashboard) table{width:100%;border-collapse:collapse}
+.page:not(#dashboard) thead th,.page:not(#dashboard) table th{background:#faf9f6!important;color:var(--bk-mute)!important;font-size:11px!important;font-weight:600!important;text-transform:uppercase;letter-spacing:.05em;padding:10px 14px!important;border-bottom:1px solid var(--bk-line)!important;text-align:left}
+.page:not(#dashboard) table td{padding:11px 14px!important;border-bottom:1px solid #f0eee9!important;color:var(--bk-ink)}
+.page:not(#dashboard) table tbody tr:hover{background:#f7faf9!important}
+.page:not(#dashboard) .divide-y>*+*{border-color:#f0eee9!important}
+
+/* ---------- Dashboard: tabs + KPI cards ---------- */
+#dashboard .bx-head{margin-bottom:10px}
+#dashboard .bx-head h1{font-size:22px;font-weight:600}
+.bk-tabs{display:flex;gap:4px;border-bottom:1px solid var(--bk-line);margin-bottom:18px}
+.bk-tabs button{background:none;border:0;padding:10px 18px;font-weight:600;color:var(--bk-mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+.bk-tabs button:hover{color:var(--bk-ink)}
+.bk-tabs button.on{color:var(--bk-pri);border-bottom-color:var(--bk-pri)}
+#dashboard .bx-card{border-radius:12px;box-shadow:0 1px 3px rgba(14,43,41,.06);padding:16px 18px}
+#dashboard .bx-lbl{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--bk-mute)}
+#dashboard .bx-num{font-size:26px}
+#dashboard .bx-tile,#dashboard .bx-new,#dashboard .bx-appr,#dashboard .bx-web,#dashboard .bx-sto{border-left:4px solid var(--bk-pri)}
+#dashboard .t2{border-left-color:#3b82f6}#dashboard .bx-appr{border-left-color:#d97706}#dashboard .t3{border-left-color:#16a34a}
+#dashboard .t4{border-left-color:#dc2626}#dashboard .bx-sto{border-left-color:#7c3aed}#dashboard .bx-web{border-left-color:#0891b2}
+#dashboard .bx-circle{border-radius:8px}
+
+/* Overview tab = KPI cards + latest ticket; Graphs tab = charts */
+#dashboard[data-tab="overview"] .bx-rev,
+#dashboard[data-tab="overview"] .bx-target,
+#dashboard[data-tab="overview"] .bx-sales,
+#dashboard[data-tab="overview"] .bx-new .bx-mini{display:none!important}
+#dashboard[data-tab="overview"] .bx-new{border-left-width:4px}
+#dashboard[data-tab="graphs"] .bx-team,
+#dashboard[data-tab="graphs"] .bx-tile,
+#dashboard[data-tab="graphs"] .bx-appr,
+#dashboard[data-tab="graphs"] .bx-web,
+#dashboard[data-tab="graphs"] .bx-sto,
+#dashboard[data-tab="graphs"] .bx-tick{display:none!important}
+#dashboard[data-tab="graphs"] .bx-new .bx-num,#dashboard[data-tab="graphs"] .bx-new .bx-lbl{display:block}
+#dashboard[data-tab="overview"] .bx-grid>.bx-card{grid-column:span 3!important;grid-row:auto!important}
+#dashboard[data-tab="overview"] .bx-grid>.bx-tick{grid-column:1/-1!important}
+#dashboard[data-tab="graphs"] .bx-grid>.bx-rev{grid-column:span 8!important;grid-row:auto!important}
+#dashboard[data-tab="graphs"] .bx-grid>.bx-target{grid-column:span 4!important;grid-row:auto!important}
+#dashboard[data-tab="graphs"] .bx-grid>.bx-new{grid-column:span 4!important;grid-row:auto!important}
+#dashboard[data-tab="graphs"] .bx-grid>.bx-sales{grid-column:span 8!important;grid-row:auto!important}
+@media(max-width:1000px){
+  #dashboard .bx-grid>.bx-card{grid-column:span 6!important}
+  #dashboard .bx-grid>.bx-rev,#dashboard .bx-grid>.bx-sales,#dashboard .bx-grid>.bx-tick{grid-column:1/-1!important}
+}
+@media(max-width:700px){
+  .sidebar{width:64px!important;min-width:64px!important;max-width:64px!important}
+  .sidebar .logo{justify-content:center;font-size:0!important;padding:14px 0}
+  .sidebar button{justify-content:center;font-size:0!important;padding:11px 0}
+  .sidebar button .bk-ic{font-size:16px;flex-basis:auto}
+  .bk-search{display:none}
+  #dashboard .bx-grid>.bx-card{grid-column:1/-1!important}
+}
