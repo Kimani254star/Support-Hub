@@ -89,13 +89,13 @@
   async function loadAll() {
     var f = await sb.from('acacia_studio_folders').select('*').order('name'); if (f.error) throw f.error;
     var p = await sb.from('acacia_studio_projects').select('*').order('name'); if (p.error) throw p.error;
-    var h = await sb.from('acacia_studio_history').select('*').order('created_at', { ascending: false }).limit(80); if (h.error) throw h.error;
+    var h = await sb.from('acacia_studio_history').select('*').order('created_at', { ascending: false }).limit(300); if (h.error) throw h.error;
     try { var fl = await fetchAll(function (a, b) { return sb.from('acacia_studio_files').select('project_id,size').order('id').range(a, b); }); S.sizes = {}; fl.forEach(function (r) { var x = S.sizes[r.project_id] || (S.sizes[r.project_id] = { n: 0, c: 0 }); x.n += Number(r.size) || 0; x.c++; }); } catch (e) { S.sizes = S.sizes || {}; }
     try {
-      var h2 = await sb.from('acacia_studio_history').select('project_id,kind,created_at').gte('created_at', new Date(Date.now() - 30 * 864e5).toISOString()).order('created_at', { ascending: false }).limit(1000); S.act = h2.data || [];
-      var c2 = await sb.from('acacia_studio_checks').select('project_id,ok,ms,checked_at').gte('checked_at', new Date(Date.now() - 14 * 864e5).toISOString()).limit(3000); S.chk = c2.data || [];
+      S.act = await fetchAll(function (a, b) { return sb.from('acacia_studio_history').select('project_id,kind,created_at').gte('created_at', new Date(Date.now() - 800 * 864e5).toISOString()).order('created_at', { ascending: false }).range(a, b); });
+      S.chk = await fetchAll(function (a, b) { return sb.from('acacia_studio_checks').select('project_id,ok,ms,checked_at').gte('checked_at', new Date(Date.now() - 400 * 864e5).toISOString()).order('checked_at', { ascending: false }).range(a, b); });
     } catch (e) { S.act = S.act || []; S.chk = S.chk || []; }
-    try { var c3 = await sb.from('acacia_studio_changes').select(CH_COLS).order('created_at', { ascending: false }).limit(60); S.changes = c3.data || []; } catch (e) { S.changes = S.changes || []; }
+    try { var c3 = await sb.from('acacia_studio_changes').select(CH_COLS).order('created_at', { ascending: false }).limit(400); S.changes = c3.data || []; } catch (e) { S.changes = S.changes || []; }
     S.folders = f.data || []; S.projects = p.data || []; S.history = h.data || []; S.loaded = true; S.err = null; S.loadedAt = Date.now();
   }
   async function loadFiles(pid, force) {
@@ -882,6 +882,24 @@
     }).join('') + '</tbody></table></div>' + (rows.length > 10 && !S.hall ? '<p style="margin-top:8px"><a class="st-lnk" data-h="showall">Show all ' + rows.length + ' projects</a> · <a class="st-lnk" data-h="all">Open in Studio →</a></p>' : '');
   }
   function renderHomeList() { var el = $('stHomeList'); if (el) el.innerHTML = homeListHtml(); Array.from(document.querySelectorAll('#stHome [data-h=chip]')).forEach(function (c) { c.classList.toggle('on', c.dataset.f === (S.hf || 'all')); }); }
+  /* ---- Developer Dashboard period filter (same presets as the other pages) ---- */
+  var DR_OPTS = [['this_fy', 'This financial year'], ['last_fy', 'Last financial year'], ['ytd', 'Year to date'], ['this_month', 'This month'], ['last_month', 'Last month'], ['this_quarter', 'This quarter'], ['last_quarter', 'Last quarter'], ['last_30', 'Last 30 days'], ['last_90', 'Last 90 days'], ['last_12m', 'Last 12 months'], ['this_week', 'This week'], ['today', 'Today'], ['all', 'All time'], ['custom', 'Custom range...']];
+  function drState() { return S.dr || (S.dr = { key: 'last_30', s: '', e: '' }); }
+  function drRange() {
+    var d = drState(), r = null;
+    if (d.key === 'all') return { start: new Date(0), end: new Date(Date.now() + 864e5 * 366), all: true };
+    if (d.key === 'custom') { if (d.s && d.e) r = { start: new Date(d.s + 'T00:00:00'), end: new Date(d.e + 'T23:59:59') }; }
+    else if (typeof window.acxPresetRange === 'function') r = window.acxPresetRange(d.key);
+    if (!r || r.start > r.end) { var t = new Date(); r = { start: new Date(t.getFullYear(), t.getMonth(), t.getDate() - 29), end: new Date(t.getFullYear(), t.getMonth(), t.getDate(), 23, 59, 59) }; }
+    return r;
+  }
+  function drLabel() { var d = drState(), o = DR_OPTS.filter(function (x) { return x[0] === d.key; })[0]; return d.key === 'custom' && d.s && d.e ? d.s + ' → ' + d.e : (o ? o[1] : 'Last 30 days').toLowerCase(); }
+  function inDr(iso, r) { var t = new Date(iso).getTime(); return t >= r.start.getTime() && t <= r.end.getTime(); }
+  function drBar() {
+    var d = drState();
+    return '<div class="st-quick" style="align-items:center"><span class="bx-lbl" style="margin-right:4px">Period</span><div class="bx-range"><select id="devDashRange" class="acx-select bx-sel">' + DR_OPTS.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === d.key ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
+      '<div id="devDashRangeCustom" class="acx-range-box" style="display:' + (d.key === 'custom' ? 'flex' : 'none') + '"><input type="date" id="devDashRangeStart" class="acx-date" value="' + esc(d.s) + '"><span class="acx-to">to</span><input type="date" id="devDashRangeEnd" class="acx-date" value="' + esc(d.e) + '"></div></div></div>';
+  }
   function renderHome() {
     var el = $('stHome'); if (!el) return;
     var T = '<div class="st-ch"><h3 style="font-size:18px">🛠 Developer Overview</h3></div>';
@@ -900,12 +918,12 @@
     var hp = document.querySelector('#dashboard p.mt-2'); if (hp && S.mode !== 'books') hp.textContent = hello + ' · ' + new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) + (S.projects.length ? ' · ' + S.projects.length + ' project' + (S.projects.length === 1 ? '' : 's') + ' under management' : '');
     var tone = down.length ? 'red' : mon.length ? 'green' : 'gray';
     var bt = down.length ? '⚠ ' + down.length + ' website' + (down.length === 1 ? ' is' : 's are') + ' offline: ' + down.map(function (p) { return esc(p.name); }).join(', ') : mon.length ? '✓ All ' + mon.length + ' monitored website' + (mon.length === 1 ? ' is' : 's are') + ' reachable' : 'No websites are being monitored yet. Add a live URL to a project to track uptime.';
-    var h = '<div class="st-quick">' + (canW() ? '<button class="st-b pri" data-h="newproj">＋ New project</button><button class="st-b" data-h="upzip">📦 Upload ZIP</button><button class="st-b" data-h="updir">🗂 Upload folder</button><button class="st-b" data-h="imp">⇩ Import from Website Manager</button>' : '') + '<button class="st-b" data-h="monitor">📡 Monitoring</button><button class="st-b" data-h="all">🛠 Open Studio</button></div>';
-    var nAct = (S.act || []).filter(function (x) { return Date.now() - new Date(x.created_at).getTime() < 30 * 864e5; }).length, nFiles = S.projects.reduce(function (a, p) { return a + sizeInfo(p).c; }, 0);
+    var R = drRange(), h = drBar();
+    var nAct = (S.act || []).filter(function (x) { return inDr(x.created_at, R); }).length, nFiles = S.projects.reduce(function (a, p) { return a + sizeInfo(p).c; }, 0);
     var tile = function (cls, lbl, val, sub, tn) { return '<div class="st-card bx-card dv-tile ' + cls + '"><span class="bx-lbl">' + lbl + '</span><div class="bx-num"' + (tn ? ' style="color:' + tn + '"' : '') + '>' + val + '</div><div class="bx-sub">' + sub + '</div></div>'; };
     h += '<div class="dv-grid">' +
       '<div class="st-card bx-card dv-status"><div class="bx-row"><span class="bx-lbl">Website status</span><span class="bx-chip">' + (avg != null ? avg + ' ms avg' : mon.length + ' monitored') + '</span></div><div class="dv-msg ' + tone + '">' + bt + '</div><div class="bx-sub">Last check ' + (last ? ago(last) : 'never') + ' · Updated ' + ago(new Date(S.loadedAt || Date.now()).toISOString()) + '</div><div class="st-ha">' + (mon.length ? '<button class="st-b sm" data-h="checkall">⟳ Check all now</button>' : '') + '<button class="st-b sm" data-h="refresh">↻ Refresh</button></div></div>' +
-      '<div class="st-card bx-card dv-act"><div class="bx-row"><span class="bx-lbl">Activity</span><span class="bx-chip">last 30 days</span></div><div class="bx-big">' + nAct + '</div><div class="bx-sub">Uploads, edits and deployments</div><div class="st-cv"><canvas id="stCh3"></canvas></div></div>' +
+      '<div class="st-card bx-card dv-act"><div class="bx-row"><span class="bx-lbl">Activity</span><span class="bx-chip">' + esc(drLabel()) + '</span></div><div class="bx-big">' + nAct + '</div><div class="bx-sub">Uploads, edits and deployments</div><div class="st-cv"><canvas id="stCh3"></canvas></div></div>' +
       tile('dv-t1', 'Total projects', S.projects.length, 'Under management') +
       tile('dv-t2', 'Online websites', live, 'Responding to checks', '#15803d') +
       '<div class="st-card bx-card dv-ring"><span class="bx-lbl">Projects by status</span><div class="st-cv"><canvas id="stCh1"></canvas></div></div>' +
@@ -914,16 +932,16 @@
       tile('dv-t3', 'Offline', down.length, 'Websites not responding', down.length ? '#dc2626' : '') +
       '<div class="st-card bx-card dv-size"><div class="bx-row"><span class="bx-lbl">Total size</span><span class="bx-chip">' + S.folders.length + ' folder' + (S.folders.length === 1 ? '' : 's') + '</span></div><div class="bx-big">' + fmtSize(total) + '</div><div class="bx-sub">' + nFiles + ' files across ' + S.projects.length + ' project' + (S.projects.length === 1 ? '' : 's') + '</div></div>' +
       tile('dv-t4', 'In development', dev, 'Projects being built', dev ? '#b45309' : '');
-    var al = attention(), dep = S.history.filter(function (x) { return x.kind === 'deploy'; }).slice(0, 5);
+    var al = attention(), dep = S.history.filter(function (x) { return x.kind === 'deploy' && inDr(x.created_at, R); }).slice(0, 5);
     h += '<div class="st-cols"><div class="st-card"><h3>Needs attention' + (al.length ? ' <span class="st-bd amber">' + al.length + '</span>' : '') + '</h3>' + (al.length ? '<ul class="st-hl">' + al.slice(0, 7).map(function (x) {
       return '<li><span class="st-dot ' + x.lvl + '"></span><div style="flex:1"><b>' + esc(x.p.name) + '</b><div class="st-mut">' + esc(x.msg) + '</div></div>' + (x.act === 'check' ? '<button class="st-b sm" data-h="check" data-id="' + x.p.id + '">Check</button>' : '') + '<button class="st-b sm" data-h="open" data-id="' + x.p.id + '" data-tab="' + (x.act === 'check' ? 'monitor' : 'files') + '">Open</button></li>';
     }).join('') + '</ul>' + (al.length > 7 ? '<p class="st-mut">+ ' + (al.length - 7) + ' more</p>' : '') : '<p class="st-mut">✅ Nothing needs attention right now.</p>') + '</div>' +
       '<div class="st-card"><h3>Recent deployments</h3>' + (dep.length ? '<ul class="st-hl">' + dep.map(function (x) { var pp = proj(x.project_id); return '<li><span class="st-k deploy">deploy</span><div><b>' + (pp ? esc(pp.name) : 'Project') + (x.version ? ' · v' + esc(x.version) : '') + '</b><div class="st-mut">' + esc(x.note || 'Deployment') + ' · ' + ago(x.created_at) + '</div></div></li>'; }).join('') + '</ul>' : '<p class="st-mut">No deployments logged yet. Use “Log deployment” in a project’s Monitor &amp; history tab after each release.</p>') + '</div></div>';
-    var chs = S.changes.filter(function (c) { return c.kind !== 'upload'; }).slice(0, 8), ups = S.changes.filter(function (c) { return c.kind === 'upload'; }).slice(0, 6);
-    var upHtml = ups.length ? changeList(ups, 'data-h', true) : (function () { var wf = S.projects.filter(function (p) { return sizeInfo(p).c; }).slice(0, 6); return wf.length ? '<ul class="st-hl">' + wf.map(function (p) { var z = sizeInfo(p); return '<li><span class="st-k created">site</span><div style="flex:1"><b>' + esc(p.name) + '</b><div class="st-mut">' + z.c + ' files · ' + fmtSize(z.n) + ' · updated ' + ago(p.updated_at) + '</div></div><button class="st-b sm" data-h="open" data-id="' + p.id + '" data-tab="files">Files</button></li>'; }).join('') + '</ul>' : '<p class="st-mut">No websites uploaded yet. Use Upload ZIP or Upload folder.</p>'; })();
+    var chs = S.changes.filter(function (c) { return c.kind !== 'upload' && inDr(c.created_at, R); }).slice(0, 8), ups = S.changes.filter(function (c) { return c.kind === 'upload' && inDr(c.created_at, R); }).slice(0, 6);
+    var upHtml = ups.length ? changeList(ups, 'data-h', true) : (function () { var wf = S.projects.filter(function (p) { return sizeInfo(p).c && inDr(p.updated_at, R); }).slice(0, 6); return wf.length ? '<ul class="st-hl">' + wf.map(function (p) { var z = sizeInfo(p); return '<li><span class="st-k created">site</span><div style="flex:1"><b>' + esc(p.name) + '</b><div class="st-mut">' + z.c + ' files · ' + fmtSize(z.n) + ' · updated ' + ago(p.updated_at) + '</div></div><button class="st-b sm" data-h="open" data-id="' + p.id + '" data-tab="files">Files</button></li>'; }).join('') + '</ul>' : '<p class="st-mut">No websites uploaded yet. Use Upload ZIP or Upload folder.</p>'; })();
     h += '<div class="st-cols"><div class="st-card"><h3>Code changes</h3>' + changeList(chs, 'data-h', true) + '</div><div class="st-card"><h3>Uploaded websites</h3>' + upHtml + '</div></div>';
     h += '<div class="st-card"><div class="st-ch"><h3>Projects</h3><input class="st-q" id="stHq" placeholder="Search projects…" value="' + esc(S.hq || '') + '"></div><div class="st-chips">' + [['all', 'All'], ['online', 'Online'], ['offline', 'Offline'], ['development', 'Development'], ['other', 'Live / other'], ['archived', 'Archived']].map(function (c) { return '<button class="st-chip" data-h="chip" data-f="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div><div id="stHomeList"></div></div>';
-    h += '<div class="st-card"><h3>Recent activity</h3>' + historyList(S.history.slice(0, 8), true) + '</div>';
+    h += '<div class="st-card"><h3>Recent activity</h3>' + historyList(S.history.filter(function (x) { return inDr(x.created_at, R); }).slice(0, 8), true) + '</div>';
     h += '</div>';
     el.innerHTML = h; renderHomeList(); drawHomeCharts();
   }
@@ -946,21 +964,30 @@
     var sz = S.projects.map(function (p) { return { n: p.name, v: sizeInfo(p).n }; }).filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 8);
     if (!sz.length) empty('stCh2', 'No uploaded files yet. Projects that only use a live URL have no stored size.');
     else { var mb = sz[0].v >= 1048576, div = mb ? 1048576 : 1024, unit = mb ? 'MB' : 'KB'; mk('stCh2', { type: 'bar', data: { labels: sz.map(function (x) { return x.n.length > 16 ? x.n.slice(0, 15) + '…' : x.n; }), datasets: [{ label: 'Size (' + unit + ')', data: sz.map(function (x) { return +(x.v / div).toFixed(2); }), backgroundColor: '#22615D', borderRadius: 4 }] }, options: base({ indexAxis: 'y', plugins: { legend: { display: false } }, scales: axes() }) }); }
-    /* 3 activity, 30 days */
+    /* 3 activity within the selected period */
+    var R = drRange(), spanDays = R.all ? 9999 : Math.round((R.end - R.start) / 864e5) + 1, monthly = spanDays > 62;
+    var keyOf = function (dt) { return monthly ? dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) : dt.toLocaleDateString('en-CA'); };
+    var lblOf = function (dt) { return monthly ? dt.toLocaleDateString(undefined, { month: 'short', year: '2-digit' }) : dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); };
     var days = [], idx = {}, i;
-    for (i = 29; i >= 0; i--) { var dt = new Date(Date.now() - i * 864e5), k = dt.toLocaleDateString('en-CA'); idx[k] = days.length; days.push({ k: k, l: dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }), u: 0, e: 0, d: 0 }); }
-    var any = 0; (S.act || []).forEach(function (h) { var j = idx[new Date(h.created_at).toLocaleDateString('en-CA')]; if (j === undefined) return; any++; if (h.kind === 'deploy') days[j].d++; else if (h.kind === 'upload' || h.kind === 'created') days[j].u++; else if (h.kind !== 'status') days[j].e++; });
-    if (!any) empty('stCh3', 'No activity in the last 30 days.');
+    var mkBuckets = function (from, to) {
+      var c = new Date(from.getFullYear(), from.getMonth(), monthly ? 1 : from.getDate()), n = 0;
+      while (c <= to && n++ < 800) { var kk = keyOf(c); if (idx[kk] === undefined) { idx[kk] = days.length; days.push({ k: kk, l: lblOf(c), u: 0, e: 0, d: 0 }); } monthly ? c.setMonth(c.getMonth() + 1) : c.setDate(c.getDate() + 1); }
+    };
+    var inR = (S.act || []).filter(function (h) { return inDr(h.created_at, R); });
+    var from = R.all ? (inR.length ? new Date(Math.min.apply(null, inR.map(function (h) { return new Date(h.created_at).getTime(); }))) : new Date()) : R.start;
+    mkBuckets(from, R.all ? new Date() : (R.end > new Date() ? new Date() : R.end));
+    var any = 0; inR.forEach(function (h) { var j = idx[keyOf(new Date(h.created_at))]; if (j === undefined) return; any++; if (h.kind === 'deploy') days[j].d++; else if (h.kind === 'upload' || h.kind === 'created') days[j].u++; else if (h.kind !== 'status') days[j].e++; });
+    if (!any) empty('stCh3', 'No activity in this period.');
     else mk('stCh3', { type: 'bar', data: { labels: days.map(function (x) { return x.l; }), datasets: [{ label: 'Uploads', data: days.map(function (x) { return x.u; }), backgroundColor: '#3b82f6' }, { label: 'Edits', data: days.map(function (x) { return x.e; }), backgroundColor: '#f59e0b' }, { label: 'Deployments', data: days.map(function (x) { return x.d; }), backgroundColor: '#16a34a' }] }, options: base({ scales: { x: Object.assign(axes().x, { stacked: true }), y: Object.assign(axes().y, { stacked: true, ticks: { color: tc, precision: 0 } }) } }) });
-    /* 4 response time */
-    var chk = S.chk || [], ok = chk.filter(function (c) { return c.ok; });
-    if (!chk.length) empty('stCh4', 'No website checks yet. Add a live URL to a project and press “Check now” in Monitoring.');
+    /* 4 response time within the selected period */
+    var chk = (S.chk || []).filter(function (c) { return inDr(c.checked_at, R); }), ok = chk.filter(function (c) { return c.ok; });
+    if (!chk.length) empty('stCh4', 'No website checks in this period. Add a live URL to a project and press “Check now” in Monitoring.');
     else {
-      var up = Math.round(ok.length / chk.length * 1000) / 10, t4 = $('stCh4t'); if (t4) t4.textContent = 'Website response time · ' + up + '% uptime (14 days)';
-      var d14 = {}; ok.forEach(function (c) { var k = new Date(c.checked_at).toLocaleDateString('en-CA'); (d14[k] = d14[k] || []).push(c.ms || 0); });
+      var up = Math.round(ok.length / chk.length * 1000) / 10, t4 = $('stCh4t'); if (t4) t4.textContent = 'Website response time · ' + up + '% uptime (' + drLabel() + ')';
+      var d14 = {}, lb = {}; ok.forEach(function (c) { var dt = new Date(c.checked_at), k = keyOf(dt); lb[k] = lblOf(dt); (d14[k] = d14[k] || []).push(c.ms || 0); });
       var ks14 = Object.keys(d14).sort();
-      if (!ks14.length) empty('stCh4', 'All recent checks failed - no response times to chart.');
-      else mk('stCh4', { type: 'line', data: { labels: ks14.map(function (k) { return new Date(k + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }), datasets: [{ label: 'Average response (ms)', data: ks14.map(function (k) { return Math.round(d14[k].reduce(function (a, b) { return a + b; }, 0) / d14[k].length); }), borderColor: '#22615D', backgroundColor: 'rgba(34,97,93,.15)', fill: true, tension: .3, pointRadius: 3 }] }, options: base({ scales: axes() }) });
+      if (!ks14.length) empty('stCh4', 'All checks in this period failed - no response times to chart.');
+      else mk('stCh4', { type: 'line', data: { labels: ks14.map(function (k) { return lb[k]; }), datasets: [{ label: 'Average response (ms)', data: ks14.map(function (k) { return Math.round(d14[k].reduce(function (a, b) { return a + b; }, 0) / d14[k].length); }), borderColor: '#22615D', backgroundColor: 'rgba(34,97,93,.15)', fill: true, tension: .3, pointRadius: 3 }] }, options: base({ scales: axes() }) });
     }
   }
   async function homeRefresh(force) {
@@ -1022,7 +1049,7 @@
     ws.insertAdjacentElement('afterend', page);
     var dash = $('dashboard');
     if (dash && !$('stHome')) {
-      var home = document.createElement('div'); home.id = 'stHome'; home.className = 'st-scope'; home.style.marginBottom = '24px'; home.addEventListener('click', homeClick); home.addEventListener('input', function (e) { if (e.target.id === 'stHq') { S.hq = e.target.value; S.hall = false; renderHomeList(); } });
+      var home = document.createElement('div'); home.id = 'stHome'; home.className = 'st-scope'; home.style.marginBottom = '24px'; home.addEventListener('click', homeClick); home.addEventListener('change', function (e) { var id = e.target.id, d = drState(); if (id === 'devDashRange') { d.key = e.target.value; var cb = $('devDashRangeCustom'); if (cb) cb.style.display = d.key === 'custom' ? 'flex' : 'none'; if (d.key !== 'custom') renderHome(); else if (d.s && d.e) renderHome(); } else if (id === 'devDashRangeStart' || id === 'devDashRangeEnd') { d.s = ($('devDashRangeStart') || {}).value || ''; d.e = ($('devDashRangeEnd') || {}).value || ''; if (d.s && d.e) renderHome(); } }); home.addEventListener('input', function (e) { if (e.target.id === 'stHq') { S.hq = e.target.value; S.hall = false; renderHomeList(); } });
       var grid = dash.querySelector(':scope > .grid, :scope > .bx-grid');
       if (grid) grid.insertAdjacentElement('beforebegin', home);
       else dash.appendChild(home);
