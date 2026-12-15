@@ -4533,3 +4533,115 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
   });
   window.addEventListener('appinstalled', hide);
 })();
+
+
+/* ===== Date range presets for Payments, Support, Notifications and Logs filters ===== */
+/* Date range presets for Support Hub filters.
+   Adds a "This month / Last quarter / Custom range..." dropdown in front of each
+   existing "from to" date pair. The original inputs and their handlers are untouched. */
+(function () {
+  // First month of your financial year (1 = Jan ... 10 = Oct). Change if needed.
+  var FY_START_MONTH = 10;
+  var WEEK_STARTS_ON = 1; // 1 = Monday, 0 = Sunday
+
+  var PAIRS = [
+    { start: "startDateFilter",       end: "endDateFilter",       reset: "resetPaymentFilters" },
+    { start: "supportStartDate",      end: "supportEndDate",      reset: "resetSupportFilters" },
+    { start: "notificationStartDate", end: "notificationEndDate", reset: "resetNotificationFilters" },
+    { start: "logStartDate",          end: "logEndDate",          reset: "resetLogFilters" }
+  ];
+
+  var PRESETS = [
+    ["this_fy", "This financial year"], ["last_fy", "Last financial year"],
+    ["ytd", "Year to date"], ["this_month", "This month"], ["last_month", "Last month"],
+    ["this_quarter", "This quarter"], ["last_quarter", "Last quarter"],
+    ["last_30", "Last 30 days"], ["last_90", "Last 90 days"], ["last_12m", "Last 12 months"],
+    ["this_week", "This week"], ["today", "Today"], ["all", "All time"], ["custom", "Custom range..."]
+  ];
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function day(y, m, d) { return new Date(y, m, d); }
+
+  function fyStart(today, offset) {
+    var y = today.getFullYear();
+    if (today.getMonth() + 1 < FY_START_MONTH) y -= 1;
+    return day(y + (offset || 0), FY_START_MONTH - 1, 1);
+  }
+
+  function compute(key) {
+    var t = new Date(); t = day(t.getFullYear(), t.getMonth(), t.getDate());
+    var y = t.getFullYear(), m = t.getMonth(), s, e;
+    switch (key) {
+      case "this_fy":  s = fyStart(t, 0);  e = day(s.getFullYear() + 1, s.getMonth(), 0); break;
+      case "last_fy":  s = fyStart(t, -1); e = day(s.getFullYear() + 1, s.getMonth(), 0); break;
+      case "ytd":      s = fyStart(t, 0);  e = t; break;
+      case "this_month": s = day(y, m, 1);     e = day(y, m + 1, 0); break;
+      case "last_month": s = day(y, m - 1, 1); e = day(y, m, 0); break;
+      case "this_quarter": { var q = Math.floor(m / 3) * 3; s = day(y, q, 1); e = day(y, q + 3, 0); break; }
+      case "last_quarter": { var q2 = Math.floor(m / 3) * 3 - 3; s = day(y, q2, 1); e = day(y, q2 + 3, 0); break; }
+      case "last_30": s = day(y, m, t.getDate() - 29); e = t; break;
+      case "last_90": s = day(y, m, t.getDate() - 89); e = t; break;
+      case "last_12m": s = day(y - 1, m, t.getDate() + 1); e = t; break;
+      case "this_week": {
+        var diff = (t.getDay() - WEEK_STARTS_ON + 7) % 7;
+        s = day(y, m, t.getDate() - diff); e = day(s.getFullYear(), s.getMonth(), s.getDate() + 6); break;
+      }
+      case "today": s = t; e = t; break;
+      default: return null;
+    }
+    return { s: iso(s), e: iso(e) };
+  }
+
+  function fire(el) { el.dispatchEvent(new Event("change", { bubbles: true })); }
+
+  function enhance(p) {
+    var sEl = document.getElementById(p.start), eEl = document.getElementById(p.end);
+    if (!sEl || !eEl || sEl.dataset.presetDone) return;
+    sEl.dataset.presetDone = "1";
+    var box = sEl.parentElement;
+
+    var sel = document.createElement("select");
+    sel.className = "px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-500";
+    PRESETS.forEach(function (o) {
+      var op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op);
+    });
+    sel.value = "all";
+    box.parentNode.insertBefore(sel, box);
+
+    function sync() {
+      if (sel.value === "custom") { box.style.display = ""; return; }
+      box.style.display = "none"; // dates are hidden until "Custom range..." is chosen
+    }
+    function apply() {
+      var r = compute(sel.value);
+      if (sel.value === "custom") {
+        sync(); return; // keep whatever dates are in the boxes, user edits them
+      }
+      sEl.value = r ? r.s : "";
+      eEl.value = r ? r.e : "";
+      sync();
+      fire(sEl);
+    }
+    sel.addEventListener("change", apply);
+
+    // If the user picks dates by hand while a preset is active, switch to Custom.
+    [sEl, eEl].forEach(function (el) {
+      el.addEventListener("input", function () { if (sel.value !== "custom") { sel.value = "custom"; sync(); } });
+    });
+
+    // Reset button should also reset the dropdown.
+    var orig = window[p.reset];
+    if (typeof orig === "function") {
+      window[p.reset] = function () {
+        sel.value = "all"; sync();
+        return orig.apply(this, arguments);
+      };
+    }
+    sync();
+  }
+
+  function init() { PAIRS.forEach(enhance); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
