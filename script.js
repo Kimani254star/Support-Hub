@@ -2007,11 +2007,92 @@ function devBucketKey(dateLike){
     if (isNaN(d.getTime())) return null;
     return d.getFullYear() + "-" + d.getMonth();
 }
+
+/* ===== Shared date-range presets for the dashboard and analytics charts ===== */
+var ACX_FY_START_MONTH = 10;  // first month of the financial year (10 = October)
+var ACX_WEEK_STARTS_ON = 1;   // 1 = Monday, 0 = Sunday
+function acxPresetRange(key){
+    var t = new Date(); t = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+    var y = t.getFullYear(), m = t.getMonth(), s, e, q, fy;
+    function fyStart(off){ var yy = y; if (m + 1 < ACX_FY_START_MONTH) yy -= 1; return new Date(yy + off, ACX_FY_START_MONTH - 1, 1); }
+    switch (key){
+        case "this_fy": s = fyStart(0);  e = new Date(s.getFullYear() + 1, s.getMonth(), 0); break;
+        case "last_fy": s = fyStart(-1); e = new Date(s.getFullYear() + 1, s.getMonth(), 0); break;
+        case "ytd": s = fyStart(0); e = t; break;
+        case "this_month": s = new Date(y, m, 1); e = new Date(y, m + 1, 0); break;
+        case "last_month": s = new Date(y, m - 1, 1); e = new Date(y, m, 0); break;
+        case "this_quarter": q = Math.floor(m / 3) * 3; s = new Date(y, q, 1); e = new Date(y, q + 3, 0); break;
+        case "last_quarter": q = Math.floor(m / 3) * 3 - 3; s = new Date(y, q, 1); e = new Date(y, q + 3, 0); break;
+        case "last_30": s = new Date(y, m, t.getDate() - 29); e = t; break;
+        case "last_90": s = new Date(y, m, t.getDate() - 89); e = t; break;
+        case "last_12m": s = new Date(y - 1, m, t.getDate() + 1); e = t; break;
+        case "this_week": var diff = (t.getDay() - ACX_WEEK_STARTS_ON + 7) % 7;
+            s = new Date(y, m, t.getDate() - diff); e = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 6); break;
+        case "today": s = t; e = t; break;
+        default: return null;
+    }
+    return { start: s, end: new Date(e.getFullYear(), e.getMonth(), e.getDate(), 23, 59, 59) };
+}
+function acxToggleCustom(sel){
+    var box = document.getElementById(sel.id + "Custom");
+    if (box) box.style.display = (sel.value === "custom") ? "flex" : "none";
+}
+/* Returns {start,end} for a preset select (falls back to the last 12 months). */
+function acxResolveRange(selectId, recordLists){
+    var sel = document.getElementById(selectId), key = sel ? sel.value : "last_12m", r = null;
+    if (key === "custom"){
+        var a = document.getElementById(selectId + "Start"), b = document.getElementById(selectId + "End");
+        if (a && b && a.value && b.value){
+            r = { start: new Date(a.value + "T00:00:00"), end: new Date(b.value + "T23:59:59") };
+        }
+    } else if (key === "all"){
+        var min = null;
+        (recordLists || []).forEach(function(list){ (list || []).forEach(function(rec){
+            var d = new Date(rec && (rec.date || rec.registered || rec.createdAt));
+            if (!isNaN(d.getTime()) && (!min || d < min)) min = d;
+        }); });
+        var now = new Date();
+        r = { start: min || new Date(now.getFullYear() - 1, now.getMonth(), 1), end: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59) };
+    } else {
+        r = acxPresetRange(key);
+    }
+    if (!r || r.start > r.end) r = acxPresetRange("last_12m");
+    return r;
+}
+function acxRangeBuckets(range){
+    var out = [], days = Math.round((new Date(range.end.getFullYear(), range.end.getMonth(), range.end.getDate()) - new Date(range.start.getFullYear(), range.start.getMonth(), range.start.getDate())) / 86400000) + 1;
+    if (days <= 62){
+        out.daily = true;
+        for (var i = 0; i < days; i++){
+            var d = new Date(range.start.getFullYear(), range.start.getMonth(), range.start.getDate() + i);
+            out.push({ key: d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate(),
+                       label: d.toLocaleDateString(undefined, { day: "numeric", month: "short" }), value: 0, count: 0 });
+        }
+    } else {
+        var d2 = new Date(range.start.getFullYear(), range.start.getMonth(), 1);
+        while (d2 <= range.end){
+            out.push({ key: d2.getFullYear() + "-" + d2.getMonth(),
+                       label: d2.toLocaleDateString(undefined, { month: "short", year: "2-digit" }), value: 0, count: 0 });
+            d2 = new Date(d2.getFullYear(), d2.getMonth() + 1, 1);
+        }
+    }
+    return out;
+}
+
 function devSeries(records, months, dateField, valueFn){
-    const buckets = devMonthBuckets(months);
+    var isRange = months && typeof months === "object";
+    const buckets = isRange ? acxRangeBuckets(months) : devMonthBuckets(months);
     const index = new Map(buckets.map(b => [b.key, b]));
     (records || []).forEach(r => {
-        const k = devBucketKey(r && (r[dateField] || r.date || r.registered || r.createdAt));
+        const raw = r && (r[dateField] || r.date || r.registered || r.createdAt);
+        let k;
+        if (isRange){
+            const d = new Date(raw);
+            if (isNaN(d.getTime()) || d < months.start || d > months.end) return;
+            k = buckets.daily ? (d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate()) : (d.getFullYear() + "-" + d.getMonth());
+        } else {
+            k = devBucketKey(raw);
+        }
         const b = k ? index.get(k) : null;
         if (!b) return;
         b.count++;
@@ -2048,7 +2129,7 @@ function drawAnalyticsCharts(users, companies, payments, websites){
     if(usersChart) usersChart.destroy();
     if(websiteChart) websiteChart.destroy();
 
-    const months = parseInt(document.getElementById("analyticsRange")?.value || "12", 10);
+    const months = acxResolveRange("analyticsRange", [payments, users, companies, supportTickets]);
 
     const completed = (payments || []).filter(p => p.status === "Completed");
     const revSeries = devSeries(completed, months, "date", p => calculateInvoiceAmount(p));
@@ -2256,8 +2337,7 @@ function loadDashboard(){
     
     if (typeof Chart !== "undefined") {
         if (dashboardChartRef) { dashboardChartRef.destroy(); dashboardChartRef = null; }
-        const rangeVal = document.getElementById("dashboardChartRange")?.value || "";
-        const months = /3/.test(rangeVal) ? 3 : /6/.test(rangeVal) ? 6 : 12;
+        const months = acxResolveRange("dashboardChartRange", [payments, users, companies]);
         const canvas = document.getElementById("dashboardChart");
         if (canvas) {
             const rev = devSeries(payments.filter(p => p.status === "Completed"), months, "date", p => calculateInvoiceAmount(p));
@@ -4532,116 +4612,4 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
     (document.body || document.documentElement).appendChild(btn);
   });
   window.addEventListener('appinstalled', hide);
-})();
-
-
-/* ===== Date range presets for Payments, Support, Notifications and Logs filters ===== */
-/* Date range presets for Support Hub filters.
-   Adds a "This month / Last quarter / Custom range..." dropdown in front of each
-   existing "from to" date pair. The original inputs and their handlers are untouched. */
-(function () {
-  // First month of your financial year (1 = Jan ... 10 = Oct). Change if needed.
-  var FY_START_MONTH = 10;
-  var WEEK_STARTS_ON = 1; // 1 = Monday, 0 = Sunday
-
-  var PAIRS = [
-    { start: "startDateFilter",       end: "endDateFilter",       reset: "resetPaymentFilters" },
-    { start: "supportStartDate",      end: "supportEndDate",      reset: "resetSupportFilters" },
-    { start: "notificationStartDate", end: "notificationEndDate", reset: "resetNotificationFilters" },
-    { start: "logStartDate",          end: "logEndDate",          reset: "resetLogFilters" }
-  ];
-
-  var PRESETS = [
-    ["this_fy", "This financial year"], ["last_fy", "Last financial year"],
-    ["ytd", "Year to date"], ["this_month", "This month"], ["last_month", "Last month"],
-    ["this_quarter", "This quarter"], ["last_quarter", "Last quarter"],
-    ["last_30", "Last 30 days"], ["last_90", "Last 90 days"], ["last_12m", "Last 12 months"],
-    ["this_week", "This week"], ["today", "Today"], ["all", "All time"], ["custom", "Custom range..."]
-  ];
-
-  function pad(n) { return n < 10 ? "0" + n : "" + n; }
-  function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
-  function day(y, m, d) { return new Date(y, m, d); }
-
-  function fyStart(today, offset) {
-    var y = today.getFullYear();
-    if (today.getMonth() + 1 < FY_START_MONTH) y -= 1;
-    return day(y + (offset || 0), FY_START_MONTH - 1, 1);
-  }
-
-  function compute(key) {
-    var t = new Date(); t = day(t.getFullYear(), t.getMonth(), t.getDate());
-    var y = t.getFullYear(), m = t.getMonth(), s, e;
-    switch (key) {
-      case "this_fy":  s = fyStart(t, 0);  e = day(s.getFullYear() + 1, s.getMonth(), 0); break;
-      case "last_fy":  s = fyStart(t, -1); e = day(s.getFullYear() + 1, s.getMonth(), 0); break;
-      case "ytd":      s = fyStart(t, 0);  e = t; break;
-      case "this_month": s = day(y, m, 1);     e = day(y, m + 1, 0); break;
-      case "last_month": s = day(y, m - 1, 1); e = day(y, m, 0); break;
-      case "this_quarter": { var q = Math.floor(m / 3) * 3; s = day(y, q, 1); e = day(y, q + 3, 0); break; }
-      case "last_quarter": { var q2 = Math.floor(m / 3) * 3 - 3; s = day(y, q2, 1); e = day(y, q2 + 3, 0); break; }
-      case "last_30": s = day(y, m, t.getDate() - 29); e = t; break;
-      case "last_90": s = day(y, m, t.getDate() - 89); e = t; break;
-      case "last_12m": s = day(y - 1, m, t.getDate() + 1); e = t; break;
-      case "this_week": {
-        var diff = (t.getDay() - WEEK_STARTS_ON + 7) % 7;
-        s = day(y, m, t.getDate() - diff); e = day(s.getFullYear(), s.getMonth(), s.getDate() + 6); break;
-      }
-      case "today": s = t; e = t; break;
-      default: return null;
-    }
-    return { s: iso(s), e: iso(e) };
-  }
-
-  function fire(el) { el.dispatchEvent(new Event("change", { bubbles: true })); }
-
-  function enhance(p) {
-    var sEl = document.getElementById(p.start), eEl = document.getElementById(p.end);
-    if (!sEl || !eEl || sEl.dataset.presetDone) return;
-    sEl.dataset.presetDone = "1";
-    var box = sEl.parentElement;
-
-    var sel = document.createElement("select");
-    sel.className = "px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-500";
-    PRESETS.forEach(function (o) {
-      var op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op);
-    });
-    sel.value = "all";
-    box.parentNode.insertBefore(sel, box);
-
-    function sync() {
-      if (sel.value === "custom") { box.style.display = ""; return; }
-      box.style.display = "none"; // dates are hidden until "Custom range..." is chosen
-    }
-    function apply() {
-      var r = compute(sel.value);
-      if (sel.value === "custom") {
-        sync(); return; // keep whatever dates are in the boxes, user edits them
-      }
-      sEl.value = r ? r.s : "";
-      eEl.value = r ? r.e : "";
-      sync();
-      fire(sEl);
-    }
-    sel.addEventListener("change", apply);
-
-    // If the user picks dates by hand while a preset is active, switch to Custom.
-    [sEl, eEl].forEach(function (el) {
-      el.addEventListener("input", function () { if (sel.value !== "custom") { sel.value = "custom"; sync(); } });
-    });
-
-    // Reset button should also reset the dropdown.
-    var orig = window[p.reset];
-    if (typeof orig === "function") {
-      window[p.reset] = function () {
-        sel.value = "all"; sync();
-        return orig.apply(this, arguments);
-      };
-    }
-    sync();
-  }
-
-  function init() { PAIRS.forEach(enhance); }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
-  else init();
 })();
