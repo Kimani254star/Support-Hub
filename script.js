@@ -356,6 +356,7 @@ let websites = JSON.parse(localStorage.getItem(WEBSITE_KEY) || "null") || [];
 function saveWebsites(){ localStorage.setItem(WEBSITE_KEY, JSON.stringify(websites)); }
 
 function showLogin(){
+    try { var re = localStorage.getItem("hubRememberEmail"), ue = document.getElementById("username"), rc = document.getElementById("rememberMe"); if (re && ue && !ue.value) { ue.value = re; if (rc) rc.checked = true; } } catch(e){}
     document.getElementById("homePage").classList.add("hidden");
     document.getElementById("loginPage").classList.remove("hidden");
     document.body.classList.remove("home-mode");
@@ -402,6 +403,7 @@ async function login() {
       var roleLabel = { hub_admin: "Administrator", hub_viewer: "Viewer (read-only)", hub_accounts: "Accounts", hub_support: "Customer Care" }[role] || "Viewer (read-only)";
       const session = { email: user.email, role: roleLabel, hubRole: role, fullName: fullName, loginTime: new Date().toISOString() };
       localStorage.setItem("developerSession", JSON.stringify(session));
+      try { var rm = document.getElementById("rememberMe"); if (rm && rm.checked) localStorage.setItem("hubRememberEmail", u); else localStorage.removeItem("hubRememberEmail"); } catch(e){}
       document.getElementById("welcome").textContent = `Welcome, ${fullName}`;
       document.getElementById("role").textContent = roleLabel;
       document.getElementById("loginPage").classList.add("hidden");

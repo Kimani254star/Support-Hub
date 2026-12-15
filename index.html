@@ -570,14 +570,24 @@ body.dark-mode #dashboard.page{background-color:#f6f6f4!important}
 
 
 <div class="login-page hidden" id="loginPage">
+<div class="lp-shell">
+<div class="lp-left">
+<div class="lp-brand"><img src="dvlp-logo.png" alt="" class="lp-logo"><span>Spear Tech dvlp</span></div>
+<h2 class="lp-welcome">WELCOME BACK</h2>
+<p class="lp-tag">YOUR SUPPORT TEAM, IN ONE PLACE</p>
+<p class="lp-copy">Tickets, customers and payments stay where you left them. Sign in and pick up the next task.</p>
+<span class="lp-orb lp-orb1"></span><span class="lp-orb lp-orb2"></span>
+</div>
 <div class="login-card">
 <h1>Developer Login</h1>
 <p class="login-sub">Sign in to manage your app</p>
 <input id="username" placeholder="Email" autocomplete="username">
 <input id="password" type="password" placeholder="Password">
+<label class="lp-remember"><input type="checkbox" id="rememberMe"><span>Remember me</span></label>
 <button id="loginBtn" onclick="login()">Sign In</button>
 <div id="error">Invalid Username or Password</div>
 <button onclick="showHome()" style="background:none;color:#6b7573;font-weight:500;font-size:13px;margin-top:6px;padding:6px;">&larr; Back to site</button>
+</div>
 </div>
 </div>
 <div id="app" class="hidden">
