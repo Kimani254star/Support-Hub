@@ -985,10 +985,10 @@
   function setMode(m, save) {
     var dash = $('dashboard'); if (!dash) return;
     if (save) localStorage.setItem('acacia_dash_mode', m);
-    S.mode = m; var dev = m === 'developer', cv = $('dashboardChart'), chart = cv && cv.closest('#dashboard > div'), grid = dash.querySelector(':scope > .grid'), rev = $('hubRevenueCard');
+    S.mode = m; var dev = m === 'developer', cv = $('dashboardChart'), chart = cv && cv.closest('#dashboard > div'), grid = dash.querySelector(':scope > .grid, :scope > .bx-grid'), rev = $('hubRevenueCard'), acts = dash.querySelector('.bx-actions');
     if ($('stHome')) $('stHome').style.display = dev ? '' : 'none';
-    [grid, chart, rev].forEach(function (el) { if (el) el.style.display = dev ? 'none' : ''; });
-    var h1 = dash.querySelector('h1'), p = dash.querySelector('p.mt-2');
+    [grid, chart, rev, acts].forEach(function (el) { if (el) el.style.display = dev ? 'none' : ''; });
+    var h1 = dash.querySelector('h1'), p = dash.querySelector('.bx-head p, p.mt-2');
     if (h1) h1.textContent = dev ? 'Developer Dashboard' : 'Books Platform Overview';
     if (p) p.textContent = dev ? 'Everything you build and run, in one place: your websites and applications, their status and size.' : 'Users, companies, revenue, support and usage across Acacia Books.';
     Array.from(document.querySelectorAll('#stSwitch button')).forEach(function (b) { b.classList.toggle('on', b.dataset.m === m); });
@@ -1012,7 +1012,7 @@
     var dash = $('dashboard');
     if (dash && !$('stHome')) {
       var home = document.createElement('div'); home.id = 'stHome'; home.className = 'st-scope'; home.style.marginBottom = '24px'; home.addEventListener('click', homeClick); home.addEventListener('input', function (e) { if (e.target.id === 'stHq') { S.hq = e.target.value; S.hall = false; renderHomeList(); } });
-      var grid = dash.querySelector(':scope > .grid');
+      var grid = dash.querySelector(':scope > .grid, :scope > .bx-grid');
       if (grid) grid.insertAdjacentElement('beforebegin', home);
       else dash.appendChild(home);
     }

@@ -1,0 +1,42 @@
+/* Developer view of the dashboard, styled to match the Books view (bx- cards).
+   Scoped to #dashboard #stHome so the Books view and every other page stay exactly as they were. */
+#dashboard #stHome{color:#0E2B29}
+#dashboard #stHome .st-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:16px}
+#dashboard #stHome .st-stat,
+#dashboard #stHome .st-card{background:#fff;border:1px solid #e7e5e0;border-radius:24px;padding:18px 20px;box-shadow:0 4px 14px rgba(14,43,41,.07);color:#0E2B29;min-width:0}
+#dashboard #stHome .st-stat span{display:block;font-size:13px;font-weight:500;color:#4b5a58;text-transform:none;letter-spacing:0}
+#dashboard #stHome .st-stat b{display:block;font-size:30px;font-weight:600;margin-top:8px;color:#0E2B29}
+#dashboard #stHome .st-stat b.g{color:#15803d}
+#dashboard #stHome .st-stat b.a{color:#b45309}
+#dashboard #stHome .st-stat b.r{color:#dc2626}
+#dashboard #stHome .st-card h3{font-size:13px;font-weight:500;color:#4b5a58;margin:0 0 8px}
+#dashboard #stHome .st-ch h3{margin:0}
+#dashboard #stHome .st-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px}
+#dashboard #stHome .st-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin-bottom:16px}
+#dashboard #stHome .st-cv{height:230px}
+#dashboard #stHome .st-banner{border-radius:24px;padding:14px 20px;margin-bottom:16px;box-shadow:0 4px 14px rgba(14,43,41,.07)}
+#dashboard #stHome .st-quick{gap:10px;margin-bottom:16px}
+#dashboard #stHome .st-b{border-radius:999px;border-color:#d7d5cf;color:#0E2B29;background:#fff}
+#dashboard #stHome .st-b:hover{background:#eef5f4}
+#dashboard #stHome .st-b.pri{background:#22615D;border-color:#22615D;color:#fff}
+#dashboard #stHome .st-b.pri:hover{background:#1A4B48}
+#dashboard #stHome .st-chips{margin:8px 0 12px}
+#dashboard #stHome .st-chip{background:#eef3f2;border-color:transparent;color:#22615D;font-weight:500;padding:4px 12px}
+#dashboard #stHome .st-chip.on{background:#22615D;color:#fff}
+#dashboard #stHome .st-q{border:1px solid #d7d5cf;border-radius:999px;padding:6px 14px;background:#fff;color:#0E2B29}
+#dashboard #stHome .st-t th{font-size:12px;font-weight:500;color:#4b5a58!important;border-bottom:1px solid #e7e5e0}
+#dashboard #stHome .st-t td{border-bottom:1px solid #eef0ee}
+/* Developer / Books switch: same pill look as the Books filters */
+#dashboard #stSwitch{border-radius:999px;background:#eef3f2;padding:3px}
+#dashboard #stSwitch button{border-radius:999px;color:#4b5a58}
+#dashboard #stSwitch button.on{background:#fff;color:#22615D;box-shadow:0 1px 3px rgba(14,43,41,.15)}
+/* keep light, like the Books view, when the app is in dark mode */
+body.dark-mode #dashboard #stHome .st-stat,
+body.dark-mode #dashboard #stHome .st-card{background:#fff;border-color:#e7e5e0;color:#0E2B29}
+body.dark-mode #dashboard #stHome .st-stat b{color:#0E2B29}
+body.dark-mode #dashboard #stHome .st-stat b.g{color:#15803d}
+body.dark-mode #dashboard #stHome .st-stat b.a{color:#b45309}
+body.dark-mode #dashboard #stHome .st-stat b.r{color:#dc2626}
+body.dark-mode #dashboard #stHome .st-chip{background:#eef3f2;color:#22615D}
+body.dark-mode #dashboard #stHome .st-chip.on{background:#22615D;color:#fff}
+@media(max-width:700px){#dashboard #stHome .st-charts,#dashboard #stHome .st-cols{grid-template-columns:1fr}}
