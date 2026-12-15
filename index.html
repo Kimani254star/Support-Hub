@@ -25,25 +25,30 @@
 .acx-to{color:#6b7280;font-size:14px}
 </style>
 <style id="acxGlassDashboard">
-/* Glass dashboard look (Overview) */
-#dashboard{background:radial-gradient(1100px 600px at 15% 0%,#59606b 0%,#2f343c 45%,#1b1e23 100%)!important;color:#e5e7eb;border-radius:0}
-#dashboard .bg-white,#dashboard .bg-gray-50,#dashboard .card{background:rgba(255,255,255,.08)!important;-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(255,255,255,.14)!important;border-radius:22px!important;box-shadow:0 10px 30px rgba(0,0,0,.28)!important;color:#e5e7eb;transition:transform .2s,background .2s}
-#dashboard .bg-white:hover{transform:translateY(-2px);background:rgba(255,255,255,.12)!important}
-#dashboard h1,#dashboard h2,#dashboard h3,#dashboard .text-gray-900,#dashboard .text-gray-800,#dashboard .text-gray-700{color:#fff!important}
-#dashboard .text-gray-600,#dashboard .text-gray-500,#dashboard .text-gray-400{color:rgba(255,255,255,.62)!important}
-#dashboard .text-emerald-600,#dashboard .text-green-600{color:#6ee7b7!important}
-#dashboard .text-indigo-600{color:#a5b4fc!important}#dashboard .text-purple-600{color:#d8b4fe!important}
-#dashboard .text-blue-600,#dashboard .text-blue-800{color:#93c5fd!important}#dashboard .text-amber-600{color:#fcd34d!important}
-#dashboard [class*="bg-"][class*="-50"]:not(.bg-gray-50),#dashboard .bg-blue-100{background:rgba(255,255,255,.12)!important}
-#dashboard .border-gray-200,#dashboard .border-gray-100,#dashboard .border-b{border-color:rgba(255,255,255,.12)!important}
-#dashboard select.px-3,#dashboard input.px-3,#dashboard select.acx-select,#dashboard .acx-date{background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:12px!important;box-shadow:none}
+#dashboard{background:radial-gradient(1100px 650px at 15% 0%,#5d6571 0%,#2f343c 45%,#1b1e23 100%)!important;color:#e5e7eb;font-family:'Lexend','Inter',system-ui,sans-serif}
+#dashboard .bx-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+#dashboard .bx-head h1{font-size:28px;font-weight:600;color:#fff}#dashboard .bx-head p{font-size:13px;color:rgba(255,255,255,.6);margin-top:4px}
+.bx-actions{display:flex;gap:10px}.bx-circle{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font-size:18px;cursor:pointer}
+.bx-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.bx-card{background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:18px 20px;box-shadow:0 12px 32px rgba(0,0,0,.3);color:#fff;min-width:0}
+.bx-lbl{font-size:13px;font-weight:500;color:rgba(255,255,255,.75)}.bx-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bx-chip{font-size:11px;background:rgba(255,255,255,.14);border-radius:999px;padding:3px 10px;color:#e5e7eb}
+.bx-big{font-size:34px;font-weight:600;margin-top:8px}.bx-num{font-size:30px;font-weight:600;margin-top:8px}
+.bx-sub{font-size:12px;color:rgba(255,255,255,.55);margin-top:4px}.bx-tt{font-size:16px;font-weight:600;margin-top:10px}
+.bx-chart{height:230px;margin-top:6px}.bx-chart.sm{height:170px}.bx-mini{height:70px;margin-top:6px}
+.bx-team{grid-column:1/4}.bx-rev{grid-column:4/10;grid-row:1/3}.t1{grid-column:10/13}.t2{grid-column:10/13}
+.bx-target{grid-column:1/4;grid-row:2/5}.bx-new{grid-column:4/7}.bx-appr{grid-column:7/10}.t3{grid-column:10/13}
+.bx-sales{grid-column:4/10}.t4{grid-column:10/13}.bx-web{grid-column:1/4}.bx-sto{grid-column:4/7}.bx-tick{grid-column:7/13}
+.bx-avatars{display:flex;margin-top:14px;flex-wrap:wrap}.bx-av{width:38px;height:38px;border-radius:50%;margin-right:-8px;border:2px solid #3a3f47;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff}
+.bx-ringwrap{position:relative;width:170px;height:170px;margin:18px auto 8px}.bx-ring{width:100%;height:100%}
+.bx-ring-bg{fill:none;stroke:rgba(255,255,255,.15);stroke-width:8}.bx-ring-fg{fill:none;stroke:#60a5fa;stroke-width:8;stroke-linecap:round;transition:stroke-dasharray .6s}
+.bx-ringtxt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.bx-ringtxt b{font-size:30px;font-weight:600}.bx-ringtxt small{font-size:11px;color:rgba(255,255,255,.6)}
+#dashboard .bx-sel{background-color:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important;border-radius:999px!important;padding:6px 34px 6px 12px!important;font-size:12px!important;min-width:0;box-shadow:none}
 #dashboard .acx-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")!important}
+#dashboard .acx-date{background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:10px!important;color-scheme:dark;font-size:12px}
 #dashboard option{color:#111827;background:#fff}
-#dashboard button.rounded-lg{border-radius:999px!important}
-#dashboard button.bg-blue-600{background:linear-gradient(135deg,#3b82f6,#6366f1)!important;border:0!important;color:#fff!important}
-#dashboard .acx-date{color-scheme:dark}
-#dashboard table,#dashboard thead,#dashboard tbody,#dashboard tr,#dashboard th,#dashboard td{background:transparent!important;border-color:rgba(255,255,255,.1)!important}
-#dashboard th{color:rgba(255,255,255,.6)!important}#dashboard td{color:#e5e7eb!important}
+@media(max-width:1000px){.bx-grid{grid-template-columns:1fr 1fr}.bx-card{grid-column:auto!important;grid-row:auto!important}.bx-rev,.bx-sales,.bx-tick{grid-column:1/-1!important}}
+@media(max-width:600px){.bx-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="home-mode">
@@ -592,115 +597,13 @@
 </main>
 </div>
 <div class="page active p-4 sm:p-6 w-full bg-gray-50 min-h-screen" id="dashboard">
-    <div id="hubRevenueCard" class="mb-6"></div>
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between border-b border-gray-200 pb-5 mb-6">
-        <div>
-            <div class="flex items-center gap-3">
-                <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Developer Dashboard</h1>
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                    <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-blue-500 animate-pulse"></span> Live System Status
-                </span>
-            </div>
-            <p class="mt-2 text-sm text-gray-500">Everything you build and run, in one place: your websites and applications, their status, and the customers, revenue and support behind them.</p>
-        </div>
-        <div class="flex flex-wrap gap-2.5 mt-4 md:mt-0">
-            <button class="inline-flex items-center justify-center bg-blue-600 text-white font-medium text-sm px-4 py-2.5 rounded-lg shadow-sm hover:bg-blue-700 focus:ring-4 focus:ring-blue-100 transition-all cursor-pointer" onclick="renderDashboard()">
-                <span class="mr-2">🔄</span> Sync Metrics
-            </button>
-            <button class="inline-flex items-center justify-center bg-white text-gray-700 font-medium text-sm px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 focus:ring-4 focus:ring-gray-100 transition-all cursor-pointer" onclick="exportDashboardReport()">
-                <span class="mr-2">📥</span> Download Summary
-            </button>
-        </div>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-8">
-        <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm transition-all hover:shadow-md hover:border-blue-300">
-            <div class="flex justify-between items-start">
-                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Total Users</span>
-                <span class="p-1.5 bg-blue-50 text-blue-600 rounded-lg text-xs">👥</span>
-            </div>
-            <div class="mt-3 flex items-baseline justify-between">
-                <span class="text-2xl font-bold text-gray-900" id="totalUsers">0</span>
-            </div>
-            <p class="text-xs text-emerald-600 mt-2 flex items-center gap-1 font-medium">
-                <span>↑ Active accounts</span>
-            </p>
-        </div>
-
-        <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm transition-all hover:shadow-md hover:border-indigo-300">
-            <div class="flex justify-between items-start">
-                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Companies</span>
-                <span class="p-1.5 bg-indigo-50 text-indigo-600 rounded-lg text-xs">🏢</span>
-            </div>
-            <div class="mt-3 flex items-baseline justify-between">
-                <span class="text-2xl font-bold text-gray-900" id="totalCompanies">0</span>
-            </div>
-            <p class="text-xs text-indigo-600 mt-2 flex items-center gap-1 font-medium">
-                <span>Tenants registered</span>
-            </p>
-        </div>
-
-        <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm transition-all hover:shadow-md hover:border-purple-300">
-            <div class="flex justify-between items-start">
-                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Websites</span>
-                <span class="p-1.5 bg-purple-50 text-purple-600 rounded-lg text-xs">🌐</span>
-            </div>
-            <div class="mt-3 flex items-baseline justify-between">
-                <span class="text-2xl font-bold text-gray-900" id="totalWebsites">0</span>
-            </div>
-            <p class="text-xs text-purple-600 mt-2 flex items-center gap-1 font-medium">
-                <span>Active portals</span>
-            </p>
-        </div>
-
-        <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm transition-all hover:shadow-md hover:border-emerald-300">
-            <div class="flex justify-between items-start">
-                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Revenue</span>
-                <span class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg text-xs">💰</span>
-            </div>
-            <div class="mt-3 flex items-baseline justify-between">
-                <span class="text-2xl font-bold text-emerald-600" id="totalRevenue">KES 0</span>
-            </div>
-            <p class="text-xs text-emerald-600 mt-2 flex items-center gap-1 font-medium">
-                <span>Gross earnings</span>
-            </p>
-        </div>
-
-        <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm transition-all hover:shadow-md hover:border-amber-300">
-            <div class="flex justify-between items-start">
-                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Support Tickets</span>
-                <span class="p-1.5 bg-amber-50 text-amber-600 rounded-lg text-xs">🎫</span>
-            </div>
-            <div class="mt-3 flex items-baseline justify-between">
-                <span class="text-2xl font-bold text-amber-600" id="totalTickets">0</span>
-            </div>
-            <p class="text-xs text-amber-600 mt-2 flex items-center gap-1 font-medium">
-                <span>Open requests</span>
-            </p>
-        </div>
-
-        <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm transition-all hover:shadow-md hover:border-rose-300">
-            <div class="flex justify-between items-start">
-                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Storage Used</span>
-                <span class="p-1.5 bg-rose-50 text-rose-600 rounded-lg text-xs">💾</span>
-            </div>
-            <div class="mt-3 flex items-baseline justify-between">
-                <span class="text-2xl font-bold text-gray-900" id="storageUsed">0 MB</span>
-            </div>
-            <p class="text-xs text-gray-500 mt-2 flex items-center gap-1 font-medium">
-                <span>Database / Media</span>
-            </p>
-        </div>
-    </div>
-
-    <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-4 mb-4">
-            <div>
-                <h2 class="text-lg font-bold text-gray-900">Analytics & Activity Trends</h2>
-                <p class="text-xs text-gray-500">Visualizing platform interactions, active user growth, and transaction throughput.</p>
-            </div>
-            <div class="flex items-center gap-2">
-                <select id="dashboardChartRange" onchange="acxToggleCustom(this);updateDashboardChart()" class="acx-select">
+    <div id="hubRevenueCard" class="mb-4"></div>
+    <div class="bx-head"><div><h1>Overview</h1><p>Everything you build and run: customers, revenue, payments and support in one place.</p></div>
+      <div class="bx-actions"><button class="bx-circle" title="Sync metrics" onclick="loadDashboard()">&#x21bb;</button><button class="bx-circle" title="Download summary" onclick="typeof exportAnalytics==='function'&&exportAnalytics()">&#x2193;</button></div></div>
+    <div class="bx-grid">
+      <div class="bx-card bx-team"><div class="bx-row"><span class="bx-lbl">Team</span><span class="bx-chip" id="dashTeamCount">0 members</span></div><div id="dashTeam" class="bx-avatars"></div></div>
+      <div class="bx-card bx-rev">
+        <div class="bx-row"><span class="bx-lbl">Revenue</span><div class="bx-range"><select id="dashboardChartRange" onchange="acxToggleCustom(this);updateDashboardChart()" class="acx-select bx-sel">
                     <option value="this_fy">This financial year</option>
                     <option value="last_fy">Last financial year</option>
                     <option value="ytd">Year to date</option>
@@ -716,16 +619,22 @@
                     <option value="all">All time</option>
                     <option value="custom">Custom range...</option>
                 </select>
-                <div id="dashboardChartRangeCustom" class="acx-range-box" style="display:none">
-                    <input type="date" id="dashboardChartRangeStart" onchange="updateDashboardChart()" class="acx-date">
-                    <span class="acx-to">to</span>
-                    <input type="date" id="dashboardChartRangeEnd" onchange="updateDashboardChart()" class="acx-date">
-                </div>
-            </div>
-        </div>
-        <div class="relative w-full overflow-hidden" style="min-height: 500px;">
-            <canvas id="dashboardChart" class="w-full" height="500"></canvas>
-        </div>
+          <div id="dashboardChartRangeCustom" class="acx-range-box" style="display:none"><input type="date" id="dashboardChartRangeStart" onchange="updateDashboardChart()" class="acx-date"><span class="acx-to">to</span><input type="date" id="dashboardChartRangeEnd" onchange="updateDashboardChart()" class="acx-date"></div></div></div>
+        <div class="bx-big" id="totalRevenue">KES 0</div><div class="bx-sub" id="dashRevSub">Collected payments</div>
+        <div class="bx-chart"><canvas id="dashboardChart"></canvas></div></div>
+      <div class="bx-card bx-tile t1"><span class="bx-lbl">Customers</span><div class="bx-num" id="totalUsers">0</div><div class="bx-sub">Registered users</div></div>
+      <div class="bx-card bx-tile t2"><span class="bx-lbl">Companies</span><div class="bx-num" id="totalCompanies">0</div><div class="bx-sub">Tenants registered</div></div>
+      <div class="bx-card bx-target"><span class="bx-lbl">Payments Collected</span>
+        <div class="bx-ringwrap"><svg viewBox="0 0 120 120" class="bx-ring"><circle cx="60" cy="60" r="52" class="bx-ring-bg"/><circle id="dashRing" cx="60" cy="60" r="52" class="bx-ring-fg" stroke-dasharray="0 327" transform="rotate(-90 60 60)"/></svg><div class="bx-ringtxt"><b id="dashRingPct">0%</b><small>collected</small></div></div>
+        <div class="bx-sub" id="dashRingSub">0 of 0 payments completed</div></div>
+      <div class="bx-card bx-new"><span class="bx-lbl">New Users</span><div class="bx-num" id="dashNewUsers">0</div><div class="bx-mini"><canvas id="dashNewUsersChart"></canvas></div></div>
+      <div class="bx-card bx-appr"><span class="bx-lbl">Pending Payments</span><span class="bx-chip">Awaiting</span><div class="bx-num" id="dashPending">KES 0</div><div class="bx-sub" id="dashPendingSub">0 payments</div></div>
+      <div class="bx-card bx-tile t3"><span class="bx-lbl">Active Users</span><div class="bx-num" id="dashActive">0</div><div class="bx-sub">Status: Active</div></div>
+      <div class="bx-card bx-sales"><div class="bx-row"><span class="bx-lbl">Sales</span><span class="bx-chip">per period</span></div><div class="bx-chart sm"><canvas id="dashSalesBars"></canvas></div></div>
+      <div class="bx-card bx-tile t4"><span class="bx-lbl">Open Tickets</span><div class="bx-num" id="totalTickets">0</div><div class="bx-sub">Support tickets</div></div>
+      <div class="bx-card bx-web"><span class="bx-lbl">Websites</span><div class="bx-num" id="totalWebsites">0</div><div class="bx-sub">Active portals</div></div>
+      <div class="bx-card bx-sto"><span class="bx-lbl">Storage</span><div class="bx-num" id="storageUsed">0</div><div class="bx-sub">Database / Media</div></div>
+      <div class="bx-card bx-tick"><span class="bx-lbl">Latest Support Ticket</span><div class="bx-tt" id="dashTicketTitle">No tickets yet</div><div class="bx-sub" id="dashTicketSub"></div></div>
     </div>
 </div>
 <div class="page p-4 sm:p-6 w-full bg-gray-50 min-h-screen" id="users">

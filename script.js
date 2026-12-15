@@ -2361,6 +2361,37 @@ function deleteReport(key) {
 
 function exportAnalytics() { alert("Report engine bundle targeted inside Reports section matrix center dashboard."); }
 
+
+var acxDashCharts = {};
+function acxDashExtras(range){
+    var set = function(id, v){ var e = document.getElementById(id); if (e) e.textContent = v; };
+    var done = payments.filter(function(p){ return p.status === "Completed"; }), pend = payments.filter(function(p){ return p.status !== "Completed"; });
+    var amt = function(list){ return list.reduce(function(t, p){ return t + Number(p.amount || 0); }, 0); };
+    var pct = payments.length ? Math.round(done.length / payments.length * 100) : 0;
+    var ring = document.getElementById("dashRing"); if (ring) ring.setAttribute("stroke-dasharray", (pct / 100 * 327) + " 327");
+    set("dashRingPct", pct + "%"); set("dashRingSub", done.length + " of " + payments.length + " payments completed");
+    set("dashPending", "KES " + amt(pend).toLocaleString()); set("dashPendingSub", pend.length + " payment" + (pend.length === 1 ? "" : "s"));
+    set("dashActive", users.filter(function(u){ return (u.status || "Active") === "Active"; }).length);
+    set("dashTeamCount", users.length + " member" + (users.length === 1 ? "" : "s"));
+    var team = document.getElementById("dashTeam"), cols = ["#3b82f6","#10b981","#f59e0b","#ef4444","#8b5cf6","#14b8a6"];
+    if (team) team.innerHTML = users.slice(0, 6).map(function(u, i){ var n = String(u.username || u.name || "?");
+        return '<span class="bx-av" title="' + n.replace(/"/g, "") + '" style="background:' + cols[i % 6] + '">' + n.charAt(0).toUpperCase() + '</span>'; }).join("") || '<span class="bx-sub">No users yet</span>';
+    var t = supportTickets[supportTickets.length - 1];
+    set("dashTicketTitle", t ? (t.subject || t.title || t.category || "Support ticket") : "No tickets yet");
+    set("dashTicketSub", t ? [t.status, t.priority, t.date].filter(Boolean).join(" \u00b7 ") : "");
+    var nu = devSeries(users, range, "registered"), sales = devSeries(done, range, "date", function(p){ return calculateInvoiceAmount(p); });
+    set("dashNewUsers", nu.reduce(function(t2, b){ return t2 + b.count; }, 0));
+    if (typeof Chart === "undefined") return;
+    [["dashNewUsersChart", nu.map(function(b){ return b.count; }), nu, "rgba(255,255,255,.85)", true],
+     ["dashSalesBars", sales.map(function(b){ return b.value; }), sales, "rgba(147,197,253,.9)", false]].forEach(function(d){
+        var c = document.getElementById(d[0]); if (!c) return; if (acxDashCharts[d[0]]) acxDashCharts[d[0]].destroy();
+        acxDashCharts[d[0]] = new Chart(c, { type: "bar", data: { labels: d[2].map(function(b){ return b.label; }), datasets: [{ data: d[1], backgroundColor: d[3], borderRadius: 4 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                       scales: d[4] ? { x: { display: false }, y: { display: false, beginAtZero: true } }
+                                    : { x: { grid: { display: false }, ticks: { color: "rgba(255,255,255,.6)", maxTicksLimit: 10 } }, y: { beginAtZero: true, grid: { color: "rgba(255,255,255,.1)" }, ticks: { color: "rgba(255,255,255,.6)", maxTicksLimit: 4 } } } } });
+    });
+}
+
 function loadDashboard(){
     document.getElementById("totalUsers").innerHTML = users.length;
     document.getElementById("totalCompanies").innerHTML = companies.length;
@@ -2390,26 +2421,15 @@ function loadDashboard(){
             const cmp = devSeries(companies, months, "registered");
             dashboardChartRef = new Chart(canvas, {
                 type: "line",
-                data: {
-                    labels: rev.map(b => b.label),
-                    datasets: [
-                        { label: "Revenue (KES)", data: rev.map(b => b.value), borderColor: "#22615D",
-                          backgroundColor: devGradient(canvas, "#22615D"), fill: true, yAxisID: "y" },
-                        { label: "New Users", data: usr.map(b => b.count), borderColor: "#10b981",
-                          backgroundColor: "transparent", yAxisID: "y1" },
-                        { label: "New Companies", data: cmp.map(b => b.count), borderColor: "#f59e0b",
-                          backgroundColor: "transparent", borderDash: [5, 4], yAxisID: "y1" }
-                    ]
-                },
-                options: Object.assign({}, DEV_GRAPH_OPTS, {
-                    plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8, color: "#e5e7eb" } } },
-                    scales: {
-                        x: { grid: { display: false }, ticks: { color: "#cbd5e1" } },
-                        y: { beginAtZero: true, position: "left", grid: { color: "rgba(255,255,255,0.12)" }, ticks: { color: "#cbd5e1" } },
-                        y1: { beginAtZero: true, position: "right", grid: { display: false }, ticks: { color: "#cbd5e1" } }
-                    }
-                })
+                data: { labels: rev.map(b => b.label),
+                        datasets: [{ label: "Revenue (KES)", data: rev.map(b => b.value), borderColor: "#ffffff", borderWidth: 2,
+                                     backgroundColor: devGradient(canvas, "#ffffff"), fill: true, tension: 0.4, pointRadius: 0, pointHoverRadius: 5 }] },
+                options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+                           plugins: { legend: { display: false } },
+                           scales: { x: { grid: { display: false }, ticks: { color: "rgba(255,255,255,.6)", maxTicksLimit: 8 } },
+                                     y: { beginAtZero: true, grid: { color: "rgba(255,255,255,0.1)" }, ticks: { color: "rgba(255,255,255,.6)", maxTicksLimit: 5 } } } }
             });
+            acxDashExtras(months);
         }
     }
 }
