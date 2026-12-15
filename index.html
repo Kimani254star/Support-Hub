@@ -12,6 +12,18 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("acacia_appearance")||"{}"),r=document.documentElement.style;if(a.sbBg)r.setProperty("--sb-bg",a.sbBg);if(a.sbText)r.setProperty("--sb-text",a.sbText);if(a.font)r.setProperty("--app-font",a.font);if(a.fs)r.setProperty("--app-fs",a.fs);}catch(e){}})();</script>
+<style>
+/* Date range filter look: preset dropdown + two separate date boxes */
+.acx-select{appearance:none;-webkit-appearance:none;-moz-appearance:none;cursor:pointer;min-width:170px;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23111827' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center/12px 8px;
+  border:1px solid #d1d5db;border-radius:12px;padding:9px 38px 9px 14px;font-size:14px;font-weight:500;color:#111827;
+  box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.acx-select:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.2)}
+.acx-range-box{display:flex;align-items:center;gap:8px}
+.acx-date{background:#fff;border:1px solid #d1d5db;border-radius:10px;padding:8px 10px;font-size:14px;color:#111827;font-family:inherit}
+.acx-date:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.2)}
+.acx-to{color:#6b7280;font-size:14px}
+</style>
 </head>
 <body class="home-mode">
 
@@ -667,7 +679,7 @@
                 <p class="text-xs text-gray-500">Visualizing platform interactions, active user growth, and transaction throughput.</p>
             </div>
             <div class="flex items-center gap-2">
-                <select id="dashboardChartRange" onchange="acxToggleCustom(this);updateDashboardChart()" class="px-3 py-1.5 border border-gray-300 rounded-lg bg-gray-50 text-xs font-medium text-gray-700 focus:bg-white focus:ring-2 focus:ring-blue-500">
+                <select id="dashboardChartRange" onchange="acxToggleCustom(this);updateDashboardChart()" class="acx-select">
                     <option value="this_fy">This financial year</option>
                     <option value="last_fy">Last financial year</option>
                     <option value="ytd">Year to date</option>
@@ -683,10 +695,10 @@
                     <option value="all">All time</option>
                     <option value="custom">Custom range...</option>
                 </select>
-                <div id="dashboardChartRangeCustom" class="items-center gap-1 bg-gray-50 border border-gray-300 rounded-lg px-2 py-1" style="display:none">
-                    <input type="date" id="dashboardChartRangeStart" onchange="updateDashboardChart()" class="bg-transparent text-xs text-gray-700 focus:outline-none">
-                    <span class="text-gray-400 text-xs">to</span>
-                    <input type="date" id="dashboardChartRangeEnd" onchange="updateDashboardChart()" class="bg-transparent text-xs text-gray-700 focus:outline-none">
+                <div id="dashboardChartRangeCustom" class="acx-range-box" style="display:none">
+                    <input type="date" id="dashboardChartRangeStart" onchange="updateDashboardChart()" class="acx-date">
+                    <span class="acx-to">to</span>
+                    <input type="date" id="dashboardChartRangeEnd" onchange="updateDashboardChart()" class="acx-date">
                 </div>
             </div>
         </div>
@@ -1390,28 +1402,33 @@
 <div class="card">
 <h2>Total Payments</h2>
 <h1 id="analyticsPayments">0</h1>
+<div style="height:64px;margin-top:10px"><canvas id="miniPayments"></canvas></div>
 </div>
 <div class="card">
 <h2>Total Users</h2>
 <h1 id="analyticsUsers">0</h1>
+<div style="height:64px;margin-top:10px"><canvas id="miniUsers"></canvas></div>
 </div>
 <div class="card">
 <h2>Total Companies</h2>
 <h1 id="analyticsCompanies">0</h1>
+<div style="height:64px;margin-top:10px"><canvas id="miniCompanies"></canvas></div>
 </div>
 <div class="card">
 <h2>Active Websites</h2>
 <h1 id="analyticsWebsites">0</h1>
+<div style="height:64px;margin-top:10px"><canvas id="miniWebsites"></canvas></div>
 </div>
 <div class="card">
 <h2>Support Tickets</h2>
 <h1 id="analyticsTickets">0</h1>
+<div style="height:64px;margin-top:10px"><canvas id="miniTickets"></canvas></div>
 </div>
 </div>
 <div class="card mt-6">
 <div class="flex items-center justify-between flex-wrap gap-2">
 <h2>Revenue Trend Graph</h2>
-<div class="flex items-center gap-2"><select id="analyticsRange" onchange="acxToggleCustom(this);refreshAnalytics()" class="px-3 py-1.5 border border-gray-300 rounded-lg bg-gray-50 text-xs font-medium text-gray-700">
+<div class="flex items-center gap-2"><select id="analyticsRange" onchange="acxToggleCustom(this);refreshAnalytics()" class="acx-select">
                     <option value="this_fy">This financial year</option>
                     <option value="last_fy">Last financial year</option>
                     <option value="ytd">Year to date</option>
@@ -1427,10 +1444,10 @@
                     <option value="all">All time</option>
                     <option value="custom">Custom range...</option>
                 </select>
-                <div id="analyticsRangeCustom" class="items-center gap-1 bg-gray-50 border border-gray-300 rounded-lg px-2 py-1" style="display:none">
-                    <input type="date" id="analyticsRangeStart" onchange="refreshAnalytics()" class="bg-transparent text-xs text-gray-700 focus:outline-none">
-                    <span class="text-gray-400 text-xs">to</span>
-                    <input type="date" id="analyticsRangeEnd" onchange="refreshAnalytics()" class="bg-transparent text-xs text-gray-700 focus:outline-none">
+                <div id="analyticsRangeCustom" class="acx-range-box" style="display:none">
+                    <input type="date" id="analyticsRangeStart" onchange="refreshAnalytics()" class="acx-date">
+                    <span class="acx-to">to</span>
+                    <input type="date" id="analyticsRangeEnd" onchange="refreshAnalytics()" class="acx-date">
                 </div></div>
 </div>
 <div style="height:320px"><canvas id="revenueChart"></canvas></div>
@@ -2120,6 +2137,24 @@
                             <option value="UTC+0">UTC / GMT</option>
                         </select>
                     </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1">Financial Year Starts</label>
+                        <select id="fyStartMonth" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all">
+                            <option value="1">January</option>
+                            <option value="2">February</option>
+                            <option value="3">March</option>
+                            <option value="4">April</option>
+                            <option value="5">May</option>
+                            <option value="6">June</option>
+                            <option value="7">July</option>
+                            <option value="8">August</option>
+                            <option value="9">September</option>
+                            <option value="10" selected>October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+                        <p class="text-xs text-gray-500 mt-1">Used by the "This financial year", "Last financial year" and "Year to date" filters.</p>
+                    </div>
                 </div>
             </div>
             <div class="pt-6 mt-4 border-t border-gray-100">
@@ -2494,7 +2529,8 @@
   function pad(n){return n<10?"0"+n:""+n;}
   function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
   function day(y,m,d){return new Date(y,m,d);}
-  function fyStart(t,off){var y=t.getFullYear();if(t.getMonth()+1<FY_START_MONTH)y-=1;return day(y+(off||0),FY_START_MONTH-1,1);}
+  function fyMonth(){try{return typeof acxFyStartMonth==="function"?acxFyStartMonth():FY_START_MONTH;}catch(e){return FY_START_MONTH;}}
+  function fyStart(t,off){var fm=fyMonth(),y=t.getFullYear();if(t.getMonth()+1<fm)y-=1;return day(y+(off||0),fm-1,1);}
   function compute(key){
     var t=new Date();t=day(t.getFullYear(),t.getMonth(),t.getDate());
     var y=t.getFullYear(),m=t.getMonth(),s,e,q;
@@ -2521,11 +2557,14 @@
     sEl.setAttribute("data-preset-done","1");
     var box=sEl.parentElement;
     var sel=document.createElement("select");
-    sel.className="px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-500";
+    sel.className="acx-select";
+    box.className="acx-range-box";
+    sEl.className="acx-date";eEl.className="acx-date";
+    var toEl=box.querySelector("span");if(toEl)toEl.className="acx-to";
     PRESETS.forEach(function(o){var op=document.createElement("option");op.value=o[0];op.textContent=o[1];sel.appendChild(op);});
     sel.value="all";
     box.parentNode.insertBefore(sel,box);
-    function sync(){box.style.display=(sel.value==="custom")?"":"none";}
+    function sync(){box.style.display=(sel.value==="custom")?"flex":"none";}
     sel.addEventListener("change",function(){
       if(sel.value!=="custom"){
         var r=compute(sel.value);

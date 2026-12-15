@@ -1438,11 +1438,14 @@ function savePreferences(){
     settings.language = document.getElementById("language").value;
     settings.theme = document.getElementById("theme").value;
     settings.font = document.getElementById("fontStyle").value;
+    var fyEl = document.getElementById("fyStartMonth");
+    if (fyEl) settings.fyStartMonth = parseInt(fyEl.value, 10) || 10;
     applyTheme(settings.theme, false);
     applyFont(settings.font, false);
     settings.lastSaved = new Date().toLocaleString();
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
     document.getElementById("lastSaved").textContent = "Last Saved: " + settings.lastSaved;
+    try { if (document.querySelector(".page.active")?.id === "analytics") refreshAnalytics(); else if (typeof loadDashboard === "function") loadDashboard(); } catch (e) {}
     alert("System rendering preferences adapted successfully.");
 }
 
@@ -1518,6 +1521,8 @@ function loadSettings(){
     applyTheme(settings.theme || "Light", false);
     document.getElementById("fontStyle").value = settings.font || "Cambria";
     applyFont(settings.font || "Cambria", false);
+    var fySel = document.getElementById("fyStartMonth");
+    if (fySel) fySel.value = String(settings.fyStartMonth || 10);
     document.getElementById("lastSaved").textContent = "Last Saved: " + (settings.lastSaved || "Never");
 }
 
@@ -2011,10 +2016,16 @@ function devBucketKey(dateLike){
 /* ===== Shared date-range presets for the dashboard and analytics charts ===== */
 var ACX_FY_START_MONTH = 10;  // first month of the financial year (10 = October)
 var ACX_WEEK_STARTS_ON = 1;   // 1 = Monday, 0 = Sunday
+/* Financial year start month (1-12) from Settings > Preferences; October if never set. */
+function acxFyStartMonth(){
+    var v = 0;
+    try { v = parseInt(settings && settings.fyStartMonth, 10); } catch (e) {}
+    return (v >= 1 && v <= 12) ? v : ACX_FY_START_MONTH;
+}
 function acxPresetRange(key){
     var t = new Date(); t = new Date(t.getFullYear(), t.getMonth(), t.getDate());
     var y = t.getFullYear(), m = t.getMonth(), s, e, q, fy;
-    function fyStart(off){ var yy = y; if (m + 1 < ACX_FY_START_MONTH) yy -= 1; return new Date(yy + off, ACX_FY_START_MONTH - 1, 1); }
+    function fyStart(off){ var fm = acxFyStartMonth(), yy = y; if (m + 1 < fm) yy -= 1; return new Date(yy + off, fm - 1, 1); }
     switch (key){
         case "this_fy": s = fyStart(0);  e = new Date(s.getFullYear() + 1, s.getMonth(), 0); break;
         case "last_fy": s = fyStart(-1); e = new Date(s.getFullYear() + 1, s.getMonth(), 0); break;
@@ -2048,7 +2059,7 @@ function acxResolveRange(selectId, recordLists){
     } else if (key === "all"){
         var min = null;
         (recordLists || []).forEach(function(list){ (list || []).forEach(function(rec){
-            var d = new Date(rec && (rec.date || rec.registered || rec.createdAt));
+            var d = acxParseDate(rec && (rec.date || rec.registered || rec.createdAt || rec.uploaded));
             if (!isNaN(d.getTime()) && (!min || d < min)) min = d;
         }); });
         var now = new Date();
@@ -2059,6 +2070,39 @@ function acxResolveRange(selectId, recordLists){
     if (!r || r.start > r.end) r = acxPresetRange("last_12m");
     return r;
 }
+
+function acxParseDate(v){
+    if (v instanceof Date) return v;
+    var d = new Date(v);
+    if (!isNaN(d.getTime())) return d;
+    var m = String(v || "").match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);   // dd/mm/yyyy
+    return m ? new Date(+m[3], +m[2] - 1, +m[1]) : d;
+}
+var acxMiniCharts = {};
+/* One small graph inside each analytics card, following the range chosen above. */
+function acxDrawMiniCharts(range, users, companies, payments, websites, tickets){
+    if (typeof Chart === "undefined") return;
+    var defs = [
+        ["miniPayments",  devSeries(payments, range, "date"), "#579A97", "Payments"],
+        ["miniUsers",     devSeries(users, range, "registered"), "#10b981", "New users"],
+        ["miniCompanies", devSeries(companies, range, "registered"), "#6366f1", "New companies"],
+        ["miniWebsites",  devSeries((websites || []).filter(function(w){ return w.status === "Active"; }), range, "uploaded"), "#94a3b8", "Websites added"],
+        ["miniTickets",   devSeries(tickets, range, "date"), "#ef4444", "Support tickets"]
+    ];
+    defs.forEach(function(d){
+        var c = document.getElementById(d[0]); if (!c) return;
+        if (acxMiniCharts[d[0]]) acxMiniCharts[d[0]].destroy();
+        acxMiniCharts[d[0]] = new Chart(c, {
+            type: "bar",
+            data: { labels: d[1].map(function(b){ return b.label; }),
+                    datasets: [{ label: d[3], data: d[1].map(function(b){ return b.count; }), backgroundColor: d[2], borderRadius: 2 }] },
+            options: { responsive: true, maintainAspectRatio: false,
+                       plugins: { legend: { display: false } },
+                       scales: { x: { display: false }, y: { display: false, beginAtZero: true } } }
+        });
+    });
+}
+
 function acxRangeBuckets(range){
     var out = [], days = Math.round((new Date(range.end.getFullYear(), range.end.getMonth(), range.end.getDate()) - new Date(range.start.getFullYear(), range.start.getMonth(), range.start.getDate())) / 86400000) + 1;
     if (days <= 62){
@@ -2087,7 +2131,7 @@ function devSeries(records, months, dateField, valueFn){
         const raw = r && (r[dateField] || r.date || r.registered || r.createdAt);
         let k;
         if (isRange){
-            const d = new Date(raw);
+            const d = acxParseDate(raw);
             if (isNaN(d.getTime()) || d < months.start || d > months.end) return;
             k = buckets.daily ? (d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate()) : (d.getFullYear() + "-" + d.getMonth());
         } else {
@@ -2135,6 +2179,7 @@ function drawAnalyticsCharts(users, companies, payments, websites){
     const revSeries = devSeries(completed, months, "date", p => calculateInvoiceAmount(p));
     const pendSeries = devSeries((payments || []).filter(p => p.status !== "Completed"), months, "date", p => calculateInvoiceAmount(p));
     const labels = revSeries.map(b => b.label);
+    acxDrawMiniCharts(months, users, companies, payments, websites, supportTickets);
 
     
     const revTotal = revSeries.reduce((a, b) => a + b.value, 0);
