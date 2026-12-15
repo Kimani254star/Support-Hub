@@ -2402,10 +2402,11 @@ function loadDashboard(){
                     ]
                 },
                 options: Object.assign({}, DEV_GRAPH_OPTS, {
+                    plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8, color: "#e5e7eb" } } },
                     scales: {
-                        x: { grid: { display: false } },
-                        y: { beginAtZero: true, position: "left", grid: { color: "rgba(148,163,184,0.2)" } },
-                        y1: { beginAtZero: true, position: "right", grid: { display: false } }
+                        x: { grid: { display: false }, ticks: { color: "#cbd5e1" } },
+                        y: { beginAtZero: true, position: "left", grid: { color: "rgba(255,255,255,0.12)" }, ticks: { color: "#cbd5e1" } },
+                        y1: { beginAtZero: true, position: "right", grid: { display: false }, ticks: { color: "#cbd5e1" } }
                     }
                 })
             });
