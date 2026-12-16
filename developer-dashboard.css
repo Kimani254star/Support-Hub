@@ -30,15 +30,6 @@
 #dashboard #stSwitch{border-radius:999px;background:#eef3f2;padding:3px}
 #dashboard #stSwitch button{border-radius:999px;color:#4b5a58}
 #dashboard #stSwitch button.on{background:#fff;color:#22615D;box-shadow:0 1px 3px rgba(14,43,41,.15)}
-/* keep light, like the Books view, when the app is in dark mode */
-body.dark-mode #dashboard #stHome .st-stat,
-body.dark-mode #dashboard #stHome .st-card{background:#fff;border-color:#e7e5e0;color:#0E2B29}
-body.dark-mode #dashboard #stHome .st-stat b{color:#0E2B29}
-body.dark-mode #dashboard #stHome .st-stat b.g{color:#15803d}
-body.dark-mode #dashboard #stHome .st-stat b.a{color:#b45309}
-body.dark-mode #dashboard #stHome .st-stat b.r{color:#dc2626}
-body.dark-mode #dashboard #stHome .st-chip{background:#eef3f2;color:#22615D}
-body.dark-mode #dashboard #stHome .st-chip.on{background:#22615D;color:#fff}
 @media(max-width:700px){#dashboard #stHome .st-charts,#dashboard #stHome .st-cols{grid-template-columns:1fr}}
 
 /* ---------- Reports page: category sidebar + table, same layout as Acacia Books Reports ---------- */
@@ -88,8 +79,6 @@ body.dark-mode #dashboard #stHome .st-chip.on{background:#22615D;color:#fff}
 #reports .rp-acts button.del{color:#b91c1c}
 #reports .rp-empty{text-align:center;color:#6b7573;padding:24px}
 @media(max-width:800px){#reports .rp-body{flex-direction:column}#reports .rp-side{width:100%;flex:none}}
-/* keep the Reports page light when the app is in dark mode, like the dashboard */
-body.dark-mode #reports{background:#fff;color:#1f2a29}
 
 /* Dashboard font: follows the Appearance settings (--app-font / --app-fs) set in script.js.
    Lexend is only the default when the user has not picked a font. Icons (<i>) and svg are left alone.
@@ -132,7 +121,6 @@ body.dark-mode #reports{background:#fff;color:#1f2a29}
   #dashboard #stHome .dv-grid>.st-cols,#dashboard #stHome .dv-grid>.st-card:not(.bx-card){grid-column:1/-1!important}
 }
 @media(max-width:600px){#dashboard #stHome .dv-grid{grid-template-columns:1fr}#dashboard #stHome .dv-grid>.st-cols{grid-template-columns:1fr}}
-body.dark-mode #dashboard #stHome .dv-grid .bx-card{background:#fff;border-color:#e7e5e0;color:#0E2B29}
 
 /* ---------- Full report viewer ---------- */
 #rpViewer{display:none;position:fixed;inset:0;z-index:9999;background:#f6f6f4;overflow:auto;color:#1f2a29}

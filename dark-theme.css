@@ -1,0 +1,64 @@
+/* Dark mode for every Support page, including Dashboard, Reports and Funds.
+   Loaded last. Screen only, so printed and PDF reports stay light. */
+@media screen {
+body.dark-mode{--dk-bg:#0A1615;--dk-card:#0F201F;--dk-line:#1c2f2d;--dk-soft:#12302d;--dk-ink:#e5e7eb;--dk-mute:#9ca3af;--dk-acc:#7fc4c0;color-scheme:dark}
+
+/* Dashboard */
+body.dark-mode #dashboard.page{background-color:var(--dk-bg)!important}
+body.dark-mode #dashboard :is(h1,h2,h3,h4),body.dark-mode #dashboard #stHome{color:var(--dk-ink)!important}
+body.dark-mode #dashboard :is(.bx-card,.st-card,.st-stat,.st-fold,.st-side,.st-edit){background:var(--dk-card)!important;border-top-color:var(--dk-line);border-right-color:var(--dk-line);border-bottom-color:var(--dk-line);color:var(--dk-ink)}
+body.dark-mode #dashboard :is(.st-card h3,.st-stat span,.st-t th,.st-mut,.bx-lbl,.bx-head p,.bx-ringtxt small){color:var(--dk-mute)!important}
+body.dark-mode #dashboard :is(.st-stat b,.bx-num,.bx-ringtxt b){color:var(--dk-ink)}
+body.dark-mode #dashboard .st-stat b.g{color:#4ade80}
+body.dark-mode #dashboard .st-stat b.a{color:#fbbf24}
+body.dark-mode #dashboard .st-stat b.r{color:#f87171}
+body.dark-mode #dashboard :is(.st-t td,.st-t th){border-color:var(--dk-line)!important}
+body.dark-mode #dashboard :is(.st-b,.st-q,.bx-sel,.acx-date):not(.pri){background-color:var(--dk-bg)!important;border-color:var(--dk-line)!important;color:var(--dk-ink)!important}
+body.dark-mode #dashboard .acx-date{color-scheme:dark}
+body.dark-mode #dashboard .acx-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23e5e7eb' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")!important}
+body.dark-mode #dashboard option{background:var(--dk-card);color:var(--dk-ink)}
+body.dark-mode #dashboard :is(.st-chip,.st-seg,#stSwitch):not(.on){background:var(--dk-soft)!important;border-color:var(--dk-line);color:var(--dk-ink)}
+body.dark-mode #dashboard :is(.st-chip.on){background:#22615D!important;color:#fff}
+body.dark-mode #dashboard :is(#stSwitch,.st-seg) button{color:var(--dk-mute)}
+body.dark-mode #dashboard :is(#stSwitch,.st-seg) button.on{background:var(--dk-card)!important;color:var(--dk-acc)!important}
+body.dark-mode #dashboard .bx-ring-bg{stroke:var(--dk-line)}
+
+/* Reports */
+body.dark-mode #reports,body.dark-mode #reports .rp-side{background:var(--dk-bg)!important;color:var(--dk-ink)}
+body.dark-mode #reports :is(.rp-total,.rp-export,.rp-tab,.rp-table,.rp-search input,.rp-acts button,.rp-main){background:var(--dk-card)!important;border-color:var(--dk-line)!important;color:var(--dk-ink)!important}
+body.dark-mode #reports :is(.rp-total b,.rp-title,.rp-name a,.rp-arrow){color:var(--dk-ink)!important}
+body.dark-mode #reports :is(.rp-cat,.rp-sub,.rp-table th,.rp-table td){border-color:var(--dk-line)!important}
+body.dark-mode #reports .rp-table th{background:#1A4B48!important;color:#fff!important}
+body.dark-mode #reports .rp-table tbody tr,body.dark-mode #reports .rp-table td{background:transparent!important;color:var(--dk-ink)!important}
+body.dark-mode #reports :is(.rp-table tbody tr:hover,.rp-cat:hover,.rp-sub:hover,.rp-cat.on,.rp-tab.on){background:var(--dk-soft)!important}
+body.dark-mode #reports .rp-acts button.del{color:#f87171!important}
+
+/* Full report viewer */
+body.dark-mode #rpViewer{background:var(--dk-bg);color:var(--dk-ink)}
+body.dark-mode #rpViewer :is(.rpv-bar,.rpv-paper,.rpv-bar button){background:var(--dk-card);border-color:var(--dk-line);color:var(--dk-ink)}
+body.dark-mode #rpViewer .rpv-kpis div{background:var(--dk-soft)}
+body.dark-mode #rpViewer :is(h1,h2,h3,b,td){color:var(--dk-ink)!important}
+body.dark-mode #rpViewer :is(.rpv-head p,.rpv-meta,small){color:var(--dk-mute)}
+body.dark-mode #rpViewer th{background:#1A4B48!important;color:#fff!important}
+body.dark-mode #rpViewer :is(td,tr){background:transparent!important;border-color:var(--dk-line)!important}
+
+/* Funds */
+body.dark-mode :is(#funds .fd-card,#funds .fd-scroll,.fd-btn:not(.pri)){background:var(--dk-card)!important;border-color:var(--dk-line)!important;color:var(--dk-ink)!important}
+body.dark-mode #funds .fd-card.hi{background:var(--dk-soft)!important;border-color:#22615D!important}
+body.dark-mode #funds :is(.fd-card small,.fd-card b span){color:var(--dk-mute)!important}
+body.dark-mode #funds :is(h1,h2,h3){color:var(--dk-ink)!important}
+body.dark-mode #funds .fd-table th{background:#1A4B48!important;color:#fff!important}
+body.dark-mode #funds .fd-table td{border-color:var(--dk-line)!important}
+body.dark-mode #funds .fd-num small{color:#fbbf24}
+
+/* Coloured labels and icon tiles */
+body.dark-mode .page :is(.bg-blue-50,.bg-blue-100,.bg-indigo-50,.bg-indigo-100){background-color:#172554!important;color:#bfdbfe!important}
+body.dark-mode .page :is(.bg-green-50,.bg-green-100,.bg-emerald-50,.bg-emerald-100){background-color:#052e1b!important;color:#86efac!important}
+body.dark-mode .page :is(.bg-amber-50,.bg-amber-100,.bg-yellow-50,.bg-yellow-100){background-color:#3a2a06!important;color:#fde68a!important}
+body.dark-mode .page :is(.bg-rose-50,.bg-rose-100,.bg-red-50,.bg-red-100){background-color:#3f1219!important;color:#fecdd3!important}
+body.dark-mode .page :is(.bg-purple-50,.bg-purple-100){background-color:#2e1a47!important;color:#e9d5ff!important}
+}
+@media screen {
+body.dark-mode #dashboard .bx-card{border-left-color:var(--dk-line)!important}
+body.dark-mode #dashboard :is(.bx-chip,.bx-circle){background:var(--dk-soft)!important;border-color:var(--dk-line)!important;color:var(--dk-ink)!important}
+}
