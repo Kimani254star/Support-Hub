@@ -602,6 +602,7 @@ body.dark-mode #dashboard.page{background-color:#f6f6f4!important}
     <li><button onclick="openPage('companies')">Companies</button></li>
     <li><button onclick="openPage('apps')">Apps</button></li>
     <li><button onclick="openPage('payments')">Payments</button></li>
+    <li><button onclick="openPage('funds')">Funds</button></li>
     <li><button onclick="openPage('analytics')">Analytics</button></li>
     <li><button onclick="openPage('reports')">Reports</button></li>
     <li><button onclick="openPage('notifications')">Notifications</button></li>
@@ -1422,6 +1423,8 @@ body.dark-mode #dashboard.page{background-color:#f6f6f4!important}
 </div>
 </div>
 </div>
+<div class="page p-4 sm:p-6 w-full bg-gray-50 min-h-screen" id="funds"><div id="fundsRoot"></div></div>
+
 <div class="page" id="reports">
   <div class="rp-top"><h1 class="rp-title">Reports</h1><button type="button" class="rp-export" onclick="exportReportsCSV()">&#x2B07; Export CSV</button></div>
   <div class="rp-total"><small>REPORTS</small><b>Total Reports: <span id="reportCount">0</span></b></div>
@@ -2497,6 +2500,7 @@ body.dark-mode #dashboard.page{background-color:#f6f6f4!important}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.7/dist/umd/supabase.js"></script>
 <script src="script.js"></script>
+<script src="funds.js"></script>
 <script src="releases.js"></script>
 <script src="studio.js"></script>
 <script src="contact.js"></script>

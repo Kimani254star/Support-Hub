@@ -435,6 +435,7 @@ function openPage(id){
     if(id === 'companies') renderCompanies();
     if(id === 'apps' && window.renderAppsPage) window.renderAppsPage();
     if(id === 'payments') renderPayments();
+    if(id === 'funds' && window.renderFunds) window.renderFunds();
     if(id === 'analytics') refreshAnalytics();
     if(id === 'reports') renderReports();
     if(id === 'notifications') renderNotifications();
@@ -2350,25 +2351,214 @@ function renderReports() {
     document.getElementById("reportCount").textContent = all.length;
 }
 
+/* ---------- Full report viewer ---------- */
+function rpMoney(n) { return 'KES ' + (Number(n) || 0).toLocaleString('en-KE', { maximumFractionDigits: 2 }); }
+function rpCount(list, fn) { const m = {}; (list || []).forEach(x => { const k = fn(x) || '-'; m[k] = (m[k] || 0) + 1; }); return Object.keys(m).map(k => k + ': ' + m[k]).join(', ') || '-'; }
+
+/* Filters (same layout as the Books Profit and Loss filter bar). Financial year runs 1 Oct - 30 Sep. */
+const RP_PERIODS = [['all', 'All time'], ['month', 'This month'], ['lastmonth', 'Last month'], ['quarter', 'This quarter'], ['fy', 'This financial year'], ['lastfy', 'Last financial year'], ['year', 'This year'], ['lastyear', 'Last year'], ['custom', 'Custom']];
+let rpF = { period: 'all', from: '', to: '', basis: 'accrual', compare: 'none', status: '', q: '', more: false };
+function rpIso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function rpPeriodRange(p) {
+    const n = new Date(), y = n.getFullYear(), m = n.getMonth(), D = (yy, mm, dd) => new Date(yy, mm, dd);
+    const fyStart = m >= 9 ? y : y - 1;
+    switch (p) {
+        case 'month': return [D(y, m, 1), D(y, m + 1, 0)];
+        case 'lastmonth': return [D(y, m - 1, 1), D(y, m, 0)];
+        case 'quarter': { const q = Math.floor(m / 3) * 3; return [D(y, q, 1), D(y, q + 3, 0)]; }
+        case 'fy': return [D(fyStart, 9, 1), D(fyStart + 1, 9, 0)];
+        case 'lastfy': return [D(fyStart - 1, 9, 1), D(fyStart, 9, 0)];
+        case 'year': return [D(y, 0, 1), D(y, 11, 31)];
+        case 'lastyear': return [D(y - 1, 0, 1), D(y - 1, 11, 31)];
+    }
+    return [null, null];
+}
+function rpRange(f) {
+    let a = null, b = null;
+    if (f.period === 'custom') { a = f.from ? new Date(f.from + 'T00:00:00') : null; b = f.to ? new Date(f.to + 'T23:59:59.999') : null; }
+    else if (f.period !== 'all') { [a, b] = rpPeriodRange(f.period); if (b) b = new Date(b.getFullYear(), b.getMonth(), b.getDate(), 23, 59, 59, 999); }
+    return [a, b];
+}
+function rpPrevRange(a, b) {
+    if (!a || !b) return [null, null];
+    const len = b - a + 1;
+    return [new Date(a.getTime() - len), new Date(a.getTime() - 1)];
+}
+function rpInRange(raw, a, b) {
+    if (!a && !b) return true;
+    if (!raw || raw === '-') return false;
+    const d = acxParseDate(raw);
+    if (isNaN(d.getTime())) return false;
+    return (!a || d >= a) && (!b || d <= b);
+}
+function rpMatch(row, f) { return !f.q || row.join(' ').toLowerCase().indexOf(f.q.toLowerCase()) >= 0; }
+
+// Builds the real content of a report from live data for a date range.
+// kpis: [label, display, raw number|null]
+function rpBuildData(key, f, a, b) {
+    f = f || rpF; if (arguments.length < 3) [a, b] = rpRange(f);
+    const kpis = [], sections = [];
+    const inR = (x, field) => rpInRange(x && (x[field] || x.date || x.registered || x.createdAt), a, b);
+    const stOk = x => !f.status || String(x.status || '-').toLowerCase() === f.status.toLowerCase();
+    const U = users.filter(u => inR(u, 'registered') && stOk(u));
+    const C = companies.filter(c => inR(c, 'registered') && stOk(c));
+    const P = (payments || []).filter(p => inR(p, 'date') && stOk(p) && (f.basis !== 'cash' || p.status === 'Completed'));
+    const W = (websites || []).filter(w => inR(w, 'uploaded') && stOk(w));
+    const T = (supportTickets || []).filter(t => inR(t, 'date') && stOk(t));
+    const L = (logs || []).filter(l => inR(l, 'date'));
+    const revenue = P.filter(p => f.basis === 'cash' ? p.status === 'Completed' : true).reduce((x, p) => x + calculateInvoiceAmount(p), 0);
+    const revLabel = f.basis === 'cash' ? 'Revenue received (cash)' : 'Revenue invoiced (accrual)';
+    const add = (title, head, rows, foot) => { rows = rows.filter(r => rpMatch(r, f)); sections.push({ title, head, rows, foot }); };
+    const k = (l, v, raw) => kpis.push([l, v, raw == null ? null : raw]);
+    let statuses = [];
+    if (key === 'users') {
+        statuses = users.map(u => u.status);
+        k('Users', U.length, U.length); k('Active', U.filter(u => String(u.status).toLowerCase() === 'active').length, U.filter(u => String(u.status).toLowerCase() === 'active').length); k('Companies', C.length, C.length);
+        add('Users', ['Username', 'Email', 'Company', 'Role', 'Status'], U.map(u => [u.username, u.email || '-', u.company || '-', u.role || '-', u.status || '-']));
+    } else if (key === 'companies') {
+        statuses = companies.map(c => c.status);
+        k('Companies', C.length, C.length); k('Active', C.filter(c => String(c.status).toLowerCase() === 'active').length, C.filter(c => String(c.status).toLowerCase() === 'active').length); k('By plan', rpCount(C, c => c.plan));
+        add('Companies', ['Company', 'Owner', 'Email', 'Plan', 'Status', 'Registered', 'Expiry'], C.map(c => [c.companyName, c.ownerName, c.email, c.plan, c.status, c.registered || '-', c.expiry || '-']));
+    } else if (key === 'payments') {
+        statuses = (payments || []).map(p => p.status);
+        k(revLabel, rpMoney(revenue), revenue); k('Transactions', P.length, P.length);
+        k('Completed', P.filter(p => p.status === 'Completed').length, P.filter(p => p.status === 'Completed').length);
+        add('Payments', ['Invoice', 'Customer', 'Plan', 'Method', 'Status', 'Date', 'Amount'], P.map(p => [p.invoice || '-', p.customer || '-', planLabel(p.plan, '-'), p.method || '-', p.status || '-', p.date || '-', rpMoney(calculateInvoiceAmount(p))]), ['', '', '', '', '', 'Total', rpMoney(revenue)]);
+    } else if (key === 'websites') {
+        statuses = (websites || []).map(w => w.status);
+        k('Apps', W.length, W.length); k('Active', W.filter(w => w.status === 'Active').length, W.filter(w => w.status === 'Active').length); k('By status', rpCount(W, w => w.status));
+        add('Websites / Apps', ['Name', 'Version', 'Size', 'Status', 'Uploaded'], W.map(w => [w.name, w.version || '-', w.size || '-', w.status || '-', w.uploaded || '-']));
+    } else if (key === 'analytics') {
+        statuses = (supportTickets || []).map(t => t.status);
+        k(revLabel, rpMoney(revenue), revenue); k('New users', U.length, U.length); k('New companies', C.length, C.length); k('Apps', W.length, W.length); k('Support tickets', T.length, T.length);
+        const byPlan = {}; P.forEach(p => { const n = planLabel(p.plan, 'Other'); byPlan[n] = (byPlan[n] || 0) + calculateInvoiceAmount(p); });
+        add('Revenue by plan', ['Plan', 'Revenue'], Object.keys(byPlan).map(n => [n, rpMoney(byPlan[n])]));
+        add('Support tickets by status', ['Status', 'Tickets'], Object.keys(T.reduce((m, x) => (m[x.status || '-'] = 1, m), {})).map(st => [st, T.filter(x => (x.status || '-') === st).length]));
+        add('Companies by plan', ['Plan', 'Companies'], Object.keys(C.reduce((m, x) => (m[x.plan] = 1, m), {})).map(pl => [pl, C.filter(c => c.plan === pl).length]));
+    } else if (key === 'backup') {
+        const keysUsed = []; try { for (let i = 0; i < localStorage.length; i++) { const n = localStorage.key(i); keysUsed.push([n, ((localStorage.getItem(n) || '').length / 1024).toFixed(1) + ' KB']); } } catch (e) {}
+        k('Users', U.length, U.length); k('Companies', C.length, C.length); k('Payments', P.length, P.length); k('Apps', W.length, W.length); k('Tickets', T.length, T.length); k('Log entries', L.length, L.length);
+        add('Stored data', ['Storage key', 'Size'], keysUsed.sort((x, y) => parseFloat(y[1]) - parseFloat(x[1])));
+        add('Activity log', ['Date', 'Level', 'User', 'Module', 'Activity'], L.slice(0, 100).map(l => [l.date, l.level, l.user, l.module, l.activity]));
+    } else {
+        add('No data', ['Info'], [['This report has no data source yet.']]);
+    }
+    return { kpis, sections, statuses: Array.from(new Set(statuses.filter(Boolean))).sort() };
+}
+
+let rpViewKey = null;
+function rpReadFilters() {
+    const g = id => { const e = document.getElementById(id); return e ? e.value : ''; };
+    rpF.period = g('rpfPeriod') || 'all'; rpF.basis = g('rpfBasis') || 'accrual'; rpF.compare = g('rpfCompare') || 'none';
+    if (rpF.period === 'custom') { rpF.from = g('rpfFrom'); rpF.to = g('rpfTo'); }
+    const st = document.getElementById('rpfStatus'); if (st) { rpF.status = st.value; rpF.q = g('rpfQ').trim(); }
+}
+function applyReportFilters() { rpReadFilters(); if (rpViewKey) openReportViewer(rpViewKey); }
+function resetReportFilters() { rpF = { period: 'all', from: '', to: '', basis: 'accrual', compare: 'none', status: '', q: '', more: false }; if (rpViewKey) openReportViewer(rpViewKey); }
+function rpPeriodChanged(sel) {
+    const custom = sel.value === 'custom', [a, b] = rpPeriodRange(sel.value);
+    const f = document.getElementById('rpfFrom'), t = document.getElementById('rpfTo');
+    f.disabled = t.disabled = !custom;
+    if (!custom) { f.value = a ? rpIso(a) : ''; t.value = b ? rpIso(b) : ''; }
+}
+function toggleReportMoreFilters() { rpReadFilters(); rpF.more = !rpF.more; const m = document.getElementById('rpfMore'); if (m) m.style.display = rpF.more ? 'flex' : 'none'; }
+
+function openReportViewer(key) {
+    const r = reportState[key];
+    if (!r) return;
+    rpViewKey = key;
+    const [a, b] = rpRange(rpF);
+    const d = rpBuildData(key, rpF, a, b);
+    let prev = null, prevLabel = '';
+    if (rpF.compare === 'prev' && a && b) { const [pa, pb] = rpPrevRange(a, b); prev = rpBuildData(key, rpF, pa, pb); prevLabel = rpIso(pa) + ' to ' + rpIso(pb); }
+    const gen = (r.generated && r.generated !== '-') ? r.generated : 'Not generated yet';
+    const kpiHtml = d.kpis.map((kp, i) => {
+        let extra = '';
+        if (prev && kp[2] != null && prev.kpis[i] && prev.kpis[i][2] != null) {
+            const p0 = prev.kpis[i][2], diff = kp[2] - p0, pct = p0 ? Math.round(diff / p0 * 100) + '%' : (diff ? 'new' : '0%');
+            extra = `<em class="${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}">${diff > 0 ? '&#9650;' : diff < 0 ? '&#9660;' : '&#9644;'} ${pct} vs ${rpEsc(prev.kpis[i][1])}</em>`;
+        }
+        return `<div><small>${rpEsc(kp[0])}</small><b>${rpEsc(kp[1])}</b>${extra}</div>`;
+    }).join('');
+    const table = s => `<div class="rpv-sec"><h3>${rpEsc(s.title)} <small>(${s.rows.length})</small></h3><div class="rpv-scroll"><table class="rpv-table"><thead><tr>${s.head.map(h => `<th>${rpEsc(h)}</th>`).join('')}</tr></thead><tbody>${
+        s.rows.length ? s.rows.map(row => `<tr>${row.map(c => `<td>${rpEsc(c)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${s.head.length}" class="rpv-empty">No records for these filters</td></tr>`
+    }</tbody>${s.foot ? `<tfoot><tr>${s.foot.map(c => `<td>${rpEsc(c)}</td>`).join('')}</tr></tfoot>` : ''}</table></div></div>`;
+    const isCustom = rpF.period === 'custom';
+    const fromV = isCustom ? rpF.from : (a ? rpIso(a) : ''), toV = isCustom ? rpF.to : (b ? rpIso(b) : '');
+    const opt = (v, l, cur) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${l}</option>`;
+    const filters = `<div class="rpv-filters">
+        <div class="rpf"><label>PERIOD</label><select id="rpfPeriod" onchange="rpPeriodChanged(this)">${RP_PERIODS.map(p => opt(p[0], p[1], rpF.period)).join('')}</select></div>
+        <div class="rpf"><label>FROM</label><input type="date" id="rpfFrom" value="${fromV}" ${isCustom ? '' : 'disabled'}></div>
+        <div class="rpf"><label>TO</label><input type="date" id="rpfTo" value="${toV}" ${isCustom ? '' : 'disabled'}></div>
+        <div class="rpf"><label>BASIS</label><select id="rpfBasis">${opt('accrual', 'Accrual', rpF.basis)}${opt('cash', 'Cash', rpF.basis)}</select></div>
+        <div class="rpf"><label>COMPARE WITH</label><select id="rpfCompare">${opt('none', 'Nothing', rpF.compare)}${opt('prev', 'Previous period', rpF.compare)}</select></div>
+        <div class="rpf rpf-btns">
+            <button type="button" class="ghost" onclick="toggleReportMoreFilters()">&#9881; More filters &#9662;</button>
+            <button type="button" class="pri" onclick="applyReportFilters()">Apply</button>
+            <button type="button" class="ghost" onclick="resetReportFilters()">Reset</button>
+            <button type="button" class="ghost" onclick="downloadReportCSV('${key}')">&#11015; CSV</button>
+            <button type="button" class="ghost" onclick="printReport()">&#128424; Print</button>
+        </div>
+        <div class="rpf-more" id="rpfMore" style="display:${rpF.more ? 'flex' : 'none'}">
+            <div class="rpf"><label>STATUS</label><select id="rpfStatus"><option value="">All</option>${d.statuses.map(x => opt(x, rpEsc(x), rpF.status)).join('')}</select></div>
+            <div class="rpf"><label>SEARCH</label><input type="search" id="rpfQ" value="${rpEsc(rpF.q)}" placeholder="Search rows&hellip;" onkeydown="if(event.key==='Enter')applyReportFilters()"></div>
+        </div></div>`;
+    let box = document.getElementById('rpViewer');
+    if (!box) { box = document.createElement('div'); box.id = 'rpViewer'; document.body.appendChild(box); }
+    const rangeTxt = (a || b) ? `${a ? rpIso(a) : '...'} to ${b ? rpIso(b) : '...'}` : 'All time';
+    box.innerHTML = `<div class="rpv-bar">
+            <button type="button" onclick="closeReportViewer()">&larr; Back to Reports</button>
+            <span class="rpv-sp"></span>
+            <button type="button" onclick="generateReport('${key}')">&#8635; Regenerate</button>
+            <button type="button" onclick="emailReport('${key}')">&#9993; Email</button>
+        </div>
+        <div class="rpv-paper" id="rpvPaper">
+            <div class="rpv-head"><h1>${rpEsc(r.name)} Report</h1><p>${rpEsc(r.desc)}</p></div>
+            ${filters}
+            <div class="rpv-meta"><span>Period: <b>${rpEsc(rangeTxt)}</b></span><span>Basis: <b>${rpF.basis === 'cash' ? 'Cash' : 'Accrual'}</b></span>${prev ? `<span>Compared with: <b>${rpEsc(prevLabel)}</b></span>` : (rpF.compare === 'prev' ? '<span>Compare needs a dated period</span>' : '')}<span>Generated: <b>${rpEsc(gen)}</b></span><span>Prepared by: <b>${rpEsc(r.by || 'System Generated')}</b></span></div>
+            ${d.kpis.length ? `<div class="rpv-kpis">${kpiHtml}</div>` : ''}
+            ${d.sections.map(table).join('')}
+        </div>`;
+    box.classList.add('open');
+    document.body.classList.add('rpv-lock');
+}
+function closeReportViewer() {
+    const box = document.getElementById('rpViewer');
+    if (box) box.classList.remove('open');
+    document.body.classList.remove('rpv-lock');
+}
+function printReport() { window.print(); }
+function downloadReportCSV(key) {
+    const r = reportState[key]; if (!r) return;
+    rpReadFilters();
+    const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const [a, b] = rpRange(rpF);
+    const d = rpBuildData(key, rpF, a, b), out = [[r.name + ' Report'], ['Generated', r.generated], ['Period', (a || b) ? ((a ? rpIso(a) : '') + ' to ' + (b ? rpIso(b) : '')) : 'All time'], ['Basis', rpF.basis], []].map(x => x.map(q).join(','));
+    d.kpis.forEach(kp => out.push([kp[0], kp[1]].map(q).join(',')));
+    d.sections.forEach(s => { out.push(''); out.push(q(s.title)); out.push(s.head.map(q).join(',')); s.rows.forEach(row => out.push(row.map(q).join(','))); if (s.foot) out.push(s.foot.map(q).join(',')); });
+    const blob = new Blob(['﻿' + out.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const el = document.createElement('a'); el.href = URL.createObjectURL(blob); el.download = key + '_report.csv';
+    document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(el.href), 1000);
+}
+
 function generateReport(key) {
     if (!reportState[key]) return;
     const timestamp = new Date().toLocaleString();
     reportState[key].generated = timestamp;
     rpMarkVisited(key);
 
-    document.getElementById("lastReport").textContent = timestamp;
+    const lr = document.getElementById("lastReport"); if (lr) lr.textContent = timestamp;
     reportDownloads++;
-    document.getElementById("reportDownloads").textContent = reportDownloads;
+    const rd = document.getElementById("reportDownloads"); if (rd) rd.textContent = reportDownloads;
 
     renderReports();
-    alert(`Report for ${reportState[key].name} generated successfully.`);
+    openReportViewer(key);
 }
 
 function previewReport(key) {
-    const r = reportState[key];
-    if (!r) return;
+    if (!reportState[key]) return;
     rpMarkVisited(key); renderReports();
-    alert(`Report Preview:\n\nName: ${r.name}\nDescription: ${r.desc}\nFormat: ${r.format}\nLast Generated: ${r.generated}\nTarget Email: ${r.email}`);
+    openReportViewer(key);
 }
 
 function editReportModal(key) {
