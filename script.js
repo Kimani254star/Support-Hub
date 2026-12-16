@@ -4479,7 +4479,7 @@ function resetAppearance(){
     localStorage.removeItem(APPEARANCE_KEY);
     var el;
     ["apSbBg","apSbText"].forEach(function(id){ el = document.getElementById(id); if (el) el.value = id === "apSbBg" ? "#0a1615" : "#e7eceb"; });
-    el = document.getElementById("apFont"); if (el) el.selectedIndex = 0;
+    el = document.getElementById("apFont"); if (el) el.value = "Cambria, Georgia, 'Times New Roman', serif";
     el = document.getElementById("apFs"); if (el) el.value = "0.875rem";
     applyAppearance();
 }

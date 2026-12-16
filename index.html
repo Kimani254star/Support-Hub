@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Lexend:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Merriweather:wght@400;700&family=Montserrat:wght@400;600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Serif:wght@400;600;700&family=Nunito:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=Playfair+Display:wght@400;600;700&family=Poppins:wght@400;500;600;700&family=Quicksand:wght@400;600;700&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <link rel="stylesheet" href="style.css">
@@ -1875,93 +1876,112 @@
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1">Font</label>
                     <select id="apFont" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" onchange="setAppearance('font', this.value)">
-                        <optgroup label="Default">
-                            <option value="Cambria, Georgia, 'Times New Roman', serif">Cambria (default)</option>
-                        </optgroup>
-                        <optgroup label="Sans-serif (web fonts)">
-                            <option value="'Inter', sans-serif">Inter</option>
-                            <option value="'Roboto', sans-serif">Roboto</option>
-                            <option value="'Open Sans', sans-serif">Open Sans</option>
-                            <option value="'Lato', sans-serif">Lato</option>
-                            <option value="'Poppins', sans-serif">Poppins</option>
-                            <option value="'Montserrat', sans-serif">Montserrat</option>
-                            <option value="'Nunito', sans-serif">Nunito</option>
-                            <option value="'Source Sans 3', sans-serif">Source Sans 3</option>
-                            <option value="'DM Sans', sans-serif">DM Sans</option>
-                            <option value="'Work Sans', sans-serif">Work Sans</option>
-                        </optgroup>
-                        <optgroup label="Serif (web fonts)">
-                            <option value="'Merriweather', serif">Merriweather</option>
-                            <option value="'Playfair Display', serif">Playfair Display</option>
-                            <option value="'Lora', serif">Lora</option>
-                            <option value="'PT Serif', serif">PT Serif</option>
-                            <option value="'Crimson Text', serif">Crimson Text</option>
-                        </optgroup>
-                        <optgroup label="Monospace (web fonts)">
-                            <option value="'JetBrains Mono', monospace">JetBrains Mono</option>
-                            <option value="'Fira Code', monospace">Fira Code</option>
-                            <option value="'Source Code Pro', monospace">Source Code Pro</option>
-                        </optgroup>
-                        <optgroup label="Office &amp; system fonts">
-                            <option value="system-ui, -apple-system, sans-serif">System default</option>
-                            <option value="Arial, Helvetica, sans-serif" style="font-family:Arial, Helvetica, sans-serif">Arial</option>
-                            <option value="&#x27;Times New Roman&#x27;, Times, serif" style="font-family:&#x27;Times New Roman&#x27;, Times, serif">Times New Roman</option>
-                            <option value="Calibri, Candara, sans-serif" style="font-family:Calibri, Candara, sans-serif">Calibri</option>
+                        <optgroup label="A">
                             <option value="Aptos, &#x27;Segoe UI&#x27;, sans-serif" style="font-family:Aptos, &#x27;Segoe UI&#x27;, sans-serif">Aptos</option>
-                            <option value="Georgia, serif" style="font-family:Georgia, serif">Georgia</option>
-                            <option value="Verdana, Geneva, sans-serif" style="font-family:Verdana, Geneva, sans-serif">Verdana</option>
-                            <option value="Garamond, serif" style="font-family:Garamond, serif">Garamond</option>
-                            <option value="&#x27;Comic Sans MS&#x27;, &#x27;Comic Sans&#x27;, cursive" style="font-family:&#x27;Comic Sans MS&#x27;, &#x27;Comic Sans&#x27;, cursive">Comic Sans MS</option>
-                            <option value="&#x27;Courier New&#x27;, monospace" style="font-family:&#x27;Courier New&#x27;, monospace">Courier New</option>
-                            <option value="Impact, &#x27;Arial Black&#x27;, sans-serif" style="font-family:Impact, &#x27;Arial Black&#x27;, sans-serif">Impact</option>
-                            <option value="Tahoma, Geneva, sans-serif" style="font-family:Tahoma, Geneva, sans-serif">Tahoma</option>
-                            <option value="&#x27;Trebuchet MS&#x27;, sans-serif" style="font-family:&#x27;Trebuchet MS&#x27;, sans-serif">Trebuchet MS</option>
-                            <option value="&#x27;Segoe UI&#x27;, Roboto, sans-serif" style="font-family:&#x27;Segoe UI&#x27;, Roboto, sans-serif">Segoe UI</option>
-                            <option value="&#x27;Century Gothic&#x27;, sans-serif" style="font-family:&#x27;Century Gothic&#x27;, sans-serif">Century Gothic</option>
-                            <option value="&#x27;Book Antiqua&#x27;, Palatino, serif" style="font-family:&#x27;Book Antiqua&#x27;, Palatino, serif">Book Antiqua</option>
-                            <option value="&#x27;Palatino Linotype&#x27;, Palatino, serif" style="font-family:&#x27;Palatino Linotype&#x27;, Palatino, serif">Palatino Linotype</option>
-                            <option value="Candara, Calibri, sans-serif" style="font-family:Candara, Calibri, sans-serif">Candara</option>
-                            <option value="Constantia, Georgia, serif" style="font-family:Constantia, Georgia, serif">Constantia</option>
-                            <option value="Corbel, Calibri, sans-serif" style="font-family:Corbel, Calibri, sans-serif">Corbel</option>
-                            <option value="&#x27;Franklin Gothic Medium&#x27;, &#x27;Franklin Gothic&#x27;, sans-serif" style="font-family:&#x27;Franklin Gothic Medium&#x27;, &#x27;Franklin Gothic&#x27;, sans-serif">Franklin Gothic</option>
+                            <option value="Arial, Helvetica, sans-serif" style="font-family:Arial, Helvetica, sans-serif">Arial</option>
                             <option value="&#x27;Arial Black&#x27;, Gadget, sans-serif" style="font-family:&#x27;Arial Black&#x27;, Gadget, sans-serif">Arial Black</option>
+                        </optgroup>
+                        <optgroup label="B">
                             <option value="Bahnschrift, &#x27;Segoe UI&#x27;, sans-serif" style="font-family:Bahnschrift, &#x27;Segoe UI&#x27;, sans-serif">Bahnschrift</option>
-                            <option value="&#x27;Bodoni MT&#x27;, Didot, serif" style="font-family:&#x27;Bodoni MT&#x27;, Didot, serif">Bodoni MT</option>
-                            <option value="&#x27;Baskerville Old Face&#x27;, Baskerville, serif" style="font-family:&#x27;Baskerville Old Face&#x27;, Baskerville, serif">Baskerville Old Face</option>
-                            <option value="&#x27;Bell MT&#x27;, Georgia, serif" style="font-family:&#x27;Bell MT&#x27;, Georgia, serif">Bell MT</option>
-                            <option value="&#x27;Berlin Sans FB&#x27;, sans-serif" style="font-family:&#x27;Berlin Sans FB&#x27;, sans-serif">Berlin Sans FB</option>
-                            <option value="&#x27;Bernard MT Condensed&#x27;, Impact, sans-serif" style="font-family:&#x27;Bernard MT Condensed&#x27;, Impact, sans-serif">Bernard MT Condensed</option>
-                            <option value="Broadway, fantasy" style="font-family:Broadway, fantasy">Broadway</option>
-                            <option value="&#x27;Brush Script MT&#x27;, cursive" style="font-family:&#x27;Brush Script MT&#x27;, cursive">Brush Script MT</option>
-                            <option value="&#x27;Californian FB&#x27;, Georgia, serif" style="font-family:&#x27;Californian FB&#x27;, Georgia, serif">Californian FB</option>
-                            <option value="Castellar, serif" style="font-family:Castellar, serif">Castellar</option>
-                            <option value="&#x27;Century Schoolbook&#x27;, &#x27;New Century Schoolbook&#x27;, serif" style="font-family:&#x27;Century Schoolbook&#x27;, &#x27;New Century Schoolbook&#x27;, serif">Century Schoolbook</option>
-                            <option value="&#x27;Cooper Black&#x27;, serif" style="font-family:&#x27;Cooper Black&#x27;, serif">Cooper Black</option>
-                            <option value="&#x27;Curlz MT&#x27;, fantasy" style="font-family:&#x27;Curlz MT&#x27;, fantasy">Curlz MT</option>
-                            <option value="&#x27;Edwardian Script ITC&#x27;, cursive" style="font-family:&#x27;Edwardian Script ITC&#x27;, cursive">Edwardian Script ITC</option>
+                            <option value="Baskerville, &#x27;Baskerville Old Face&#x27;, serif" style="font-family:Baskerville, &#x27;Baskerville Old Face&#x27;, serif">Baskerville</option>
+                            <option value="&#x27;Book Antiqua&#x27;, Palatino, serif" style="font-family:&#x27;Book Antiqua&#x27;, Palatino, serif">Book Antiqua</option>
+                        </optgroup>
+                        <optgroup label="C">
+                            <option value="Calibri, Candara, sans-serif" style="font-family:Calibri, Candara, sans-serif">Calibri</option>
+                            <option value="Cambria, Georgia, &#x27;Times New Roman&#x27;, serif" style="font-family:Cambria, Georgia, &#x27;Times New Roman&#x27;, serif" selected>Cambria</option>
+                            <option value="&#x27;Century Gothic&#x27;, sans-serif" style="font-family:&#x27;Century Gothic&#x27;, sans-serif">Century Gothic</option>
+                        </optgroup>
+                        <optgroup label="D">
+                            <option value="Dubai, &#x27;Segoe UI&#x27;, sans-serif" style="font-family:Dubai, &#x27;Segoe UI&#x27;, sans-serif">Dubai</option>
+                        </optgroup>
+                        <optgroup label="E">
+                            <option value="Ebrima, &#x27;Segoe UI&#x27;, sans-serif" style="font-family:Ebrima, &#x27;Segoe UI&#x27;, sans-serif">Ebrima</option>
                             <option value="Elephant, serif" style="font-family:Elephant, serif">Elephant</option>
                             <option value="&#x27;Engravers MT&#x27;, serif" style="font-family:&#x27;Engravers MT&#x27;, serif">Engravers MT</option>
+                        </optgroup>
+                        <optgroup label="F">
                             <option value="Forte, cursive" style="font-family:Forte, cursive">Forte</option>
-                            <option value="Gigi, fantasy" style="font-family:Gigi, fantasy">Gigi</option>
-                            <option value="&#x27;Harlow Solid Italic&#x27;, &#x27;Harlow Solid&#x27;, cursive" style="font-family:&#x27;Harlow Solid Italic&#x27;, &#x27;Harlow Solid&#x27;, cursive">Harlow Solid Italic</option>
-                            <option value="Harrington, fantasy" style="font-family:Harrington, fantasy">Harrington</option>
+                            <option value="&#x27;Franklin Gothic Medium&#x27;, &#x27;Franklin Gothic&#x27;, sans-serif" style="font-family:&#x27;Franklin Gothic Medium&#x27;, &#x27;Franklin Gothic&#x27;, sans-serif">Franklin Gothic</option>
+                            <option value="&#x27;Freestyle Script&#x27;, cursive" style="font-family:&#x27;Freestyle Script&#x27;, cursive">Freestyle Script</option>
+                        </optgroup>
+                        <optgroup label="G">
+                            <option value="Garamond, serif" style="font-family:Garamond, serif">Garamond</option>
+                            <option value="Georgia, serif" style="font-family:Georgia, serif">Georgia</option>
+                            <option value="&#x27;Gill Sans MT&#x27;, &#x27;Gill Sans&#x27;, sans-serif" style="font-family:&#x27;Gill Sans MT&#x27;, &#x27;Gill Sans&#x27;, sans-serif">Gill Sans MT</option>
+                        </optgroup>
+                        <optgroup label="H">
+                            <option value="Haettenschweiler, Impact, sans-serif" style="font-family:Haettenschweiler, Impact, sans-serif">Haettenschweiler</option>
+                            <option value="Helvetica, Arial, sans-serif" style="font-family:Helvetica, Arial, sans-serif">Helvetica</option>
+                            <option value="&#x27;High Tower Text&#x27;, Georgia, serif" style="font-family:&#x27;High Tower Text&#x27;, Georgia, serif">High Tower Text</option>
+                        </optgroup>
+                        <optgroup label="I">
+                            <option value="Impact, &#x27;Arial Black&#x27;, sans-serif" style="font-family:Impact, &#x27;Arial Black&#x27;, sans-serif">Impact</option>
+                            <option value="&#x27;Ink Free&#x27;, cursive" style="font-family:&#x27;Ink Free&#x27;, cursive">Ink Free</option>
+                            <option value="&#x27;Inter&#x27;, sans-serif" style="font-family:&#x27;Inter&#x27;, sans-serif">Inter</option>
+                        </optgroup>
+                        <optgroup label="J">
+                            <option value="&#x27;Javanese Text&#x27;, serif" style="font-family:&#x27;Javanese Text&#x27;, serif">Javanese Text</option>
                             <option value="Jokerman, fantasy" style="font-family:Jokerman, fantasy">Jokerman</option>
+                            <option value="&#x27;Juice ITC&#x27;, fantasy" style="font-family:&#x27;Juice ITC&#x27;, fantasy">Juice ITC</option>
+                        </optgroup>
+                        <optgroup label="K">
                             <option value="&#x27;Kristen ITC&#x27;, cursive" style="font-family:&#x27;Kristen ITC&#x27;, cursive">Kristen ITC</option>
+                            <option value="&#x27;Kunstler Script&#x27;, cursive" style="font-family:&#x27;Kunstler Script&#x27;, cursive">Kunstler Script</option>
+                        </optgroup>
+                        <optgroup label="L">
+                            <option value="&#x27;Lato&#x27;, sans-serif" style="font-family:&#x27;Lato&#x27;, sans-serif">Lato</option>
                             <option value="&#x27;Lucida Console&#x27;, Monaco, monospace" style="font-family:&#x27;Lucida Console&#x27;, Monaco, monospace">Lucida Console</option>
-                            <option value="&#x27;Lucida Handwriting&#x27;, cursive" style="font-family:&#x27;Lucida Handwriting&#x27;, cursive">Lucida Handwriting</option>
-                            <option value="Magneto, fantasy" style="font-family:Magneto, fantasy">Magneto</option>
-                            <option value="Mistral, cursive" style="font-family:Mistral, cursive">Mistral</option>
-                            <option value="&#x27;Modern No. 20&#x27;, serif" style="font-family:&#x27;Modern No. 20&#x27;, serif">Modern No. 20</option>
-                            <option value="&#x27;Monotype Corsiva&#x27;, cursive" style="font-family:&#x27;Monotype Corsiva&#x27;, cursive">Monotype Corsiva</option>
-                            <option value="Papyrus, fantasy" style="font-family:Papyrus, fantasy">Papyrus</option>
-                            <option value="Perpetua, Georgia, serif" style="font-family:Perpetua, Georgia, serif">Perpetua</option>
+                            <option value="&#x27;Lucida Sans&#x27;, &#x27;Lucida Sans Unicode&#x27;, sans-serif" style="font-family:&#x27;Lucida Sans&#x27;, &#x27;Lucida Sans Unicode&#x27;, sans-serif">Lucida Sans</option>
+                        </optgroup>
+                        <optgroup label="M">
+                            <option value="&#x27;Merriweather&#x27;, serif" style="font-family:&#x27;Merriweather&#x27;, serif">Merriweather</option>
+                            <option value="&#x27;Microsoft Sans Serif&#x27;, Tahoma, sans-serif" style="font-family:&#x27;Microsoft Sans Serif&#x27;, Tahoma, sans-serif">Microsoft Sans Serif</option>
+                            <option value="&#x27;Montserrat&#x27;, sans-serif" style="font-family:&#x27;Montserrat&#x27;, sans-serif">Montserrat</option>
+                        </optgroup>
+                        <optgroup label="N">
+                            <option value="&#x27;Noto Sans&#x27;, sans-serif" style="font-family:&#x27;Noto Sans&#x27;, sans-serif">Noto Sans</option>
+                            <option value="&#x27;Noto Serif&#x27;, serif" style="font-family:&#x27;Noto Serif&#x27;, serif">Noto Serif</option>
+                            <option value="&#x27;Nunito&#x27;, sans-serif" style="font-family:&#x27;Nunito&#x27;, sans-serif">Nunito</option>
+                        </optgroup>
+                        <optgroup label="O">
+                            <option value="&#x27;OCR A Extended&#x27;, &#x27;OCR A Std&#x27;, monospace" style="font-family:&#x27;OCR A Extended&#x27;, &#x27;OCR A Std&#x27;, monospace">OCR A Extended</option>
+                            <option value="&#x27;Old English Text MT&#x27;, fantasy" style="font-family:&#x27;Old English Text MT&#x27;, fantasy">Old English Text MT</option>
+                            <option value="&#x27;Open Sans&#x27;, sans-serif" style="font-family:&#x27;Open Sans&#x27;, sans-serif">Open Sans</option>
+                        </optgroup>
+                        <optgroup label="P">
+                            <option value="&#x27;Palatino Linotype&#x27;, Palatino, serif" style="font-family:&#x27;Palatino Linotype&#x27;, Palatino, serif">Palatino Linotype</option>
+                            <option value="&#x27;Playfair Display&#x27;, serif" style="font-family:&#x27;Playfair Display&#x27;, serif">Playfair Display</option>
+                            <option value="&#x27;Poppins&#x27;, sans-serif" style="font-family:&#x27;Poppins&#x27;, sans-serif">Poppins</option>
+                        </optgroup>
+                        <optgroup label="Q">
+                            <option value="&#x27;Quicksand&#x27;, sans-serif" style="font-family:&#x27;Quicksand&#x27;, sans-serif">Quicksand</option>
+                        </optgroup>
+                        <optgroup label="R">
+                            <option value="&#x27;Roboto&#x27;, sans-serif" style="font-family:&#x27;Roboto&#x27;, sans-serif">Roboto</option>
+                            <option value="&#x27;Roboto Mono&#x27;, monospace" style="font-family:&#x27;Roboto Mono&#x27;, monospace">Roboto Mono</option>
                             <option value="Rockwell, &#x27;Courier Bold&#x27;, serif" style="font-family:Rockwell, &#x27;Courier Bold&#x27;, serif">Rockwell</option>
-                            <option value="&#x27;Script MT Bold&#x27;, cursive" style="font-family:&#x27;Script MT Bold&#x27;, cursive">Script MT Bold</option>
-                            <option value="&#x27;Sitka Text&#x27;, Georgia, serif" style="font-family:&#x27;Sitka Text&#x27;, Georgia, serif">Sitka Text</option>
+                        </optgroup>
+                        <optgroup label="S">
+                            <option value="&#x27;Segoe UI&#x27;, Roboto, sans-serif" style="font-family:&#x27;Segoe UI&#x27;, Roboto, sans-serif">Segoe UI</option>
+                            <option value="Sitka, &#x27;Sitka Text&#x27;, Georgia, serif" style="font-family:Sitka, &#x27;Sitka Text&#x27;, Georgia, serif">Sitka</option>
                             <option value="Stencil, fantasy" style="font-family:Stencil, fantasy">Stencil</option>
-                            <option value="Sylfaen, Georgia, serif" style="font-family:Sylfaen, Georgia, serif">Sylfaen</option>
-                            <option value="&#x27;Tw Cen MT&#x27;, &#x27;Century Gothic&#x27;, sans-serif" style="font-family:&#x27;Tw Cen MT&#x27;, &#x27;Century Gothic&#x27;, sans-serif">Tw Cen MT</option>
+                        </optgroup>
+                        <optgroup label="T">
+                            <option value="Tahoma, Geneva, sans-serif" style="font-family:Tahoma, Geneva, sans-serif">Tahoma</option>
+                            <option value="&#x27;Times New Roman&#x27;, Times, serif" style="font-family:&#x27;Times New Roman&#x27;, Times, serif">Times New Roman</option>
+                            <option value="&#x27;Trebuchet MS&#x27;, sans-serif" style="font-family:&#x27;Trebuchet MS&#x27;, sans-serif">Trebuchet MS</option>
+                        </optgroup>
+                        <optgroup label="V">
+                            <option value="Verdana, Geneva, sans-serif" style="font-family:Verdana, Geneva, sans-serif">Verdana</option>
                             <option value="&#x27;Viner Hand ITC&#x27;, cursive" style="font-family:&#x27;Viner Hand ITC&#x27;, cursive">Viner Hand ITC</option>
+                            <option value="Vivaldi, cursive" style="font-family:Vivaldi, cursive">Vivaldi</option>
+                        </optgroup>
+                        <optgroup label="W">
+                            <option value="&#x27;Wide Latin&#x27;, fantasy" style="font-family:&#x27;Wide Latin&#x27;, fantasy">Wide Latin</option>
+                            <option value="Wingdings, fantasy" style="font-family:Wingdings, fantasy">Wingdings</option>
+                        </optgroup>
+                        <optgroup label="Y">
+                            <option value="&#x27;Yu Gothic&#x27;, &#x27;Meiryo&#x27;, sans-serif" style="font-family:&#x27;Yu Gothic&#x27;, &#x27;Meiryo&#x27;, sans-serif">Yu Gothic</option>
                         </optgroup>
                     </select>
                 </div>
