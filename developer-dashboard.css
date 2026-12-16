@@ -220,3 +220,16 @@ body.rpv-lock{overflow:hidden}
 .fd-err{color:#dc2626;min-height:0}.fd-err:not(:empty){margin:6px 0}
 .fd-note{margin:4px 0}
 #funds .fd-num{text-align:right;white-space:nowrap}#funds .fd-num small{display:block;color:#92400e;font-weight:400;font-size:11px!important}
+
+/* live site monitor */
+.mon-cell{white-space:nowrap;min-width:190px}
+.mon-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:#9ca3af}
+.mon-dot.up{background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.2)}.mon-dot.slow{background:#d97706}.mon-dot.down{background:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.2)}
+.mon-up{color:#15803d}.mon-slow{color:#b45309}.mon-down{color:#dc2626}
+.mon-sub,.mon-na{color:#6b7573}
+.mon-link{background:none;border:0;color:#1e3a8a;text-decoration:underline;cursor:pointer;padding:0;margin-top:2px}
+.mon-v{background:#0E2B29;color:#fff;border-radius:999px;padding:1px 7px;font-size:10px!important;margin-left:4px}
+
+.gh-badge{margin-top:4px;font-size:11px!important;white-space:nowrap}
+.gh-badge a{color:#1e3a8a;text-decoration:underline}
+.gh-badge button{margin-left:6px;border:1px solid #d7d5cf;border-radius:999px;background:#fff;padding:0 8px;cursor:pointer;color:#22615D}

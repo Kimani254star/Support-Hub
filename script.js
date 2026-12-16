@@ -1745,7 +1745,7 @@ function attachWebsiteModal(){
         <input id="attachName" type="text" placeholder="Website name (e.g. Acacia Storefront)" class="w-full p-2 border rounded text-sm">
         <input id="attachUrl" type="url" placeholder="https://your-site.com  or  app_1710.html" class="w-full p-2 border rounded text-sm">
         <input id="attachVersion" type="text" placeholder="Version (optional)" class="w-full p-2 border rounded text-sm">
-        <p class="text-xs text-gray-500">Attached sites can be launched in the live preview, inspected with View Code, enabled or disabled.</p>`;
+        <p class="text-xs text-gray-500">Paste the live address, for example your Vercel link (https://my-app.vercel.app). It is checked automatically on the Websites page, so there is no need to upload files.</p>`;
     openModal("Attach Website", bodyHtml, () => {
         const name = document.getElementById("attachName").value.trim();
         let url = document.getElementById("attachUrl").value.trim();
@@ -1866,10 +1866,11 @@ function renderWebsites(){
         tbody.innerHTML += `
         <tr>
             <td>${site.name}</td>
-            <td>${site.version}</td>
+            <td>${site.version}${window.acxGhBadge ? window.acxGhBadge(site) : ''}</td>
             <td><span class="${site.status==='Active'?'text-green-600':'text-red-500'}">${site.status}</span></td>
             <td>${site.uploaded}</td>
             <td>${site.size}</td>
+            <td class="mon-cell">${window.acxMonitorCell ? window.acxMonitorCell(site) : ''}</td>
             <td>
                 <button class="bg-emerald-600 text-white px-2 py-1 text-xs rounded mr-1" onclick="launchWebsite(${site.id})">🚀 Launch</button>
                 <button class="bg-slate-700 text-white px-2 py-1 text-xs rounded mr-1" onclick="viewWebsiteCode(${site.id})">&lt;/&gt; Code</button>
