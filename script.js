@@ -3613,8 +3613,13 @@ function devAutoRefresh(){
   }
   function co(id){ return companies.find(function(c){ return String(c.companyId) === String(id); }) || {}; }
 
-  window.hubApprove = async function(id){ var c = co(id); var pu = askDate(Number(c.price || 0) > 0 ? plus(30) : ''); if (pu === undefined) return;
-    await patch(id, { status: 'active', paid_until: pu, approved_at: new Date().toISOString(), note: 'Approved' }, 'Approved ' + (c.companyName || id)); };
+  window.hubApprove = async function(id){ var c = co(id), pu, dest = null, defDate = Number(c.price || 0) > 0 ? plus(30) : '';
+    if (window.fundsApproveDialog) {
+      var res = await window.fundsApproveDialog(c, defDate ? String(defDate).slice(0, 10) : ''); if (!res) return;
+      pu = res.paidUntil; dest = res.dest;
+    } else { pu = askDate(defDate); if (pu === undefined) return; }
+    var ok = await patch(id, { status: 'active', paid_until: pu, approved_at: new Date().toISOString(), note: 'Approved' }, 'Approved ' + (c.companyName || id) + (dest ? ' (funds to ' + (window.fundsSetCompanyDest && (window.fundsSetCompanyDest(c.companyId || id, dest), window.fundsDestinationLabel(c.companyId || id))) + ')' : ''));
+    if (ok && dest && window.fundsSetCompanyDest) { window.fundsSetCompanyDest(c.companyId || id, dest); try { renderCompanies(); } catch(e){} } };
   /* Trace payment: every payment recorded for this company, found by company ID, owner email or company name, so Support
      can see whether a new account (in Books or any other app) has paid before approving it. */
   window.hubTracePayments = function(id){
@@ -3735,7 +3740,7 @@ function devAutoRefresh(){
       html += '<tr><td class="p-4 pl-6"><input type="checkbox" class="companies-row-checkbox rounded border-gray-300 text-blue-600" value="' + esc(c.id || c.companyName) + '" onclick="onRowCheckToggle(\'companies\')"></td>' +
         '<td>' + esc(c.companyName) + (c.apps ? '<div class="text-xs text-gray-500 mt-1">' + esc(c.apps) + '</div>' : '') + '</td><td class="font-mono text-xs whitespace-nowrap">' + (c.orgCode ? esc(c.orgCode) : '<span class="text-gray-400">-</span>') + '</td><td>' + esc(c.ownerName) + '</td><td>' + esc(c.email) + '</td><td class="font-mono text-xs whitespace-nowrap">' + (c.licenseCode ? esc(c.licenseCode) : '<span class="text-gray-400" title="Issued when the company is approved">-</span>') + '</td><td>' + esc(c.plan) + planLine(c) + (Number(c.extraUsers) > 0 ? '<div class="text-xs text-indigo-600 mt-1">+' + Number(c.extraUsers) + ' extra users</div>' : '') + '</td>' +
         '<td><span class="px-2 py-1 rounded-full text-xs font-semibold ' + (badge[c.status] || 'bg-gray-100 text-gray-700') + '">' + esc(c.status) + '</span>' +
-        (c.expiry && c.expiry !== '-' ? '<div class="text-xs text-gray-500 mt-1">until ' + esc(c.expiry) + '</div>' : '') + '</td>' +
+        (c.expiry && c.expiry !== '-' ? '<div class="text-xs text-gray-500 mt-1">until ' + esc(c.expiry) + '</div>' : '') + (window.fundsDestinationLabel && c.status === 'Active' ? '<div class="text-xs text-gray-500 mt-1">Funds: ' + esc(window.fundsDestinationLabel(c.companyId)) + '</div>' : '') + '</td>' +
         '<td>' + esc(c.registered || '-') + '</td><td class="pr-6 text-right">' + actions(c) + '</td></tr>';
     });
     tbody.innerHTML = html;
