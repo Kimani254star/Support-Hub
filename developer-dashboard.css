@@ -219,3 +219,4 @@ body.rpv-lock{overflow:hidden}
 .fd-dbtn{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .fd-err{color:#dc2626;min-height:0}.fd-err:not(:empty){margin:6px 0}
 .fd-note{margin:4px 0}
+#funds .fd-num{text-align:right;white-space:nowrap}#funds .fd-num small{display:block;color:#92400e;font-weight:400;font-size:11px!important}

@@ -15,7 +15,10 @@
     try { return (payments || []).filter(function (p) { return p.status === "Completed"; }).reduce(function (a, p) { return a + calculateInvoiceAmount(p); }, 0); } catch (e) { return 0; }
   }
   function paidOut() { return load(PAY_KEY).filter(function (p) { return p.status !== "Cancelled"; }).reduce(function (a, p) { return a + Number(p.amount || 0); }, 0); }
-  function available() { return collected() - paidOut(); }
+  function bankBal(id) { return load(PAY_KEY).filter(function (p) { return String(p.accountId) === String(id) && p.status === "Paid"; }).reduce(function (a, p) { return a + Number(p.amount || 0); }, 0); }
+  function bankPending(id) { return load(PAY_KEY).filter(function (p) { return String(p.accountId) === String(id) && p.status === "Pending"; }).reduce(function (a, p) { return a + Number(p.amount || 0); }, 0); }
+  var MIN_WITHDRAW = 500;
+  function available() { return Math.max(0, Math.round((collected() - paidOut()) * 100) / 100); }
 
   function render() {
     var root = document.getElementById("fundsRoot"); if (!root) return;
@@ -31,12 +34,12 @@
         '<div class="fd-card"><small>Withdrawn to banks</small><b>' + money(paidOut()) + '</b></div>' +
         '<div class="fd-card"><small>Default account</small><b class="sm">' + (def ? esc(def.nickname || def.bank) + '<span>' + esc(def.bank) + ' ' + mask(def.number) + '</span>' : 'Wallet<span>Funds stay in your wallet</span>') + '</b></div>' +
       '</div>' +
-      '<div class="fd-sec"><h2>Accounts <span>(' + (accs.length + 1) + ')</span></h2><div class="fd-scroll"><table class="fd-table"><thead><tr><th>Account</th><th>Bank</th><th>Account name</th><th>Account number</th><th>Branch</th><th>Currency</th><th></th></tr></thead><tbody>' +
-      '<tr><td><b>&#128091; Wallet</b>' + (!def ? ' <span class="fd-tag">Default</span>' : '') + '</td><td>Acacia Wallet</td><td>-</td><td>-</td><td>-</td><td>KES</td><td class="fd-row-acts">' + (def ? '<button onclick="fundsSetDefault(0)">Make default</button>' : '') + '</td></tr>' +
+      '<div class="fd-sec"><h2>Accounts <span>(' + (accs.length + 1) + ')</span></h2><div class="fd-scroll"><table class="fd-table"><thead><tr><th>Account</th><th>Bank</th><th>Account name</th><th>Account number</th><th>Branch</th><th>Currency</th><th class="fd-num">Balance</th><th></th></tr></thead><tbody>' +
+      '<tr><td><b>&#128091; Wallet</b>' + (!def ? ' <span class="fd-tag">Default</span>' : '') + '</td><td>Acacia Wallet</td><td>-</td><td>-</td><td>-</td><td>KES</td><td class="fd-num"><b>' + money(available()) + '</b></td><td class="fd-row-acts">' + (def ? '<button onclick="fundsSetDefault(0)">Make default</button>' : '') + '</td></tr>' +
       (accs.length ? accs.map(function (a) {
-        return '<tr><td><b>' + esc(a.nickname || a.bank) + '</b>' + (a.isDefault ? ' <span class="fd-tag">Default</span>' : '') + '</td><td>' + esc(a.bank) + '</td><td>' + esc(a.name) + '</td><td>' + mask(a.number) + '</td><td>' + esc(a.branch || "-") + '</td><td>' + esc(a.currency) + '</td>' +
+        return '<tr><td><b>' + esc(a.nickname || a.bank) + '</b>' + (a.isDefault ? ' <span class="fd-tag">Default</span>' : '') + '</td><td>' + esc(a.bank) + '</td><td>' + esc(a.name) + '</td><td>' + mask(a.number) + '</td><td>' + esc(a.branch || "-") + '</td><td>' + esc(a.currency) + '</td>' + '<td class="fd-num"><b>' + money(bankBal(a.id), a.currency) + '</b>' + (bankPending(a.id) ? '<small>' + money(bankPending(a.id), a.currency) + ' pending</small>' : '') + '</td>' +
           '<td class="fd-row-acts">' + (a.isDefault ? '' : '<button onclick="fundsSetDefault(' + a.id + ')">Make default</button>') + '<button onclick="fundsOpenAccount(' + a.id + ')">Edit</button><button class="del" onclick="fundsDeleteAccount(' + a.id + ')">Delete</button></td></tr>';
-      }).join("") : '<tr><td colspan="7" class="fd-empty">No bank account yet. Click "Add bank account" to add one you can withdraw to.</td></tr>') +
+      }).join("") : '<tr><td colspan="8" class="fd-empty">No bank account yet. Click "Add bank account" to add one you can withdraw to.</td></tr>') +
       '</tbody></table></div></div>' +
       '<div class="fd-sec"><h2>Withdrawals <span>(' + pays.length + ')</span></h2><div class="fd-scroll"><table class="fd-table"><thead><tr><th>Date</th><th>Reference</th><th>To account</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>' +
       (pays.length ? pays.map(function (p) {
@@ -97,15 +100,18 @@
     var accs = load(ACC_KEY);
     if (!accs.length) { alert("Add a bank account first. Until then your funds stay in the Wallet."); return fundsOpenAccount(); }
     var avail = available();
+    if (avail < MIN_WITHDRAW) { alert("Wallet balance is " + money(avail) + ". The minimum withdrawal is " + money(MIN_WITHDRAW) + ", so there is nothing to withdraw yet."); return; }
     var body = '<p class="fd-note">Wallet balance: <b>' + money(avail) + '</b></p>' +
       '<label>Withdraw to</label><select id="fdTo">' + accs.map(function (a) { return '<option value="' + a.id + '" ' + (a.isDefault ? "selected" : "") + '>' + esc((a.nickname || a.bank) + " - " + a.bank + " " + mask(a.number) + " (" + a.currency + ")") + '</option>'; }).join("") + '</select>' +
-      '<label>Amount</label><input id="fdAmt" type="number" min="1" step="0.01" value="' + (avail > 0 ? avail.toFixed(2) : "") + '">' +
+      '<label>Amount</label><input id="fdAmt" type="number" min="' + MIN_WITHDRAW + '" max="' + avail.toFixed(2) + '" step="0.01" value="' + avail.toFixed(2) + '"><p class="fd-note" style="color:#6b7573;font-size:12px">Minimum ' + money(MIN_WITHDRAW) + ' per withdrawal. Maximum is your wallet balance.</p>' +
       '<label>Reference (optional)</label><input id="fdRef" placeholder="e.g. December payout">';
     dialog("Withdraw to bank", body, function () {
       var amt = Number(v("fdAmt")), a = accs.filter(function (x) { return String(x.id) === v("fdTo"); })[0];
       if (!a) return "Choose a bank account.";
-      if (!(amt > 0)) return "Enter an amount greater than zero.";
-      if (amt > available() + 0.001) return "Amount is more than the wallet balance of " + money(available()) + ".";
+      if (!isFinite(amt) || !(amt > 0)) return "Enter a valid amount.";
+      if (amt < MIN_WITHDRAW) return "The minimum withdrawal is " + money(MIN_WITHDRAW) + ".";
+      amt = Math.round(amt * 100) / 100;
+      if (amt > available()) return "Amount is more than the wallet balance of " + money(available()) + ".";
       var l = load(PAY_KEY); l.push({ id: Date.now(), date: new Date().toLocaleDateString(), ref: v("fdRef"), accountId: a.id, accountLabel: (a.nickname || a.bank) + " - " + a.bank + " " + mask(a.number), amount: amt, currency: a.currency, status: "Pending" });
       save(PAY_KEY, l); log("Created payout of " + money(amt, a.currency) + " to " + a.bank + " " + mask(a.number)); render();
     }, "Withdraw");
