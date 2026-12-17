@@ -1534,6 +1534,12 @@ function addLog(level, user, activity, module){
     localStorage.setItem(LOG_KEY, JSON.stringify(logs));
 }
 
+function lxEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'); }
+function viewLog(id){
+    const l = logs.find(x => x.id === id); if (!l) return;
+    alert(["Time: " + l.date, "Level: " + l.level, "User: " + l.user, "Module: " + l.module, "", l.activity].join("\n"));
+}
+
 function renderLogs(){
     const tbody = document.getElementById("logsTable");
     const search = document.getElementById("logSearch").value.toLowerCase();
@@ -1542,6 +1548,12 @@ function renderLogs(){
     const startDate = document.getElementById("logStartDate")?.value || "";
     const endDate = document.getElementById("logEndDate")?.value || "";
     tbody.innerHTML = "";
+    const modSel = document.getElementById("logModuleFilter");
+    if (modSel) {
+        const mods = [...new Set(logs.map(l => l.module).filter(Boolean))].sort();
+        modSel.innerHTML = '<option value="">All modules</option>' + mods.map(m => `<option value="${lxEsc(m)}">${lxEsc(m)}</option>`).join('');
+        modSel.value = mods.includes(moduleFilter) ? moduleFilter : "";
+    }
     let filtered = logs.filter(log =>
         log.user.toLowerCase().includes(search) ||
         log.activity.toLowerCase().includes(search) ||
@@ -1550,8 +1562,8 @@ function renderLogs(){
     );
     if (levelFilter) filtered = filtered.filter(l => l.level === levelFilter);
     if (moduleFilter) filtered = filtered.filter(l => l.module === moduleFilter);
-    if (startDate) filtered = filtered.filter(l => !l.date || new Date(l.date) >= new Date(startDate));
-    if (endDate) filtered = filtered.filter(l => !l.date || new Date(l.date) <= new Date(endDate));
+    if (startDate) filtered = filtered.filter(l => !l.date || new Date(l.date) >= new Date(startDate + "T00:00:00"));
+    if (endDate) filtered = filtered.filter(l => !l.date || new Date(l.date) <= new Date(endDate + "T23:59:59"));
 
     const { pageItems, totalPages } = paginate(filtered, 'logs');
 
@@ -1561,13 +1573,13 @@ function renderLogs(){
         pageItems.forEach(log => {
             tbody.innerHTML += `
             <tr>
-                <td class="p-4 pl-6"><input type="checkbox" class="logs-row-checkbox rounded border-gray-300 text-blue-600 focus:ring-blue-500" value="${log.id}" onclick="onRowCheckToggle('logs')"></td>
-                <td>${log.date}</td>
-                <td><span class="font-bold ${log.level==='Error'?'text-red-600':log.level==='Warning'?'text-yellow-600':'text-blue-600'}">${log.level}</span></td>
-                <td>${log.user}</td>
-                <td>${log.activity}</td>
-                <td>${log.module}</td>
-                <td><button class="bg-red-600 text-white px-2 py-1 text-xs rounded hover:bg-red-700" onclick="deleteLog(${log.id})">Delete</button></td>
+                <td class="p-4 pl-6"><input type="checkbox" class="logs-row-checkbox" value="${log.id}" onclick="onRowCheckToggle('logs')"></td>
+                <td>${lxEsc(log.date)}</td>
+                <td><span class="lx-pill ${lxEsc(log.level)}">${lxEsc(log.level)}</span></td>
+                <td>${lxEsc(log.user)}</td>
+                <td>${lxEsc(log.activity)}</td>
+                <td>${lxEsc(log.module)}</td>
+                <td class="lx-acts"><button class="lx-a" onclick="viewLog(${Number(log.id)})">View details</button> <button class="lx-a" onclick="deleteLog(${Number(log.id)})">Delete</button></td>
             </tr>`;
         });
     }
@@ -1578,6 +1590,13 @@ function renderLogs(){
     document.getElementById("logShowingCount").textContent = pageItems.length;
     renderPageNumbers("logPageNumbers", "logs", totalPages, gotoLogPage);
     updateBulkBar('logs');
+    const n = id => Number(document.getElementById(id).textContent) || 0;
+    [["lxB1","logCount"],["lxB2","loginLogs"],["lxB3","errorLogs"],["lxB4","warningLogs"]].forEach(([bar,id]) => {
+        const el = document.getElementById(bar); if (el) el.style.width = (logs.length ? n(id) * 100 / logs.length : 0) + "%";
+    });
+    const bad = logs.filter(l => l.level === "Error" || l.level === "Critical").length;
+    const note = document.getElementById("lxInsight");
+    if (note) note.textContent = "Summary: " + logs.length + " events, " + bad + " errors or critical entries, " + n("warningLogs") + " warnings.";
 }
 
 function resetLogFilters(){
@@ -1984,7 +2003,7 @@ function exportCompanies(){
 
 function refreshAnalytics(){
     let revenueSum = 0;
-    payments.forEach(p => { if(p.status === 'Completed') revenueSum += Number(p.amount); });
+    payments.forEach(p => { if(p.status === 'Completed') revenueSum += calculateInvoiceAmount(p); });
     document.getElementById("analyticsRevenue").textContent = "KES " + revenueSum.toLocaleString();
     document.getElementById("analyticsPayments").textContent = payments.length;
     document.getElementById("analyticsUsers").textContent = users.length;
@@ -1992,6 +2011,17 @@ function refreshAnalytics(){
     document.getElementById("analyticsWebsites").textContent = websites.filter(w=>w.status==='Active').length;
     document.getElementById("analyticsTickets").textContent = supportTickets.length;
     drawAnalyticsCharts(users, companies, payments, websites);
+    const done = payments.filter(p => p.status === 'Completed').length;
+    const open = supportTickets.filter(t => !/resolved|closed/i.test(t.status)).length;
+    const rate = payments.length ? Math.round(done * 100 / payments.length) : 0;
+    const tag = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    tag("baTagRevenue", done + " completed payments");
+    tag("baTagPayments", rate + "% success rate");
+    tag("baTagUsers", users.filter(u => (u.status || "Active") === "Active").length + " active");
+    tag("baTagCompanies", companies.slice(0, 2).map(c => c.companyName).join(", ") || "None yet");
+    tag("baTagWebsites", websites.length + " in total");
+    tag("baTagTickets", open + " open");
+    tag("baSummary", "Summary: KES " + revenueSum.toLocaleString() + " collected, " + rate + "% of payments completed, " + open + " open tickets.");
 }
 
 let revenueChart, usersChart, websiteChart, dashboardChartRef;
@@ -2186,12 +2216,6 @@ function drawAnalyticsCharts(users, companies, payments, websites){
     acxDrawMiniCharts(months, users, companies, payments, websites, supportTickets);
 
     
-    const revTotal = revSeries.reduce((a, b) => a + b.value, 0);
-    if (revTotal === 0 && completed.length){
-        const each = completed.reduce((a, p) => a + calculateInvoiceAmount(p), 0);
-        revSeries[revSeries.length - 1].value = each;
-    }
-
     const revCanvas = document.getElementById("revenueChart");
     revenueChart = new Chart(revCanvas, {
         type: "line",
@@ -2623,7 +2647,15 @@ function deleteReport(key) {
     renderReports();
 }
 
-function exportAnalytics() { alert("Report engine bundle targeted inside Reports section matrix center dashboard."); }
+function exportAnalytics() {
+    const rows = [["Metric", "Value"], ["Collected revenue (KES)", payments.filter(p => p.status === 'Completed').reduce((a, p) => a + calculateInvoiceAmount(p), 0)],
+        ["Payments", payments.length], ["Users", users.length], ["Companies", companies.length],
+        ["Active websites", websites.filter(w => w.status === 'Active').length], ["Support tickets", supportTickets.length]];
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(",")).join("\n")], {type: "text/csv"}));
+    a.download = "analytics_report.csv";
+    a.click();
+}
 
 
 var acxDashCharts = {};
@@ -4397,33 +4429,50 @@ function devAutoRefresh(){
   window.hubRefreshSites = function(){ pull(); if (window.__acxKick) window.__acxKick(); };
   window.syncApplications = async function(){ await pull(); if (window.__acxKick) window.__acxKick(); alert('Websites synced from the cloud.'); };
 
+  var wmF = 'all', wmQ = '';
+  window.wmFilter = function(f){ wmF = f; renderWebsites(); };
+  window.wmSearch = function(v){ wmQ = v.trim().toLowerCase(); renderWebsites(); };
+  function btn(cls, on, icon, label){ return '<button type="button" class="wm-a ' + cls + '" onclick="' + on + '"><i class="fa-solid fa-' + icon + '"></i> ' + label + '</button>'; }
   function row(s){
-    var on = s.status === 'Active', ind = s.folderId ? '<span class="inline-block w-4"></span>' : '';
-    var mv = '<select class="text-xs border rounded px-1 py-1" onchange="hubMoveSite(' + s.id + ',this.value);this.value=\'\'"><option value="">Move to\u2026</option><option value="0">No folder</option>' + folders.map(function(f){ return '<option value="' + f.id + '">' + e(f.name) + '</option>'; }).join('') + '</select>';
-    return '<tr><td>' + ind + e(s.name) + '</td><td>' + e(s.version) + '</td><td><span class="' + (on ? 'text-green-600' : 'text-red-500') + '">' + e(s.status) + '</span></td><td>' + e(s.uploaded) + '</td><td>' + e(s.size) + '</td><td>' +
-      '<button class="bg-emerald-600 text-white px-2 py-1 text-xs rounded mr-1" onclick="launchWebsite(' + s.id + ')">\uD83D\uDE80 Launch</button>' +
-      '<button class="bg-slate-700 text-white px-2 py-1 text-xs rounded mr-1" onclick="viewWebsiteCode(' + s.id + ')">&lt;/&gt; Code</button>' +
-      '<button class="bg-blue-900 text-white px-2 py-1 text-xs rounded mr-1" onclick="openWebsite(' + s.id + ')">Open</button>' +
-      '<button class="bg-blue-900 text-white px-2 py-1 text-xs rounded mr-1" onclick="openInVSCode(\'' + e(js(s.path || s.name)) + '\')">VS Code</button>' +
-      '<button class="bg-blue-900 text-white px-1 py-1 text-xs rounded mr-1" onclick="toggleWebsite(' + s.id + ')">' + (on ? 'Disable' : 'Enable') + '</button>' +
-      '<button class="bg-blue-900 text-white px-1 py-1 text-xs rounded mr-1" onclick="deleteWebsite(' + s.id + ')">Delete</button>' + mv + '</td></tr>';
+    var on = s.status === 'Active', id = s.id;
+    var mv = '<select class="wm-a" aria-label="Move to folder" onchange="hubMoveSite(' + id + ',this.value);this.value=\'\'"><option value="">Move to\u2026</option><option value="0">No folder</option>' + folders.map(function(f){ return '<option value="' + f.id + '">' + e(f.name) + '</option>'; }).join('') + '</select>';
+    return '<tr><td class="wm-name">' + e(s.name) + '</td><td>' + e(s.version) + (window.acxGhBadge ? window.acxGhBadge(s) : '') + '</td><td><span class="wm-pill ' + (on ? 'ok' : 'wait') + '">' + e(s.status) + '</span></td><td>' + e(s.uploaded) + '</td><td>' + e(s.size) + '</td><td class="mon-cell">' + (window.acxMonitorCell ? window.acxMonitorCell(s) : '') + '</td><td><div class="wm-acts">' +
+      btn('go', 'launchWebsite(' + id + ')', 'rocket', 'Launch') + btn('code', 'viewWebsiteCode(' + id + ')', 'code', 'Code') +
+      btn('', 'openWebsite(' + id + ')', 'up-right-from-square', 'Open') + btn('vs', 'openInVSCode(\'' + e(js(s.path || s.name)) + '\')', 'laptop-code', 'VS Code') +
+      btn('', 'toggleWebsite(' + id + ')', 'power-off', on ? 'Disable' : 'Enable') + btn('del', 'deleteWebsite(' + id + ')', 'trash', 'Delete') + mv + '</div></td></tr>';
   }
   window.renderWebsites = function(){
     var tb = document.getElementById('websiteTable'); if (!tb) return;
     var running = 0, storage = 0, h = '';
     websites.forEach(function(s){ if (s.status === 'Active') running++; storage += parseFloat(s.size) || 0; });
-    folders.forEach(function(f){
-      var items = websites.filter(function(s){ return s.folderId === f.id; });
-      h += '<tr class="bg-slate-100"><td colspan="6" class="px-3 py-2"><button class="mr-2 text-xs" onclick="hubToggleFolder(' + f.id + ')">' + (collapsed[f.id] ? '\u25B6' : '\u25BC') + '</button><b>\uD83D\uDCC1 ' + e(f.name) + '</b> <span class="text-xs text-gray-500">(' + items.length + ')</span>' +
-        '<button class="text-xs text-blue-700 underline ml-3" onclick="hubRenameFolder(' + f.id + ')">Rename</button><button class="text-xs text-red-600 underline ml-2" onclick="hubDeleteFolder(' + f.id + ')">Delete folder</button></td></tr>';
-      if (!collapsed[f.id]) h += items.map(row).join('');
+    var off = websites.length - running;
+    function has(v){ return String(v || '').toLowerCase().indexOf(wmQ) > -1; }
+    var list = websites.filter(function(s){
+      var f = folders.find(function(x){ return x.id === s.folderId; });
+      if (wmF === 'active' && s.status !== 'Active') return false;
+      if (wmF === 'off' && s.status === 'Active') return false;
+      return !wmQ || has(s.name) || has(f && f.name);
     });
-    var loose = websites.filter(function(s){ return !folders.some(function(f){ return f.id === s.folderId; }); });
-    if (loose.length && folders.length) h += '<tr class="bg-slate-100"><td colspan="6" class="px-3 py-2"><b>No folder</b> <span class="text-xs text-gray-500">(' + loose.length + ')</span></td></tr>';
-    h += loose.map(row).join('');
-    tb.innerHTML = h;
+    function group(key, title, items, actions){
+      h += '<tr class="wm-group"><td colspan="7"><button type="button" aria-label="Show or hide" onclick="hubToggleFolder(' + key + ')">' + (collapsed[key] ? '\u25B8' : '\u25BE') + '</button> \uD83D\uDCC1 <b>' + e(title) + '</b> <span>(' + items.length + (items.length === 1 ? ' item' : ' items') + ')</span>' + actions + '</td></tr>';
+      if (!collapsed[key]) h += items.length ? items.map(row).join('') : '<tr><td colspan="7" class="wm-empty">No applications inside this folder</td></tr>';
+    }
+    if (wmF === 'recent') h = list.slice().sort(function(a, b){ return b.id - a.id; }).slice(0, 10).map(row).join('');
+    else {
+      folders.forEach(function(f){
+        var items = list.filter(function(s){ return s.folderId === f.id; });
+        if (!items.length && (wmF === 'active' || wmF === 'off' || (wmQ && !has(f.name)))) return;
+        group(f.id, f.name, items, '<button type="button" class="wm-link" onclick="hubRenameFolder(' + f.id + ')">Rename</button><button type="button" class="wm-link red" onclick="hubDeleteFolder(' + f.id + ')">Delete</button>');
+      });
+      var loose = list.filter(function(s){ return !folders.some(function(f){ return f.id === s.folderId; }); });
+      if (wmF !== 'folders' && loose.length) group(0, 'No folder', loose, '');
+    }
+    tb.innerHTML = h || '<tr><td colspan="7" class="wm-empty">No applications match. Try another filter or import a project.</td></tr>';
+    var tabs = document.getElementById('wmTabs');
+    if (tabs) tabs.innerHTML = [['all', 'All (' + websites.length + ')'], ['active', 'Active (' + running + ')'], ['off', 'Disabled (' + off + ')'], ['folders', 'Folders'], ['recent', 'Recent']].map(function(t){ return '<button type="button" class="wm-b' + (wmF === t[0] ? ' on' : '') + '" onclick="wmFilter(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('');
+    var bar = document.getElementById('wmOffBar'); if (bar) bar.style.width = (websites.length ? off * 100 / websites.length : 0) + '%';
     var set = function(id, v){ var x = document.getElementById(id); if (x) x.textContent = v; };
-    set('totalWebsitesCount', websites.length); set('runningWebsites', running); set('disabledWebsites', websites.length - running);
+    set('totalWebsitesCount', websites.length); set('runningWebsites', running); set('disabledWebsites', off);
     set('websiteStorage', storage.toFixed(2) + ' MB'); set('totalWebsites', websites.length); set('storageUsed', storage.toFixed(2) + ' MB');
   };
 

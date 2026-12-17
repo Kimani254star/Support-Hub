@@ -407,11 +407,12 @@
     root.innerHTML = head() + tabsBar() + body;
   }
   function head() {
-    return '<div class="st-hd"><div class="st-tt"><h1>🛠 My Development Studio</h1><span class="st-mut">Every website and app you build, in one place.</span></div><div class="st-ha"><button class="st-b" data-a="refresh">⟳ Refresh</button></div></div>' +
+    var n = S.projects.filter(function (p) { return p.stage !== 'archived'; }).length;
+    return '<div class="st-hd ov-hd"><div><div class="st-mut">' + new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + n + ' active projects</div><h1>My Development Studio</h1><span class="st-mut">Every website and app you build, in one place · Acacia Books ecosystem</span></div><div class="st-ha"><button class="st-b" data-a="refresh">⟳ Refresh</button>' + (canW() ? '<button class="st-b ov-new" data-a="newproj">＋ New project</button>' : '') + '<button class="st-b" data-a="ovpage" data-v="settings" aria-label="Settings">⚙</button><button class="st-b" data-a="ovpage" data-v="notifications" aria-label="Notifications">🔔</button></div></div>' +
       (S.loaded && !canW() ? '<div class="st-warn">Read-only mode: you can browse and preview, but only hub admins can change projects.</div>' : '');
   }
   function tabsBar() {
-    return '<div class="st-tabs">' + [['overview', 'Overview'], ['projects', 'Projects'], ['monitor', 'Monitoring']].map(function (t) { return '<button class="' + (S.view === t[0] ? 'on' : '') + '" data-a="view" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    return '<div class="st-tabs">' + [['overview', 'Overview'], ['projects', 'Projects'], ['monitor', 'Monitoring']].map(function (t) { return '<button class="' + (S.view === t[0] ? 'on' : '') + '" data-a="view" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '<button data-a="ovpage" data-v="websites">Website Manager</button></div>';
   }
   function setupHtml(e) {
     var msg = String(e && e.message || e), missing = /does not exist|schema cache|relation|Could not find/i.test(msg);
@@ -421,18 +422,34 @@
   }
   function statusPill(p) { var b = badge(p); return '<span class="st-bd ' + b.c + '">' + b.t + '</span>'; }
 
+  function ovList() {
+    var f = S.ovf || 'All', q = (S.ovq || '').toLowerCase();
+    var rows = S.projects.filter(function (p) { return (f === 'All' || badge(p).t === f) && String(p.name).toLowerCase().indexOf(q) > -1; }).map(function (p) {
+      var z = sizeInfo(p), id = esc(p.id);
+      return '<tr><td><b>' + esc(p.name) + '</b><div class="st-mut">' + esc(p.category) + '</div></td><td>' + statusPill(p) + '</td><td>' + fmtSize(z.n) + '<div class="st-mut">' + z.c + ' files</div></td><td class="st-act"><button class="st-b" data-a="openproj" data-id="' + id + '" data-tab="preview">Preview</button> <button class="st-b" data-a="ovopen" data-id="' + id + '">Open</button> <button class="st-b" data-a="ovcode" data-id="' + id + '">VS Code</button> <button class="st-b" data-a="openproj" data-id="' + id + '" data-tab="details" aria-label="Project settings">⚙</button></td></tr>';
+    }).join('');
+    return rows ? '<div class="st-scroll"><table class="st-t"><thead><tr><th>Project</th><th>Status</th><th>Size</th><th>Actions</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="st-mut">No projects match.</p>';
+  }
   function viewOverview() {
-    var live = S.projects.filter(function (p) { return p.monitor_state === 'online' && p.stage !== 'archived'; }).length;
-    var dev = S.projects.filter(function (p) { return p.stage === 'development'; }).length;
-    var h = '<div class="st-cards"><div class="st-stat"><span>Total projects</span><b>' + S.projects.length + '</b></div><div class="st-stat"><span>Online websites</span><b class="g">' + live + '</b></div><div class="st-stat"><span>In development</span><b class="a">' + dev + '</b></div><div class="st-stat"><span>Folders</span><b>' + S.folders.length + '</b></div><div class="st-stat"><span>Total size</span><b>' + fmtSize(S.projects.reduce(function (a, p) { return a + sizeInfo(p).n; }, 0)) + '</b></div></div>';
-    h += '<div class="st-card"><div class="st-ch"><h3>Project list</h3>' + (canW() ? '<button class="st-b pri" data-a="newproj">＋ New project</button>' : '') + '</div>';
-    if (!S.projects.length) h += '<p class="st-mut">No projects yet. Create one, or upload a ZIP / folder from the Projects tab.</p>';
-    else h += '<div class="st-scroll"><table class="st-t"><thead><tr><th>Project</th><th>Status</th><th>Size</th><th>Actions</th></tr></thead><tbody>' + S.projects.map(function (p) {
-      return '<tr><td><b>' + esc(p.name) + '</b><div class="st-mut">' + esc(p.category) + (p.folder_id ? ' · ' + esc(fpath(p.folder_id).map(function (f) { return f.name; }).join(' / ')) : '') + '</div></td><td>' + statusPill(p) + '</td><td>' + sizeCell(p) + '</td><td class="st-act"><button class="st-b sm" data-a="openproj" data-id="' + p.id + '" data-tab="preview">Preview</button><button class="st-b sm" data-a="openproj" data-id="' + p.id + '" data-tab="files">Open</button></td></tr>';
-    }).join('') + '</tbody></table></div>';
-    h += '</div><div class="st-card"><h3>Recent activity</h3>' + historyList(S.history.slice(0, 12), true) + '</div>';
+    var ps = S.projects.filter(function (p) { return p.stage !== 'archived'; });
+    var mon = ps.filter(function (p) { return p.url; }), on = mon.filter(function (p) { return p.monitor_state === 'online'; });
+    var dev = ps.filter(function (p) { return p.stage === 'development'; }).length, off = mon.filter(function (p) { return p.monitor_state === 'offline'; }).length;
+    var bytes = 0, files = 0; S.projects.forEach(function (p) { var z = sizeInfo(p); bytes += z.n; files += z.c; });
+    var ms = on.length ? Math.round(on.reduce(function (a, p) { return a + (Number(p.response_ms) || 0); }, 0) / on.length) : 0;
+    if (!S.team && sb) { S.team = []; sb.from('acacia_hub_users').select('*').then(function (r) { S.team = r.data || []; if (S.view === 'overview' && !S.pid) render(); }); }
+    var team = S.team || [];
+    function card(t, v, sub, cls) { return '<div class="ov-c ' + (cls || '') + '"><span>' + t + '</span><b>' + v + '</b><small>' + esc(sub) + '</small></div>'; }
+    var h = '<div class="ov-cards">' + card('Total projects', ps.length, dev + ' in development', 'hi') + card('Online websites', on.length, on.length + ' of ' + mon.length + ' monitored are reachable') + card('In development', dev, 'Projects being built') + card('Folders and labels', S.folders.length, S.folders.map(function (f) { return f.name; }).join(', ') || 'No folders yet') + card('Total storage', fmtSize(bytes), files.toLocaleString() + ' files across projects') + '</div>';
+    h += '<div class="ov-two"><div class="st-card"><div class="st-ch"><h3>Project directory</h3><input class="st-q" placeholder="Search…" aria-label="Search projects" value="' + esc(S.ovq || '') + '" oninput="stOvSearch(this.value)"></div><div class="ov-chips">' + ['All', 'Online', 'Offline', 'Development', 'Live'].map(function (f) {
+      var n = S.projects.filter(function (p) { return f === 'All' || badge(p).t === f; }).length;
+      return '<button class="st-b' + ((S.ovf || 'All') === f ? ' pri' : '') + '" data-a="ovf" data-v="' + f + '">' + f + ' (' + n + ')</button>';
+    }).join(' ') + '</div><div id="ovList">' + ovList() + '</div></div>';
+    h += '<div class="ov-dark"><h3>Deployment and health</h3><p>' + (off ? off + ' website(s) offline' : 'No websites reported offline') + '</p><div><span>Average response</span><b>' + ms + ' ms</b></div><div><span>Files</span><b>' + files.toLocaleString() + '</b></div><div><span>Storage</span><b>' + fmtSize(bytes) + '</b></div><div><span>Team</span><b>' + team.length + ' members</b></div></div></div>';
+    var k = S.ovh || 'all', hist = S.history.filter(function (x) { return k === 'all' || (k === 'upload' ? /upload|import/i : /creat/i).test(x.kind); }).slice(0, 12);
+    h += '<div class="st-card"><div class="st-ch"><h3>Recent activity log</h3><span>' + [['all', 'All'], ['upload', 'Uploads'], ['create', 'Created']].map(function (t) { return '<button class="st-b' + (k === t[0] ? ' pri' : '') + '" data-a="ovh" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join(' ') + '</span></div>' + historyList(hist, true) + '</div>';
     return h;
   }
+  window.stOvSearch = function (v) { S.ovq = v; var el = $('ovList'); if (el) el.innerHTML = ovList(); };
   function historyList(list, showProject) {
     if (!list.length) return '<p class="st-mut">Nothing recorded yet.</p>';
     return '<ul class="st-hl">' + list.map(function (h) {
@@ -700,6 +717,11 @@
     switch (a) {
       case 'refresh': S.err = null; S.loaded = false; render(); return refresh();
       case 'view': S.view = d.v; return render();
+      case 'ovpage': return window.openPage(d.v);
+      case 'ovf': S.ovf = d.v; return render();
+      case 'ovh': S.ovh = d.v; return render();
+      case 'ovopen': var po = proj(d.id); if (po && po.url) { window.open(po.url, '_blank', 'noopener'); return; } return openProject(d.id);
+      case 'ovcode': var pc = proj(d.id); if (pc) window.openInVSCode(pc.name); return;
       case 'back': if (S.dirty && !confirm('You have unsaved changes. Leave without saving?')) return; S.dirty = false; S.pid = null; S.view = 'projects'; return render();
       case 'openproj': return openProject(d.id, d.tab);
       case 'wtab': if (S.dirty && !confirm('You have unsaved changes. Leave without saving?')) return; markDirty(false); S.tab = d.t; return renderWorkspace();

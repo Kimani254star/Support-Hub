@@ -20,33 +20,47 @@
   var MIN_WITHDRAW = 500;
   function available() { return Math.max(0, Math.round((collected() - paidOut()) * 100) / 100); }
 
+  var fdTab = "All", fdQ = "";
+  window.fundsTab = function (t) { fdTab = t; render(); };
+  window.fundsSearch = function (v) {
+    fdQ = v.toLowerCase();
+    Array.prototype.forEach.call(document.querySelectorAll("#fdAccs tr"), function (tr) { tr.style.display = tr.textContent.toLowerCase().indexOf(fdQ) > -1 ? "" : "none"; });
+  };
+  window.fundsHistory = function () { var el = document.getElementById("fdHistory"); if (el) el.scrollIntoView({ behavior: "smooth" }); };
   function render() {
     var root = document.getElementById("fundsRoot"); if (!root) return;
     var accs = load(ACC_KEY), pays = load(PAY_KEY).sort(function (a, b) { return b.id - a.id; });
     var def = accs.filter(function (a) { return a.isDefault; })[0];
+    var done = 0; try { done = payments.filter(function (p) { return p.status === "Completed"; }).length; } catch (e) {}
+    var withdrawn = pays.filter(function (p) { return p.status === "Paid"; }).reduce(function (s, p) { return s + Number(p.amount || 0); }, 0);
+    var pending = pays.filter(function (p) { return p.status === "Pending"; });
+    function card(t, big, sub, tag, cls) { return '<div class="fd-card ' + (cls || '') + '"><small>' + t + '</small><b>' + big + '</b><p>' + sub + '</p><span class="fd-chip">' + tag + '</span></div>'; }
+    var shown = pays.filter(function (p) { return fdTab === "All" || p.status === fdTab; });
     root.innerHTML =
-      '<div class="fd-top"><div><h1>Funds</h1><p>Collected funds go to your Wallet by default. Add bank accounts to withdraw to.</p></div>' +
-      '<div class="fd-actions"><button class="fd-btn pri" onclick="fundsOpenAccount()">&#10133; Add bank account</button>' +
-      '<button class="fd-btn" onclick="fundsOpenPayout()">&#128184; Withdraw to bank</button></div></div>' +
+      '<div class="fd-top"><div><h1>🏛 Funds</h1><p>Collected funds go to your Wallet by default. Add bank accounts to withdraw to.</p></div>' +
+      '<div class="fd-actions"><button class="fd-btn pri" onclick="fundsOpenAccount()">＋ Add bank account</button><button class="fd-btn dark" onclick="fundsOpenPayout()">Withdraw to bank</button></div></div>' +
       '<div class="fd-cards">' +
-        '<div class="fd-card hi"><small>&#128091; Wallet balance</small><b>' + money(available()) + '</b></div>' +
-        '<div class="fd-card"><small>Collected (completed payments)</small><b>' + money(collected()) + '</b></div>' +
-        '<div class="fd-card"><small>Withdrawn to banks</small><b>' + money(paidOut()) + '</b></div>' +
-        '<div class="fd-card"><small>Default account</small><b class="sm">' + (def ? esc(def.nickname || def.bank) + '<span>' + esc(def.bank) + ' ' + mask(def.number) + '</span>' : 'Wallet<span>Funds stay in your wallet</span>') + '</b></div>' +
+        card("Wallet balance", money(available()), "Available in Wallet", "Minimum withdrawal " + money(MIN_WITHDRAW), "hi") +
+        card("Collected (completed payments)", money(collected()), "Gross collected revenue", done + " completed payments") +
+        card("Withdrawn to banks", money(withdrawn), "Payouts marked paid", pending.length + " pending") +
+        card("Default account", def ? esc(def.nickname || def.bank) : "Wallet", def ? esc(def.bank) + " " + mask(def.number) : "Acacia Wallet", def ? "Selected for withdrawals" : "Funds stay in your wallet") +
       '</div>' +
-      '<div class="fd-sec"><h2>Accounts <span>(' + (accs.length + 1) + ')</span></h2><div class="fd-scroll"><table class="fd-table"><thead><tr><th>Account</th><th>Bank</th><th>Account name</th><th>Account number</th><th>Branch</th><th>Currency</th><th class="fd-num">Balance</th><th></th></tr></thead><tbody>' +
-      '<tr><td><b>&#128091; Wallet</b>' + (!def ? ' <span class="fd-tag">Default</span>' : '') + '</td><td>Acacia Wallet</td><td>-</td><td>-</td><td>-</td><td>KES</td><td class="fd-num"><b>' + money(available()) + '</b></td><td class="fd-row-acts">' + (def ? '<button onclick="fundsSetDefault(0)">Make default</button>' : '') + '</td></tr>' +
-      (accs.length ? accs.map(function (a) {
-        return '<tr><td><b>' + esc(a.nickname || a.bank) + '</b>' + (a.isDefault ? ' <span class="fd-tag">Default</span>' : '') + '</td><td>' + esc(a.bank) + '</td><td>' + esc(a.name) + '</td><td>' + mask(a.number) + '</td><td>' + esc(a.branch || "-") + '</td><td>' + esc(a.currency) + '</td>' + '<td class="fd-num"><b>' + money(bankBal(a.id), a.currency) + '</b>' + (bankPending(a.id) ? '<small>' + money(bankPending(a.id), a.currency) + ' pending</small>' : '') + '</td>' +
-          '<td class="fd-row-acts">' + (a.isDefault ? '' : '<button onclick="fundsSetDefault(' + a.id + ')">Make default</button>') + '<button onclick="fundsOpenAccount(' + a.id + ')">Edit</button><button class="del" onclick="fundsDeleteAccount(' + a.id + ')">Delete</button></td></tr>';
-      }).join("") : '<tr><td colspan="8" class="fd-empty">No bank account yet. Click "Add bank account" to add one you can withdraw to.</td></tr>') +
-      '</tbody></table></div></div>' +
-      '<div class="fd-sec"><h2>Withdrawals <span>(' + pays.length + ')</span></h2><div class="fd-scroll"><table class="fd-table"><thead><tr><th>Date</th><th>Reference</th><th>To account</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>' +
-      (pays.length ? pays.map(function (p) {
-        return '<tr><td>' + esc(p.date) + '</td><td>' + esc(p.ref || "-") + '</td><td>' + esc(p.accountLabel) + '</td><td>' + money(p.amount, p.currency) + '</td><td><span class="fd-st ' + p.status.toLowerCase() + '">' + esc(p.status) + '</span></td>' +
-          '<td class="fd-row-acts">' + (p.status === "Pending" ? '<button onclick="fundsPayoutStatus(' + p.id + ',\'Paid\')">Mark paid</button><button class="del" onclick="fundsPayoutStatus(' + p.id + ',\'Cancelled\')">Cancel</button>' : '') + '</td></tr>';
-      }).join("") : '<tr><td colspan="6" class="fd-empty">No payouts yet.</td></tr>') +
-      '</tbody></table></div></div>';
+      '<div class="fd-sec"><div class="fd-head"><h2>Accounts <span>(' + (accs.length + 1) + ')</span></h2><input type="search" placeholder="Search accounts…" aria-label="Search accounts" value="' + esc(fdQ) + '" oninput="fundsSearch(this.value)"></div><div class="fd-scroll"><table class="fd-table"><thead><tr><th>Account</th><th>Bank</th><th>Account name</th><th>Account number</th><th>Branch</th><th>Currency</th><th>Balance</th><th>Actions</th></tr></thead><tbody id="fdAccs">' +
+      '<tr><td><b>👛 Wallet</b>' + (!def ? ' <span class="fd-tag">Default</span>' : '') + '</td><td>Acacia Wallet</td><td>-</td><td>-</td><td>-</td><td>KES</td><td><b>' + money(available()) + '</b></td><td class="fd-row-acts"><button onclick="fundsOpenPayout()">Withdraw</button>' + (def ? '<button onclick="fundsSetDefault(0)">Make default</button>' : '') + '<button onclick="fundsHistory()">View history</button></td></tr>' +
+      accs.map(function (a) {
+        return '<tr><td><b>' + esc(a.nickname || a.bank) + '</b>' + (a.isDefault ? ' <span class="fd-tag">Default</span>' : '') + '</td><td>' + esc(a.bank) + '</td><td>' + esc(a.name) + '</td><td>' + mask(a.number) + '</td><td>' + esc(a.branch || "-") + '</td><td>' + esc(a.currency) + '</td><td><b>' + money(bankBal(a.id), a.currency) + '</b>' + (bankPending(a.id) ? '<small> ' + money(bankPending(a.id), a.currency) + ' pending</small>' : '') + '</td><td class="fd-row-acts">' +
+          (a.isDefault ? '' : '<button onclick="fundsSetDefault(' + a.id + ')">Make default</button>') + '<button onclick="fundsOpenAccount(' + a.id + ')">Edit</button><button class="del" onclick="fundsDeleteAccount(' + a.id + ')">Delete</button></td></tr>';
+      }).join("") +
+      '</tbody></table></div>' + (accs.length ? '' : '<p class="fd-empty">No bank account added yet. Click “Add bank account” to add one you can withdraw to.</p>') + '</div>' +
+      '<div class="fd-sec" id="fdHistory"><div class="fd-head"><h2>Withdrawals and payout history <span>(' + pays.length + ')</span></h2><div>' +
+      [["All", "All payouts"], ["Pending", "Pending"], ["Paid", "Completed"], ["Cancelled", "Cancelled"]].map(function (t) { return '<button class="fd-tab' + (fdTab === t[0] ? ' on' : '') + '" onclick="fundsTab(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join("") +
+      '</div></div><div class="fd-scroll"><table class="fd-table"><thead><tr><th>Date</th><th>Reference</th><th>To account</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead><tbody>' +
+      shown.map(function (p) {
+        return '<tr><td>' + esc(p.date) + '</td><td>' + esc(p.ref || "-") + '</td><td>' + esc(p.accountLabel) + '</td><td>' + money(p.amount, p.currency) + '</td><td><span class="fd-st ' + p.status.toLowerCase() + '">' + esc(p.status) + '</span></td><td class="fd-row-acts">' + (p.status === "Pending" ? '<button onclick="fundsPayoutStatus(' + p.id + ',\'Paid\')">Mark paid</button><button class="del" onclick="fundsPayoutStatus(' + p.id + ',\'Cancelled\')">Cancel</button>' : '') + '</td></tr>';
+      }).join("") + '</tbody></table></div>' +
+      (shown.length ? '' : '<div class="fd-empty"><b>' + (pays.length ? 'No payouts with this status.' : 'No payouts yet.') + '</b><p>Your transfer requests and bank payouts appear here.</p>' + (pays.length ? '' : '<button class="fd-btn dark" onclick="fundsOpenPayout()">Start first withdrawal</button>') + '</div>') + '</div>' +
+      '<p class="fd-sum">Summary: ' + money(available()) + ' available. ' + (def ? esc(def.nickname || def.bank) : 'Acacia Wallet') + ' is the default account. ' + pending.length + ' pending payouts.</p>';
+    if (fdQ) window.fundsSearch(fdQ);
   }
 
   function dialog(title, bodyHtml, onSave, saveLabel) {

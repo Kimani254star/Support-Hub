@@ -53,6 +53,7 @@
 
 </style>
 <link rel="stylesheet" href="developer-dashboard.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@600&display=swap"><link rel="stylesheet" href="exec-dashboard.css"><link rel="stylesheet" href="website-manager.css"><link rel="stylesheet" href="system-logs.css"><link rel="stylesheet" href="business-analytics.css"><link rel="stylesheet" href="funds.css">
 <link rel="stylesheet" href="dark-theme.css">
 </head>
 <body class="home-mode">
@@ -993,29 +994,11 @@
     </div>
 </div>
 <div class="page" id="websites">
-  <h1 class="text-2xl font-bold">🌐 Website Manager</h1>
-  <p class="my-2 text-gray-500">Manage all Acacia Books applications from one dashboard.</p>
-
-  <div class="flex flex-wrap gap-2 mb-4">
-    <button id="monCheckBtn" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 transition flex items-center gap-1.5 font-medium disabled:opacity-60" onclick="acxMonitorCheckNow()"><span>&#128225;</span> Check live status</button>
-    <button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition flex items-center gap-1.5 font-medium" onclick="hubRefreshSites()">
-      <span>🔄</span> Refresh
-    </button>
-
-    <div class="flex items-center gap-1.5 bg-white border border-gray-200 rounded px-2"><span class="text-xs text-gray-500">Save into</span><select id="importFolder" class="text-sm border-0 py-2" onchange="hubFolderSelChange(this)"><option value="">No folder</option></select></div><button class="bg-amber-500 text-white px-4 py-2 rounded hover:bg-amber-600 transition flex items-center gap-1.5 font-medium shadow-sm" onclick="hubNewFolder()"><span>📁</span> New Folder</button><button class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 transition flex items-center gap-1.5 font-medium shadow-sm" onclick="attachWebsiteModal()">
-      <span>🔗</span> Attach Website
-    </button>
-
-    <button class="bg-gray-900 text-white px-4 py-2 rounded hover:bg-gray-800 transition flex items-center gap-1.5 font-medium shadow-sm" onclick="openVSCodeEditor()">
-      <svg class="w-4 h-4 fill-current text-blue-400" viewBox="0 0 24 24"><path d="M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.12a.999.999 0 0 0-1.276.057L.331 7.282a1 1 0 0 0-.05 1.47l3.656 3.561L.28 15.873a1 1 0 0 0 .05 1.47l1.318 1.216a.998.998 0 0 0 1.276.057l4.12-3.12 9.46 8.63a1.494 1.494 0 0 0 1.705.29l4.94-2.377A1.5 1.5 0 0 0 24 20.686V3.314a1.5 1.5 0 0 0-.85-1.327zM18 16.24l-5.69-4.24L18 7.76v8.48z"/></svg>
-      VS Code Editor
-    </button>
-
-    <div class="relative inline-block">
-      <button class="bg-emerald-600 text-white px-4 py-2 rounded hover:bg-emerald-700 transition flex items-center gap-1.5 font-medium shadow-sm" onclick="toggleImportMenu()">
-        <span>📤</span> Import Project
-        <span class="text-xs">▼</span>
-      </button>
+  <div class="wm-head"><div><h1>🌐 Website Manager</h1><p>Manage all Acacia Books applications from one unified dashboard.</p></div>
+    <input type="search" id="wmSearch" placeholder="Search applications or folders…" aria-label="Search applications or folders" oninput="wmSearch(this.value)"></div>
+  <div class="wm-bar"><label>Save into: <select id="importFolder" class="wm-b" onchange="hubFolderSelChange(this)"><option value="">No folder</option></select></label><div class="wm-tools">
+    <button type="button" class="wm-b"  onclick="hubRefreshSites()"><i class="fa-solid fa-rotate"></i> Refresh status</button><button type="button" class="wm-b"  onclick="hubNewFolder()"><i class="fa-solid fa-plus"></i> New folder</button><button type="button" class="wm-b"  onclick="attachWebsiteModal()"><i class="fa-solid fa-link"></i> Attach website</button><button type="button" class="wm-b"  onclick="openVSCodeEditor()"><i class="fa-solid fa-code"></i> VS Code editor</button><div class="relative inline-block">
+      <button type="button" class="wm-b" onclick="toggleImportMenu()"><i class="fa-solid fa-plus"></i> Import project</button>
 
       <div id="importDropdown" class="hidden absolute left-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-50">
         <div class="py-1" role="menu">
@@ -1039,41 +1022,11 @@
 
       <input type="file" id="universalFileInput" hidden multiple onchange="handleImportSelection(event)">
     </div>
-  </div>
-
-  <div class="cards">
-    <div class="card">
-      <h2>Total Websites</h2>
-      <h1 id="totalWebsitesCount">16</h1>
-    </div>
-    <div class="card">
-      <h2>Running</h2>
-      <h1 id="runningWebsites">16</h1>
-    </div>
-    <div class="card">
-      <h2>Disabled</h2>
-      <h1 id="disabledWebsites">0</h1>
-    </div>
-    <div class="card">
-      <h2>Storage</h2>
-      <h1 id="websiteStorage">--</h1>
-    </div>
-  </div>
-
-  <table class="w-full mt-4 border-collapse bg-white">
-    <thead>
-      <tr>
-        <th>Application</th>
-        <th>Version</th>
-        <th>Status</th>
-        <th>Uploaded</th>
-        <th>Size</th>
-        <th>Live status</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody id="websiteTable"></tbody>
-  </table>
+  </div></div>
+  <div class="wm-cards"><div class="wm-c hi"><h2>Total websites</h2><h1 id="totalWebsitesCount">0</h1><p>Connected applications</p></div><div class="wm-c "><h2>Running</h2><h1 id="runningWebsites">0</h1><p>Currently active applications</p></div><div class="wm-c "><h2>Disabled / dormant</h2><h1 id="disabledWebsites">0</h1><p>Suspended or on standby</p><div class="wm-meter"><i id="wmOffBar"></i></div></div><div class="wm-c "><h2>Storage allocated</h2><h1 id="websiteStorage">0</h1><p>Total size across applications</p></div></div>
+  <div class="wm-panel"><h3>Applications and projects directory</h3>
+    <div class="wm-bar"><div id="wmTabs"></div><button type="button" class="wm-b" id="monCheckBtn" onclick="acxMonitorCheckNow()"><i class="fa-solid fa-rotate"></i> Check live status</button></div>
+    <div class="wm-scroll"><table><thead><tr><th>Application</th><th>Version</th><th>Status</th><th>Uploaded</th><th>Size</th><th>Live status</th><th>Actions</th></tr></thead><tbody id="websiteTable"></tbody></table></div></div>
 </div>
 
 <div id="sitePreviewModal" class="fixed inset-0 bg-black/80 hidden z-50 flex-col">
@@ -1340,40 +1293,35 @@
     </div>
 </div>
 <div class="page" id="analytics">
-<h1 class="text-2xl font-bold">Business Analytics</h1>
-<p class="my-2 text-gray-500">Monitor your business performance in real time.</p>
-<div class="flex flex-wrap gap-2 mb-4">
-<button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition" onclick="refreshAnalytics()">🔄 Refresh</button>
-<button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition" onclick="exportAnalytics()">📊 Export Report</button>
-</div>
+<div class="ba-head"><div><h1>📈 Business Analytics</h1><p>Monitor your business performance, revenue and client growth.</p></div><div class="ba-tools"><button type="button" class="ba-b " onclick="refreshAnalytics()"><i class="fa-solid fa-rotate"></i> Refresh</button><button type="button" class="ba-b " onclick="exportAnalytics()"><i class="fa-solid fa-file-arrow-down"></i> Export report</button><button type="button" class="ba-b lm" onclick="openPage('payments')"><i class="fa-solid fa-plus"></i> New transaction</button></div></div>
 <div class="cards">
 <div class="card">
 <h2>Total Revenue</h2>
-<h1 id="analyticsRevenue">KES 0</h1>
+<h1 id="analyticsRevenue">KES 0</h1><p class="ba-sub">Collected payments</p><p class="ba-tag" id="baTagRevenue"></p>
 </div>
 <div class="card">
 <h2>Total Payments</h2>
-<h1 id="analyticsPayments">0</h1>
+<h1 id="analyticsPayments">0</h1><p class="ba-sub">All transactions</p><p class="ba-tag" id="baTagPayments"></p>
 <div style="height:64px;margin-top:10px"><canvas id="miniPayments"></canvas></div>
 </div>
 <div class="card">
 <h2>Total Users</h2>
-<h1 id="analyticsUsers">0</h1>
+<h1 id="analyticsUsers">0</h1><p class="ba-sub">Registered platform users</p><p class="ba-tag" id="baTagUsers"></p>
 <div style="height:64px;margin-top:10px"><canvas id="miniUsers"></canvas></div>
 </div>
 <div class="card">
 <h2>Total Companies</h2>
-<h1 id="analyticsCompanies">0</h1>
+<h1 id="analyticsCompanies">0</h1><p class="ba-sub">Registered tenants</p><p class="ba-tag" id="baTagCompanies"></p>
 <div style="height:64px;margin-top:10px"><canvas id="miniCompanies"></canvas></div>
 </div>
 <div class="card">
 <h2>Active Websites</h2>
-<h1 id="analyticsWebsites">0</h1>
+<h1 id="analyticsWebsites">0</h1><p class="ba-sub">Marked active</p><p class="ba-tag" id="baTagWebsites"></p>
 <div style="height:64px;margin-top:10px"><canvas id="miniWebsites"></canvas></div>
 </div>
 <div class="card">
 <h2>Support Tickets</h2>
-<h1 id="analyticsTickets">0</h1>
+<h1 id="analyticsTickets">0</h1><p class="ba-sub">All customer tickets</p><p class="ba-tag" id="baTagTickets"></p>
 <div style="height:64px;margin-top:10px"><canvas id="miniTickets"></canvas></div>
 </div>
 </div>
@@ -1381,7 +1329,7 @@
 <div class="flex items-center justify-between flex-wrap gap-2">
 <h2>Revenue Trend Graph</h2>
 <div class="flex items-center gap-2"><select id="analyticsRange" onchange="acxToggleCustom(this);refreshAnalytics()" class="acx-select">
-                    <option value="this_fy">This financial year</option>
+                    <option value="this_fy" selected>This financial year</option>
                     <option value="last_fy">Last financial year</option>
                     <option value="ytd">Year to date</option>
                     <option value="this_month">This month</option>
@@ -1390,7 +1338,7 @@
                     <option value="last_quarter">Last quarter</option>
                     <option value="last_30">Last 30 days</option>
                     <option value="last_90">Last 90 days</option>
-                    <option value="last_12m" selected>Last 12 months</option>
+                    <option value="last_12m">Last 12 months</option>
                     <option value="this_week">This week</option>
                     <option value="today">Today</option>
                     <option value="all">All time</option>
@@ -1413,6 +1361,7 @@
 <h2>Platform Activity Graph</h2>
 <div style="height:300px"><canvas id="websiteChart"></canvas></div>
 </div>
+<p id="baSummary" class="ba-note"></p>
 </div>
 </div>
 <div class="page p-4 sm:p-6 w-full bg-gray-50 min-h-screen" id="funds"><div id="fundsRoot"></div></div>
@@ -2306,7 +2255,7 @@
             <p class="mt-2 text-sm text-gray-500">Monitor system activity, user authentication streams, error traces, and operational audits in real time.</p>
         </div>
         <div class="flex flex-wrap gap-2.5 mt-4 md:mt-0">
-            <button class="inline-flex items-center justify-center bg-rose-600 text-white font-medium text-sm px-4 py-2.5 rounded-lg shadow-sm hover:bg-rose-700 focus:ring-4 focus:ring-rose-100 transition-all cursor-pointer" onclick="clearLogs()">
+            <button class="inline-flex items-center justify-center bg-rose-600 text-white font-medium text-sm px-4 py-2.5 rounded-lg shadow-sm hover:bg-rose-700 focus:ring-4 focus:ring-rose-100 transition-all cursor-pointer" data-lx="clear" onclick="clearLogs()">
                 <span class="mr-2">🗑</span> Clear Logs
             </button>
             <button class="inline-flex items-center justify-center bg-white text-gray-700 font-medium text-sm px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 focus:ring-4 focus:ring-gray-100 transition-all cursor-pointer" onclick="exportLogs()">
@@ -2318,7 +2267,7 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+    <div class="lx-cards grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
         <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm transition-all hover:shadow-md">
             <div class="flex justify-between items-start">
                 <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Total Logs</div>
@@ -2329,7 +2278,7 @@
                 <span class="text-gray-400 text-xs">Events</span>
             </div>
             <div class="w-full bg-gray-100 h-1.5 rounded-full mt-4 overflow-hidden">
-                <div class="bg-blue-500 h-full rounded-full" style="width: 100%"></div>
+                <div class="bg-blue-500 h-full rounded-full" id="lxB1" style="width:0"></div>
             </div>
         </div>
 
@@ -2343,7 +2292,7 @@
                 <span class="text-gray-400 text-xs">Sessions</span>
             </div>
             <div class="w-full bg-gray-100 h-1.5 rounded-full mt-4 overflow-hidden">
-                <div class="bg-emerald-500 h-full rounded-full" style="width: 60%"></div>
+                <div class="bg-emerald-500 h-full rounded-full" id="lxB2" style="width:0"></div>
             </div>
         </div>
 
@@ -2357,7 +2306,7 @@
                 <span class="text-gray-400 text-xs">Exceptions</span>
             </div>
             <div class="w-full bg-gray-100 h-1.5 rounded-full mt-4 overflow-hidden">
-                <div class="bg-rose-500 h-full rounded-full" style="width: 10%"></div>
+                <div class="bg-rose-500 h-full rounded-full" id="lxB3" style="width:0"></div>
             </div>
         </div>
 
@@ -2371,7 +2320,7 @@
                 <span class="text-gray-400 text-xs">Alerts</span>
             </div>
             <div class="w-full bg-gray-100 h-1.5 rounded-full mt-4 overflow-hidden">
-                <div class="bg-amber-500 h-full rounded-full" style="width: 25%"></div>
+                <div class="bg-amber-500 h-full rounded-full" id="lxB4" style="width:0"></div>
             </div>
         </div>
     </div>
@@ -2421,6 +2370,7 @@
         </div>
     </div>
 
+    <p id="lxInsight" class="lx-note"></p>
     <div class="overflow-x-auto bg-white rounded-xl border border-gray-200 shadow-sm w-full">
         <table class="w-full text-left border-collapse min-w-[1000px]">
             <thead>
@@ -2429,7 +2379,7 @@
                         <input type="checkbox" id="selectAllLogs" onclick="toggleSelectAllLogs(this)" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
                     </th>
                     <th class="p-4 cursor-pointer hover:bg-gray-100" onclick="sortLogs('date')">Timestamp ↕</th>
-                    <th class="p-4">Level</th>
+                    <th class="p-4 cursor-pointer" onclick="sortLogs('level')">Level ↕</th>
                     <th class="p-4 cursor-pointer hover:bg-gray-100" onclick="sortLogs('user')">User ↕</th>
                     <th class="p-4">Activity Description</th>
                     <th class="p-4 cursor-pointer hover:bg-gray-100" onclick="sortLogs('module')">Module ↕</th>
@@ -2518,6 +2468,7 @@
 <script src="studio.js"></script>
 <script src="contact.js"></script>
 <script src="contact-hub.js"></script>
+<script src="exec-dashboard.js"></script>
 
 <script>
 /* Date range presets for the Payments, Support, Notifications and Logs filters */

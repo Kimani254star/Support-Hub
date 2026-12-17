@@ -1,0 +1,43 @@
+#websites{color:#15201d;font:13px Inter,system-ui,sans-serif;background:#f6f6f4}
+#websites .wm-head,#websites .wm-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+#websites .wm-head h1{font:600 30px 'Playfair Display',Georgia,serif!important;color:#15201d!important}#websites .wm-head p{color:#68716e}
+#websites #wmSearch{border:1px solid #e3e1db;border-radius:10px;padding:8px 12px;width:min(260px,100%);background:#fff;color:#15201d}
+#websites .wm-tools,#websites #wmTabs{display:flex;flex-wrap:wrap;gap:6px}
+#websites .wm-b{background:#fff;color:#15201d;border:1px solid #e3e1db;border-radius:9px;padding:7px 12px}
+#websites .wm-b.on{background:#1f665c;border-color:#1f665c;color:#fff}
+#websites .wm-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+#websites .wm-c,#websites .wm-panel{background:#fff;border:1px solid #e8e6e0;border-radius:14px;padding:16px;min-width:0}
+#websites .wm-c.hi{background:#aee63c;border-color:#aee63c}
+#websites .wm-c h2{font-size:13px;font-weight:600}#websites .wm-c h1{font-size:24px!important;margin:8px 0 2px;color:#15201d!important}#websites .wm-c p{font-size:12px;color:#3f4a47}
+#websites .wm-meter{height:6px;background:#eceae5;border-radius:9px;margin-top:10px}#websites .wm-meter i{display:block;height:100%;background:#eab53c;border-radius:9px}
+#websites .wm-panel h3{font-weight:600;margin-bottom:10px}#websites .wm-scroll{overflow-x:auto}
+#websites table{width:100%;min-width:1000px;border-collapse:collapse}
+#websites th,#websites td{text-align:left;padding:8px 10px!important;border-bottom:1px solid #eeece7!important;color:#15201d;vertical-align:middle}
+#websites th{font-size:12px!important;text-transform:none!important;letter-spacing:0!important;background:#fff!important;color:#15201d!important}
+#websites .wm-name{padding-left:28px!important}#websites .wm-group td{background:#f7f6f2}#websites .wm-group span{color:#68716e}
+#websites .wm-link{color:#1d4ed8;margin-left:14px}#websites .wm-link.red{color:#dc2626}#websites .wm-empty{color:#68716e;padding-left:28px!important}
+#websites .wm-pill{border-radius:999px;padding:2px 10px;font-size:11px}#websites .wm-pill.ok{background:#dcf5e4;color:#166534}#websites .wm-pill.wait{background:#fdf0d0;color:#92500a}
+#websites .wm-acts{display:flex;gap:5px;white-space:nowrap}
+#websites .wm-a{border:1px solid #e3e1db;background:#fff;color:#15201d;border-radius:7px;padding:4px 8px;font-size:11px}
+#websites .wm-a.go{background:#2a9d6f;border-color:#2a9d6f;color:#fff}#websites .wm-a.code{background:#8b93a3;border-color:#8b93a3;color:#fff}#websites .wm-a.vs{background:#173a63;border-color:#173a63;color:#fff}#websites .wm-a.del{background:#d9483b;border-color:#d9483b;color:#fff}
+#websites .mon-cell{font-size:11px}#websites .mon-cell .mon-sub{display:none}
+#websites button:focus-visible,#websites select:focus-visible{outline:2px solid #1f665c}
+@media(max-width:1000px){#websites .wm-cards{grid-template-columns:1fr 1fr}}@media(max-width:560px){#websites .wm-cards{grid-template-columns:1fr}}
+
+/* Development Studio overview */
+#studio{background:#f6f6f4;color:#15201d;font-family:Inter,system-ui,sans-serif}
+#studio .ov-hd h1{font:600 30px 'Playfair Display',Georgia,serif!important;color:#15201d!important}
+#studio .ov-new{background:#c5f23f;border-color:#c5f23f;color:#15201d}
+#studio .ov-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:12px}
+#studio .ov-c{background:#fff;border:1px solid #e8e6e0;border-radius:14px;padding:16px;min-width:0}
+#studio .ov-c.hi{background:#aee63c;border-color:#aee63c}
+#studio .ov-c span,#studio .ov-c b,#studio .ov-c small{display:block}#studio .ov-c span{font-weight:600}#studio .ov-c b{font-size:24px;margin:10px 0 2px}
+#studio .ov-two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin-bottom:12px;align-items:start}
+#studio .ov-chips{margin-bottom:8px}
+#studio .ov-dark{background:#111d1b;color:#eef5f3;border-radius:14px;padding:18px}
+#studio .ov-dark h3{font-weight:600}#studio .ov-dark p{color:#9fb3ae;margin:4px 0 8px}
+#studio .ov-dark div{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid #26332f}
+@media(max-width:1100px){#studio .ov-cards{grid-template-columns:repeat(2,minmax(0,1fr))}#studio .ov-two{grid-template-columns:1fr}}
+
+/* Only the new executive dashboard shows on the dashboard page */
+#dashboard>*:not(#exd){display:none!important}

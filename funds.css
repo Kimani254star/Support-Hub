@@ -1,0 +1,20 @@
+#fundsRoot{font-family:Inter,system-ui,sans-serif;color:#15201d}
+#fundsRoot .fd-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+#fundsRoot .fd-top h1{font:600 30px 'Playfair Display',Georgia,serif!important;color:#15201d!important}
+#fundsRoot .fd-btn{border-radius:999px!important;padding:8px 14px}
+#fundsRoot .fd-btn.pri{background:#c5f23f!important;border-color:#c5f23f!important;color:#15201d!important}
+#fundsRoot .fd-btn.dark{background:#15201d!important;border-color:#15201d!important;color:#fff!important}
+#fundsRoot .fd-cards{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+#fundsRoot .fd-card{background:#fff!important;border:1px solid #e8e6e0!important;border-radius:14px!important;padding:16px;color:#15201d!important;min-width:0}
+#fundsRoot .fd-card.hi{background:#aee63c!important;border-color:#aee63c!important}
+#fundsRoot .fd-card small{display:block;text-transform:uppercase;font-weight:600;font-size:11px;color:#15201d!important}
+#fundsRoot .fd-card b{display:block;font-size:22px;margin:10px 0 2px;color:#15201d!important}#fundsRoot .fd-card p{font-size:12px}
+#fundsRoot .fd-chip{display:inline-block;margin-top:8px;font-size:11px;border:1px solid rgba(0,0,0,.1);border-radius:6px;padding:2px 8px}
+#fundsRoot .fd-sec{background:#fff;border:1px solid #e8e6e0;border-radius:14px;padding:14px 16px;margin-bottom:14px}
+#fundsRoot .fd-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#fundsRoot .fd-head input{border:1px solid #e3e1db;border-radius:9px;padding:7px 12px;background:#fff;color:#15201d}
+#fundsRoot .fd-tab{padding:5px 12px;border-radius:8px;border:1px solid transparent;font-size:12px}#fundsRoot .fd-tab.on{border-color:#e3e1db;background:#f6f6f4;font-weight:600}
+#fundsRoot .fd-scroll{overflow-x:auto}
+#fundsRoot .fd-empty{text-align:center;padding:18px;color:#68716e}#fundsRoot .fd-empty b{color:#15201d}#fundsRoot .fd-empty p{margin:4px 0 10px}
+#fundsRoot .fd-sum{background:#fff;border:1px solid #e8e6e0;border-radius:12px;padding:11px 16px;font-size:13px}
+@media(max-width:1000px){#fundsRoot .fd-cards{grid-template-columns:1fr 1fr}}@media(max-width:560px){#fundsRoot .fd-cards{grid-template-columns:1fr}}
