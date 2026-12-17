@@ -1,0 +1,125 @@
+/* App Usage & Adoption Intelligence - scoped to #aud. Tokens match the Executive Dashboard (#exd). */
+#apps{background:#f6f6f4!important}
+#aud{--i:#15201d;--m:#68716e;--l:#e8e6e0;--g:#1f665c;--gd:#14463f;--lm:#c5f23f;--dk:#111d1b;color:var(--i);font:13px Inter,system-ui,sans-serif;max-width:1500px;margin:0 auto}
+#aud *{box-sizing:border-box}
+#aud .aud-eyebrow{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--m)}
+#aud h1{font:600 34px/1.15 'Playfair Display',Georgia,serif;margin:6px 0 4px;color:var(--i)}
+#aud .aud-sub{color:var(--m);font-size:13px}
+#aud .aud-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+#aud .aud-rng{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#aud .aud-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
+#aud .aud-in,#aud .aud-sel,#aud .aud-btn,#aud .aud-date{border:1px solid var(--l);background:#fff;color:var(--i);border-radius:10px;padding:8px 12px;font:500 12px Inter,system-ui,sans-serif}
+#aud .aud-date{padding:8px 10px}
+#aud .aud-sel{appearance:none;-webkit-appearance:none;padding-right:30px;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2315201d' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 11px center}
+#aud .aud-sel.lg{font-size:13px;padding:9px 34px 9px 14px;min-width:150px}
+#aud .aud-search{position:relative}
+#aud .aud-search i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#9aa3a0;font-size:12px}
+#aud .aud-search input{padding-left:30px;width:240px}
+#aud .aud-btn{cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#aud .aud-btn:hover{background:#f3f4f1}
+#aud .aud-btn.lm{background:var(--lm);border-color:var(--lm);font-weight:600}
+#aud .aud-btn.lm:hover{background:#b8e32f}
+#aud .aud-btn.bk{background:#0b0f0e;border-color:#0b0f0e;color:#fff;font-weight:600}
+#aud .aud-btn.bk:hover{background:#25302d}
+#aud .aud-btn.ic{padding:8px 10px;border-radius:50%;width:32px;height:32px;justify-content:center}
+#aud .aud-btn.txt{border:0;background:none;color:var(--i);padding:8px 6px}
+#aud :is(.aud-in,.aud-sel,.aud-btn,.aud-date):focus-visible{outline:2px solid var(--g);outline-offset:1px}
+#aud .aud-chips{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 6px;scrollbar-width:thin}
+#aud .aud-chip{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--l);background:#fff;border-radius:999px;padding:5px 12px;font-size:11.5px;font-weight:500;cursor:pointer;color:var(--i)}
+#aud .aud-chip.off{color:#9aa3a0}
+#aud .aud-chip.on{background:#eaf9c2;border-color:var(--lm);font-weight:600}
+#aud .aud-chip b{font-weight:600}
+#aud .aud-grid{display:grid;gap:16px;margin-top:14px}
+#aud .aud-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+#aud .aud-mid{grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:stretch}
+#aud .aud-card{background:#fff;border:1px solid var(--l);border-radius:20px;padding:20px 22px;min-width:0;box-shadow:0 1px 2px rgba(21,32,29,.04)}
+#aud .aud-card.hi{background:var(--lm);border-color:var(--lm)}
+#aud .aud-card.hi .aud-m{color:#37430f}
+#aud .aud-card.dk{background:var(--dk);border-color:var(--dk);color:#eef5f3}
+#aud .aud-card.dk .aud-m{color:#9fb3ae}
+#aud .aud-kh{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
+#aud .aud-ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#eef3f2;color:var(--g);font-size:14px;flex:none}
+#aud .aud-card.hi .aud-ico{background:var(--g);color:#fff}
+#aud .aud-kh .go{margin-left:auto;opacity:.7;font-size:12px}
+#aud .aud-big{font:600 24px/1.15 Inter,system-ui,sans-serif;margin:18px 0 4px;letter-spacing:-.01em;white-space:nowrap}
+#aud .aud-krow>div:first-child{min-width:0;flex:1 1 auto}
+#aud .aud-krow>div:first-child .aud-m{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#aud .aud-m{color:var(--m);font-size:12px}
+#aud .aud-tag{display:inline-block;margin-top:14px;font-size:10.5px;padding:3px 9px;border-radius:999px;background:rgba(21,32,29,.07);color:var(--i)}
+#aud .aud-card.hi .aud-tag{background:rgba(255,255,255,.55)}
+#aud .aud-card.dk .aud-tag{background:rgba(255,255,255,.08);color:#d6e4e0}
+#aud .aud-krow{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+#aud svg.sp{width:110px;height:42px;flex:none}
+#aud .aud-h3{font-size:16px;font-weight:600;margin:0}
+#aud .aud-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+#aud .aud-legend{display:flex;gap:14px;font-size:11.5px;color:var(--m);align-items:center}
+#aud .aud-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--gd)}
+#aud .aud-legend i.lm{background:var(--lm);border:1px solid #a5cf1d}
+#aud .aud-dist{display:grid;grid-template-columns:130px minmax(0,1fr) 62px 44px 44px;gap:7px 12px;align-items:center}
+#aud .aud-dn{font-weight:500;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#aud .aud-trk{height:9px;background:#eeede8;border-radius:9px;position:relative;overflow:hidden}
+#aud .aud-trk i{position:absolute;left:0;top:0;bottom:0;border-radius:9px}
+#aud .aud-trk .t{background:var(--gd)}
+#aud .aud-trk .a{background:var(--lm);z-index:1}
+#aud .aud-dc{font-size:12px;font-weight:500;text-align:right;white-space:nowrap}
+#aud .aud-dp{font-size:11.5px;color:var(--m);text-align:right}
+#aud .aud-dist svg{width:38px;height:12px}
+#aud .aud-tel .row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;font-size:12.5px;color:#a9bbb6}
+#aud .aud-tel .row b{color:#fff;font-weight:600}
+#aud .aud-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lm);box-shadow:0 0 0 4px rgba(197,242,63,.22)}
+#aud .aud-ins{margin:12px 0;padding:12px 14px;border:1px solid rgba(255,255,255,.12);border-radius:12px;font-size:12px;line-height:1.5;color:#d6e4e0;background:rgba(255,255,255,.04)}
+#aud .aud-ins i{color:var(--lm);margin-right:6px}
+#aud .aud-dkb{border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;border-radius:8px;padding:7px 12px;font:600 12px Inter,system-ui,sans-serif;cursor:pointer}
+#aud .aud-dkb:hover{background:rgba(255,255,255,.1)}
+#aud .aud-dkb:focus-visible{outline:2px solid var(--lm)}
+#aud .aud-tabs{display:flex;gap:2px;border:1px solid var(--l);border-radius:10px;padding:2px;background:#fff}
+#aud .aud-tab{border:0;background:none;padding:6px 12px;border-radius:8px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer;color:var(--m)}
+#aud .aud-tab.on{background:#f1f2ee;color:var(--i);font-weight:600}
+#aud .aud-tw{overflow-x:auto;border-radius:10px;border:1px solid var(--l)}
+#aud table{width:100%;border-collapse:collapse;min-width:960px}
+#aud thead th{background:var(--dk);color:#e8f0ee;text-align:left;font-size:11px;font-weight:600;padding:10px 10px;white-space:nowrap;letter-spacing:.02em}
+#aud thead th.srt{cursor:pointer;user-select:none}
+#aud thead th.srt:after{content:'\2195';opacity:.5;margin-left:6px;font-size:10px}
+#aud thead th.srt.asc:after{content:'\2191';opacity:1}
+#aud thead th.srt.desc:after{content:'\2193';opacity:1}
+#aud tbody td{padding:9px 10px;border-bottom:1px solid #f0efea;font-size:12px;white-space:nowrap}
+#aud tbody tr:hover td{background:#fafaf7}
+#aud tbody tr:last-child td{border-bottom:0}
+#aud .aud-app{display:inline-flex;align-items:center;gap:7px;font-weight:600}
+#aud .aud-stack{display:flex;gap:3px;max-width:400px;overflow:hidden;align-items:center}
+#aud .aud-sc{font-size:9px;padding:2px 5px;border-radius:5px;background:#f1f2ee;color:#3b4744;border:1px solid #e8e6e0;flex:none}
+#aud .aud-sc.more{background:none;border:0;color:var(--m)}
+#aud .aud-st{padding:2px 10px;border-radius:999px;font-size:11px;font-weight:600}
+#aud .aud-st.active{background:#dcf5e4;color:#166534}
+#aud .aud-st.pending{background:#fdf0d0;color:#92400e}
+#aud .aud-st.bad{background:#fde2e2;color:#991b1b}
+#aud .aud-act{display:flex;gap:12px}
+#aud .aud-act button{border:0;background:none;padding:0;font:600 12px Inter,system-ui,sans-serif;color:var(--i);cursor:pointer}
+#aud .aud-act button:hover{color:var(--g);text-decoration:underline}
+#aud .aud-empty{text-align:center;padding:34px;color:var(--m)}
+#aud .aud-pg{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;color:var(--m);font-size:12px}
+#aud .aud-pgb{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#aud .aud-pgb button{border:1px solid var(--l);background:#fff;border-radius:8px;min-width:30px;height:30px;padding:0 10px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer;color:var(--i)}
+#aud .aud-pgb button.on{background:var(--dk);border-color:var(--dk);color:#fff}
+#aud .aud-pgb button:disabled{opacity:.4;cursor:default}
+#aud .aud-modal{position:fixed;inset:0;background:rgba(10,16,15,.55);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+#aud .aud-modal.open{display:flex}
+#aud .aud-sheet{background:#fff;border-radius:18px;max-width:560px;width:100%;max-height:82vh;overflow:auto;padding:22px 24px}
+#aud .aud-sheet h3{font:600 20px 'Playfair Display',Georgia,serif;margin:0 0 4px}
+#aud .aud-sheet ul{margin:12px 0 0;padding:0;list-style:none}
+#aud .aud-sheet li{padding:9px 0;border-bottom:1px solid var(--l);font-size:12.5px;display:flex;justify-content:space-between;gap:12px}
+#aud .aud-sheet li:last-child{border-bottom:0}
+@media(max-width:1180px){#aud .aud-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#aud .aud-mid{grid-template-columns:1fr}#aud .aud-bar{justify-content:flex-start}}
+@media(max-width:640px){#aud .aud-kpis{grid-template-columns:1fr}#aud h1{font-size:26px}#aud .aud-dist{grid-template-columns:96px minmax(0,1fr) 54px}#aud .aud-dist .hide-sm{display:none}#aud .aud-search input{width:100%}#aud .aud-search{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){#aud *{transition:none!important;animation:none!important}}
+/* dark mode, matching dark-theme.css tokens */
+body.dark-mode #apps{background:#0A1615!important}
+body.dark-mode #aud{--i:#e5e7eb;--m:#9ca3af;--l:#1c2f2d}
+body.dark-mode #aud :is(.aud-card:not(.hi):not(.dk),.aud-in,.aud-sel,.aud-btn:not(.lm):not(.bk),.aud-date,.aud-chip:not(.on),.aud-tabs,.aud-sheet){background-color:#0F201F;color:#e5e7eb}
+body.dark-mode #aud .aud-date{color-scheme:dark}
+body.dark-mode #aud .aud-card.hi,body.dark-mode #aud .aud-chip.on,body.dark-mode #aud .aud-btn.lm{color:#15201d}
+body.dark-mode #aud .aud-card.hi{--i:#15201d;--m:#37430f}
+body.dark-mode #aud tbody td{border-color:#1c2f2d}
+body.dark-mode #aud tbody tr:hover td{background:#12302d}
+body.dark-mode #aud :is(.aud-sc,.aud-tab.on){background:#12302d;color:#e5e7eb;border-color:#1c2f2d}
+body.dark-mode #aud .aud-trk{background:#12302d}

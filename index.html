@@ -54,6 +54,7 @@
 </style>
 <link rel="stylesheet" href="developer-dashboard.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@600&display=swap"><link rel="stylesheet" href="exec-dashboard.css"><link rel="stylesheet" href="website-manager.css"><link rel="stylesheet" href="system-logs.css"><link rel="stylesheet" href="business-analytics.css"><link rel="stylesheet" href="funds.css">
+<link rel="stylesheet" href="app-usage.css">
 <link rel="stylesheet" href="dark-theme.css">
 </head>
 <body class="home-mode">
@@ -1074,47 +1075,71 @@
 </div>
 
 <div class="page p-4 sm:p-6 w-full bg-gray-50 min-h-screen" id="apps">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between border-b border-gray-200 pb-5 mb-6">
-        <div>
-            <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">App Usage</h1>
-            <p class="mt-2 text-sm text-gray-500">Every user across all Acacia apps. Pick an app from the dropdown to filter, e.g. Books, then see which other apps the same people use.</p>
-        </div>
-        <div class="flex flex-wrap gap-2.5 mt-4 md:mt-0">
-            <button class="inline-flex items-center justify-center bg-white text-gray-700 font-medium text-sm px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 transition-all cursor-pointer" onclick="exportAppsTable()"><span class="mr-2">⬇️</span> Export CSV</button>
-            <button class="inline-flex items-center justify-center bg-white text-gray-700 font-medium text-sm px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 transition-all cursor-pointer" onclick="renderAppsPage()"><span class="mr-2">🔄</span> Refresh</button>
-        </div>
+<div id="aud">
+  <div class="aud-top">
+    <div>
+      <div class="aud-eyebrow" id="audEyebrow">Live activity monitor</div>
+      <h1>App Usage &amp; Adoption Intelligence</h1>
+      <div class="aud-sub">Cross-App Identity, Company Footprint &amp; Activity &bull; Executive Dashboard</div>
     </div>
-    <div id="appChips" class="flex flex-wrap gap-2 mb-5"></div>
-    <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-4 mb-4 flex flex-col lg:flex-row gap-3 lg:items-center">
-        <div class="relative flex-1">
-            <span class="absolute left-3 top-2.5 text-gray-400 text-sm">🔍</span>
-            <input type="text" id="appSearch" placeholder="Search user, company, role..." onkeyup="renderAppsPage()" class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
-        </div>
-        <div class="flex flex-wrap gap-2">
-            <select id="appFilter" onchange="renderAppsPage()" class="px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-500"><option value="">All Apps</option></select>
-            <select id="appCompanyFilter" onchange="renderAppsPage()" class="px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm focus:bg-white focus:ring-2 focus:ring-blue-500"><option value="">All Companies</option></select>
-            <button onclick="resetAppFilters()" class="px-3 py-2 border border-gray-300 text-gray-600 rounded-lg bg-gray-100 text-sm hover:bg-gray-200 transition">Reset</button>
-        </div>
+    <div class="aud-rng">
+      <select id="audRange" class="aud-sel lg" onchange="audRangeChange()" aria-label="Date range">
+        <option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="0">All time</option><option value="c">Custom</option>
+      </select>
+      <input type="date" id="audFrom" class="aud-date" onchange="audCustom()" aria-label="From date">
+      <span class="aud-m">to</span>
+      <input type="date" id="audTo" class="aud-date" onchange="audCustom()" aria-label="To date">
     </div>
-    <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[900px]">
-            <thead>
-                <tr class="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                    <th class="p-4 pl-6">App</th>
-                    <th class="p-4">User</th>
-                    <th class="p-4">Company</th>
-                    <th class="p-4">Role</th>
-                    <th class="p-4">Also uses</th>
-                    <th class="p-4">Company Status</th>
-                    <th class="p-4 pr-6">Last Active</th>
-                </tr>
-            </thead>
-            <tbody id="appsTable" class="divide-y divide-gray-100 text-sm text-gray-700 font-normal">
-                <tr><td colspan="7" class="text-center p-8 text-gray-500">No app activity yet.</td></tr>
-            </tbody>
-        </table>
-        <div class="p-4 border-t border-gray-200 text-xs text-gray-500">Showing <span id="appShowingCount" class="font-semibold text-gray-700">0</span> entries</div>
+  </div>
+
+  <div class="aud-bar">
+    <label class="aud-search"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="appSearch" class="aud-in" placeholder="Search user, company, role, app..." oninput="audPage=1;renderAppsPage()" aria-label="Search"></label>
+    <select id="appFilter" class="aud-sel" onchange="audPage=1;renderAppsPage()" aria-label="App"><option value="">All Apps</option></select>
+    <select id="appCompanyFilter" class="aud-sel" onchange="audPage=1;renderAppsPage()" aria-label="Company"><option value="">All Companies</option></select>
+    <select id="appRoleFilter" class="aud-sel" onchange="audPage=1;renderAppsPage()" aria-label="Role"><option value="">All Roles</option></select>
+    <button class="aud-btn txt" onclick="resetAppFilters()">Reset</button>
+    <button class="aud-btn" onclick="exportAppsTable()"><i class="fa-solid fa-download"></i> Export CSV</button>
+    <button class="aud-btn" onclick="renderAppsPage()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+    <button class="aud-btn lm" onclick="audProvision()"><i class="fa-solid fa-plus"></i> Provision Access</button>
+    <button class="aud-btn bk" onclick="audAskAI()"><i class="fa-solid fa-wand-magic-sparkles"></i> Ask AI</button>
+    <button class="aud-btn ic" onclick="openPage('settings')" aria-label="Settings"><i class="fa-solid fa-gear"></i></button>
+    <button class="aud-btn ic" onclick="openPage('notifications')" aria-label="Notifications"><i class="fa-regular fa-bell"></i></button>
+  </div>
+
+  <div id="appChips" class="aud-chips"></div>
+
+  <div class="aud-grid aud-kpis" id="audKpis"></div>
+
+  <div class="aud-grid aud-mid">
+    <div class="aud-card">
+      <div class="aud-hd">
+        <div><h2 class="aud-h3">App Adoption &amp; Activity Distribution</h2><div class="aud-m">User engagement and cross-app adoption across primary Acacia applications</div></div>
+        <div class="aud-legend"><span><i></i>Total users</span><span><i class="lm"></i>Active in last 24h</span></div>
+      </div>
+      <div class="aud-dist" id="audDist"></div>
     </div>
+    <div class="aud-card dk aud-tel" id="audTel"></div>
+  </div>
+
+  <div class="aud-card" style="margin-top:16px">
+    <div class="aud-hd" style="align-items:center">
+      <h2 class="aud-h3">App Usage Directory</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <div class="aud-tabs" id="audTabs" role="tablist"></div>
+        <input type="text" id="audFilterRes" class="aud-in" placeholder="Filter results..." oninput="audPage=1;renderAppsPage()" aria-label="Filter results">
+      </div>
+    </div>
+    <div class="aud-tw"><table><thead id="audHead"></thead><tbody id="appsTable"><tr><td colspan="8" class="aud-empty">No app activity yet.</td></tr></tbody></table></div>
+    <div class="aud-pg">
+      <div>Showing <span id="appShowingCount" style="font-weight:600;color:inherit">0</span></div>
+      <div class="aud-pgb"><span>Rows per page:</span>
+        <select id="audPer" class="aud-sel" onchange="audPage=1;renderAppsPage()" aria-label="Rows per page"><option>10</option><option>25</option><option>50</option></select>
+        <span id="audPager" class="aud-pgb"></span></div>
+    </div>
+  </div>
+
+  <div class="aud-modal" id="audModal" onclick="if(event.target===this)audClose()"><div class="aud-sheet" id="audSheet" role="dialog" aria-modal="true"></div></div>
+</div>
 </div>
 
 <div class="page p-4 sm:p-6 w-full bg-gray-50 min-h-screen" id="payments">

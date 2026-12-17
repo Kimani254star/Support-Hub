@@ -3366,65 +3366,238 @@ function devAutoRefresh(){
   }
 
   
-  var APP_NAMES = { books: '\uD83D\uDCDA Acacia Books', mail: '\uD83D\uDCEC Acacia Mail', crm: '\uD83E\uDD1D Acacia Books CRM', projects: '\uD83D\uDDC2\uFE0F Acacia Projects', payroll: '\uD83D\uDCB5 Acacia Payroll', sell: '\uD83D\uDED2 Acacia Sell', expenses: '\uD83E\uDDFE Acacia Expenses', plans: '\uD83D\uDCCB Acacia Plans', inventory: '\uD83D\uDCE6 Acacia Inventory', pos: '\uD83E\uDDFE Acacia POS' };
-  function appName(k){ k = String(k || ''); return APP_NAMES[k.toLowerCase()] || (k ? title(k) : 'Unknown'); }
+  var APP_NAMES = { books: '\uD83D\uDCDA Acacia Books', mail: '\uD83D\uDCEC Acacia Mail', crm: '\uD83E\uDD1D Acacia Books CRM', projects: '\uD83D\uDDC2\uFE0F Acacia Projects', payroll: '\uD83D\uDCB5 Acacia Payroll', sell: '\uD83D\uDED2 Acacia Sell', expenses: '\uD83E\uDDFE Acacia Expenses', plans: '\uD83D\uDCCB Acacia Plans', inventory: '\uD83D\uDCE6 Acacia Inventory', pos: '\uD83E\uDDFE Acacia POS',
+    budget: '\uD83D\uDCCA Budget', hospital: '\uD83C\uDFE5 Hospital', meet: '\uD83D\uDCF9 Meet', pay: '\uD83D\uDCB3 Pay', paywallet: '\uD83D\uDC5B Paywallet', school: '\uD83C\uDFEB School' };
+  function appName(k){ k = String(k || ''); return APP_NAMES[k.toLowerCase()] || (k ? '\uD83D\uDD39 ' + title(k) : 'Unknown'); }
+  function appParts(k){ var s = appName(k), i = s.indexOf(' '); return i > 0 ? { e: s.slice(0, i), n: s.slice(i + 1) } : { e: '', n: s }; }
   var appsView = [];
-  window.renderAppsPage = function(){
-    var tb = document.getElementById('appsTable'); if (!tb) return;
-    var byCo = {}; rows.forEach(function(r){ byCo[String(r.company_id)] = r; });
-    var userApps = {};
-    usage.forEach(function(x){ var k = low(x.company_id) + '|' + low(x.user_key); (userApps[k] = userApps[k] || {})[low(x.app)] = 1; });
-    var present = {}; Object.keys(APP_NAMES).forEach(function(k){ present[k] = 1; });
-    usage.forEach(function(x){ if (x.app) present[low(x.app)] = 1; });
+  window.audPage = 1; var audTab = 'all', audSort = { k: 'last', d: 'desc' }, audInit = false;
+  var DAY = 86400000;
 
-    var sel = document.getElementById('appFilter'), selCo = document.getElementById('appCompanyFilter');
-    var curApp = sel.value, curCo = selCo.value;
-    var counts = {}; usage.forEach(function(x){ var a = low(x.app); counts[a] = (counts[a] || 0) + 1; });
-    sel.innerHTML = '<option value="">All Apps (' + usage.length + ')</option>' + Object.keys(present).sort().map(function(k){
-      return '<option value="' + esc(k) + '">' + esc(appName(k)) + ' (' + (counts[k] || 0) + ')</option>'; }).join('');
-    sel.value = curApp;
-    selCo.innerHTML = '<option value="">All Companies</option>' + rows.map(function(r){
-      return '<option value="' + esc(r.company_id) + '">' + esc(r.company_name || r.company_id) + '</option>'; }).join('');
-    selCo.value = curCo;
-
-    var chips = document.getElementById('appChips');
-    if (chips) chips.innerHTML = Object.keys(present).sort().map(function(k){
-      var on = curApp === k;
-      return '<button onclick="document.getElementById(\'appFilter\').value=\'' + esc(k) + '\';renderAppsPage()" class="px-3 py-1.5 rounded-full text-xs font-semibold border ' + (on ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100') + '">' + esc(appName(k)) + ' <span class="opacity-70">' + (counts[k] || 0) + '</span></button>'; }).join('');
-
-    var q = low(document.getElementById('appSearch').value);
-    appsView = usage.filter(function(x){
-      if (curApp && low(x.app) !== curApp) return false;
-      if (curCo && String(x.company_id) !== curCo) return false;
-      if (!q) return true;
-      var r = byCo[String(x.company_id)];
-      return [x.user_key, x.role, x.app, appName(x.app), x.company_id, r && r.company_name].some(function(v){ return low(v).indexOf(q) > -1; });
-    }).sort(function(a, b){ return new Date(b.last_seen || 0) - new Date(a.last_seen || 0); });
-
-    tb.innerHTML = appsView.length ? appsView.map(function(x){
-      var r = byCo[String(x.company_id)], e = r ? eff(r) : 'active';
-      var stCls = e === 'active' ? 'bg-emerald-50 text-emerald-700' : (e === 'pending' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700');
-      var others = Object.keys(userApps[low(x.company_id) + '|' + low(x.user_key)] || {}).filter(function(k){ return k !== low(x.app); });
-      return '<tr class="hover:bg-gray-50">' +
-        '<td class="p-4 pl-6"><span class="px-2 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700">' + esc(appName(x.app)) + '</span></td>' +
-        '<td class="p-4 font-medium text-gray-900">' + esc(x.user_key) + '</td>' +
-        '<td class="p-4">' + esc((r && r.company_name) || x.company_id) + '</td>' +
-        '<td class="p-4">' + esc(x.role || 'User') + '</td>' +
-        '<td class="p-4 text-xs text-gray-600">' + (others.length ? others.map(function(k){ return esc(appName(k)); }).join(', ') : '<span class="text-gray-400">Only this app</span>') + '</td>' +
-        '<td class="p-4"><span class="px-2 py-1 rounded-full text-xs font-semibold ' + stCls + '">' + esc(title(e)) + '</span></td>' +
-        '<td class="p-4 pr-6 text-xs text-gray-500">' + (x.last_seen ? ago(x.last_seen) : '-') + '</td></tr>';
-    }).join('') : '<tr><td colspan="7" class="text-center p-8 text-gray-500">No app activity matches these filters.</td></tr>';
-    document.getElementById('appShowingCount').textContent = appsView.length;
+  function audWin(){
+    var sv = document.getElementById('audRange').value, f = document.getElementById('audFrom').value, t = document.getElementById('audTo').value;
+    if (sv === '0') return { from: null, to: null };
+    var to = t ? new Date(t + 'T23:59:59').getTime() : Date.now();
+    var from = f ? new Date(f + 'T00:00:00').getTime() : (to - (parseInt(sv, 10) || 30) * DAY);
+    return { from: from, to: to };
+  }
+  function audISO(ms){ var d = new Date(ms); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  window.audRangeChange = function(){
+    var sv = document.getElementById('audRange').value, f = document.getElementById('audFrom'), t = document.getElementById('audTo');
+    if (sv === '0'){ f.value = ''; t.value = ''; }
+    else if (sv !== 'c'){ t.value = audISO(Date.now()); f.value = audISO(Date.now() - parseInt(sv, 10) * DAY); }
+    window.audPage = 1; window.renderAppsPage();
   };
+  window.audCustom = function(){ document.getElementById('audRange').value = 'c'; window.audPage = 1; window.renderAppsPage(); };
+  function uKey(x){ return low(x.company_id) + '|' + low(x.user_key); }
+  function distinct(arr, fn){ var m = {}; arr.forEach(function(x){ m[fn(x)] = 1; }); return Object.keys(m); }
+  function lastOf(arr){ var t = 0; arr.forEach(function(x){ var v = x.last_seen ? new Date(x.last_seen).getTime() : 0; if (v > t) t = v; }); return t; }
+  function spark(vals, w, h, col){
+    w = w || 150; h = h || 46; var mx = Math.max.apply(null, vals.concat([1])), n = vals.length;
+    var pts = vals.map(function(v, i){ return (n > 1 ? i * (w - 4) / (n - 1) : 0) + 2 + ',' + (h - 3 - (v / mx) * (h - 8)); }).join(' ');
+    return '<svg class="sp" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="' + (col || '#15201d') + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+  function bars(vals, w, h){
+    var mx = Math.max.apply(null, vals.concat([1])), n = vals.length, bw = (w - (n - 1) * 3) / n;
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:130px;height:' + (h * 0.8) + 'px" aria-hidden="true">' + vals.map(function(v, i){
+      var bh = Math.max(3, (v / mx) * (h - 2)); return '<rect x="' + (i * (bw + 3)).toFixed(1) + '" y="' + (h - bh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="1.5" fill="' + (v ? '#9ad11c' : '#dfe8c8') + '"/>'; }).join('') + '</svg>';
+  }
+  function daily(arr, days, fn){
+    var out = [], end = new Date(); end.setHours(23, 59, 59, 999); var e = end.getTime();
+    for (var i = days - 1; i >= 0; i--){ var a = e - (i + 1) * DAY, b = e - i * DAY;
+      out.push(distinct(arr.filter(function(x){ var t = x.last_seen ? new Date(x.last_seen).getTime() : 0; return t > a && t <= b; }), fn || uKey).length); }
+    return out;
+  }
+  function donut(pct){
+    var r = 22, c = 2 * Math.PI * r, d = (pct / 100) * c;
+    return '<svg viewBox="0 0 56 56" style="width:56px;height:56px;flex:none" aria-hidden="true"><circle cx="28" cy="28" r="' + r + '" fill="none" stroke="#e6ecd6" stroke-width="7"/><circle cx="28" cy="28" r="' + r + '" fill="none" stroke="#b6e02a" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + d.toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 28 28)"/></svg>';
+  }
+  function audKpi(cls, icon, label, big, sub, tag, extra, go){
+    return '<div class="aud-card ' + cls + '"><div class="aud-kh"><span class="aud-ico"><i class="' + icon + '"></i></span>' + label + (go ? '<i class="fa-solid fa-arrow-right go"></i>' : '') + '</div>' +
+      '<div class="aud-krow"><div><div class="aud-big">' + big + '</div><div class="aud-m">' + sub + '</div></div>' + (extra || '') + '</div><span class="aud-tag">' + tag + '</span></div>';
+  }
+
+  window.renderAppsPage = function(){
+    var tb = document.getElementById('appsTable'); if (!tb || !document.getElementById('audRange')) return;
+    if (!audInit){ audInit = true; document.getElementById('audTo').value = audISO(Date.now()); document.getElementById('audFrom').value = audISO(Date.now() - 30 * DAY);
+      document.getElementById('audEyebrow').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + ' \u2022 Live activity monitor'; }
+    var byCo = {}; rows.forEach(function(r){ byCo[String(r.company_id)] = r; });
+    var coName = function(id){ var r = byCo[String(id)]; return (r && r.company_name) || id; };
+    var userApps = {}; usage.forEach(function(x){ (userApps[uKey(x)] = userApps[uKey(x)] || {})[low(x.app)] = 1; });
+    var present = {}; Object.keys(APP_NAMES).forEach(function(k){ present[k] = 1; }); usage.forEach(function(x){ if (x.app) present[low(x.app)] = 1; });
+    var appKeys = Object.keys(present).sort();
+
+    var sel = document.getElementById('appFilter'), selCo = document.getElementById('appCompanyFilter'), selRole = document.getElementById('appRoleFilter');
+    var curApp = sel.value, curCo = selCo.value, curRole = selRole.value;
+    var w = audWin(), q = low(document.getElementById('appSearch').value), q2 = low(document.getElementById('audFilterRes').value);
+    var match = function(x){
+      if (curCo && String(x.company_id) !== curCo) return false;
+      if (curRole && low(x.role || 'user') !== curRole) return false;
+      var r = [q, q2].every(function(s){ return !s || [x.user_key, x.role, x.app, appName(x.app), x.company_id, coName(x.company_id)].some(function(v){ return low(v).indexOf(s) > -1; }); });
+      return r;
+    };
+    var inWin = function(x, a, b){ if (a == null) return true; var t = x.last_seen ? new Date(x.last_seen).getTime() : NaN; return t >= a && t <= b; };
+    var scoped = usage.filter(function(x){ return match(x) && inWin(x, w.from, w.to); });
+    var view = scoped.filter(function(x){ return !curApp || low(x.app) === curApp; });
+
+    var usersBy = {}; scoped.forEach(function(x){ (usersBy[low(x.app)] = usersBy[low(x.app)] || {})[uKey(x)] = 1; });
+    var cnt = function(k){ return Object.keys(usersBy[k] || {}).length; };
+    var roles = {}; usage.forEach(function(x){ roles[low(x.role || 'user')] = 1; });
+    sel.innerHTML = '<option value="">All Apps (' + appKeys.length + ')</option>' + appKeys.map(function(k){ return '<option value="' + esc(k) + '">' + esc(appName(k)) + ' (' + cnt(k) + ')</option>'; }).join('');
+    sel.value = curApp;
+    selCo.innerHTML = '<option value="">All Companies</option>' + rows.map(function(r){ return '<option value="' + esc(r.company_id) + '">' + esc(r.company_name || r.company_id) + '</option>'; }).join(''); selCo.value = curCo;
+    selRole.innerHTML = '<option value="">All Roles</option>' + Object.keys(roles).sort().map(function(k){ return '<option value="' + esc(k) + '">' + esc(title(k)) + '</option>'; }).join(''); selRole.value = curRole;
+
+    document.getElementById('appChips').innerHTML = appKeys.map(function(k){ var p = appParts(k), n = cnt(k);
+      return '<button class="aud-chip' + (curApp === k ? ' on' : '') + (n ? '' : ' off') + '" onclick="var s=document.getElementById(\'appFilter\');s.value=(s.value===\'' + esc(k) + '\'?\'\':\'' + esc(k) + '\');audPage=1;renderAppsPage()">' + p.e + ' ' + esc(p.n) + ' <b>(' + n + ')</b></button>'; }).join('');
+
+    /* KPIs */
+    var users = distinct(view, uKey), nU = users.length;
+    var multi = users.filter(function(k){ return Object.keys(userApps[k] || {}).length > 1; }).length;
+    var pctMulti = nU ? Math.round(multi / nU * 100) : 0;
+    var delta = null;
+    if (w.from != null){ var len = w.to - w.from, pf = w.from - len, pt = w.from;
+      var prev = distinct(usage.filter(function(x){ return match(x) && (!curApp || low(x.app) === curApp) && inWin(x, pf, pt - 1); }), uKey).length;
+      if (prev) delta = (nU - prev) / prev * 100; }
+    var topKey = '', topN = 0; appKeys.forEach(function(k){ var n = cnt(k); if (n > topN){ topN = n; topKey = k; } });
+    var topRows = scoped.filter(function(x){ return low(x.app) === topKey; }), tp = appParts(topKey);
+    var cos = distinct(view, function(x){ return String(x.company_id); }), coNames = cos.map(coName);
+    var coSpark = daily(view, 14, function(x){ return String(x.company_id); });
+    document.getElementById('audKpis').innerHTML =
+      audKpi('hi', 'fa-solid fa-users', 'Total App Users', nU, 'Across ' + appKeys.length + ' Acacia apps', multi + ' multi-app users' + (delta == null ? '' : ' \u2022 ' + (delta >= 0 ? '+' : '') + delta.toFixed(1) + '%'), spark(daily(view, 14), 150, 46, '#15201d'), true) +
+      audKpi('', 'fa-solid fa-book', 'Most Engaged App', topKey ? esc(tp.n) : '\u2014', topKey ? 'Active ' + ago(lastOf(topRows)) : 'No activity in this range', topKey ? topN + ' active user' + (topN === 1 ? '' : 's') + ' \u2022 Most users' : 'Nothing to rank yet', topKey ? bars(daily(topRows, 20), 130, 28) : '') +
+      audKpi('', 'fa-regular fa-building', 'Active Companies', cos.length + ' Compan' + (cos.length === 1 ? 'y' : 'ies'), esc(coNames.slice(0, 2).join(' \u2022 ')) + (coNames.length > 2 ? ' +' + (coNames.length - 2) : ''), 'Connected tenant accounts', spark(coSpark, 100, 40, '#1f665c')) +
+      audKpi('', 'fa-solid fa-chart-pie', 'Cross-App Adoption', pctMulti + '% Adoption', 'Multi-app users (' + multi + '/' + nU + ')', 'Active cross-app depth', donut(pctMulti));
+
+    /* Distribution */
+    var now = Date.now(), dayAgo = now - DAY;
+    var rank = appKeys.map(function(k){ return { k: k, n: cnt(k) }; }).filter(function(a){ return a.n > 0; }).sort(function(a, b){ return b.n - a.n; }).slice(0, 10);
+    var mx = rank.length ? rank[0].n : 1;
+    document.getElementById('audDist').innerHTML = rank.length ? rank.map(function(a){
+      var rs = scoped.filter(function(x){ return low(x.app) === a.k; });
+      var act = distinct(rs.filter(function(x){ return x.last_seen && new Date(x.last_seen).getTime() >= dayAgo; }), uKey).length;
+      var cur = !curApp || curApp === a.k;
+      return '<div class="aud-dn" style="' + (cur ? '' : 'opacity:.45') + '">' + esc(appParts(a.k).n) + '</div>' +
+        '<div class="aud-trk"><i class="t" style="width:' + (a.n / mx * 100).toFixed(1) + '%"></i><i class="a" style="width:' + (act / mx * 100).toFixed(1) + '%"></i></div>' +
+        '<div class="aud-dc">' + a.n + ' user' + (a.n === 1 ? '' : 's') + '</div>' +
+        '<div class="hide-sm">' + spark(daily(rs, 7), 38, 12, '#1f665c') + '</div>' +
+        '<div class="aud-dp hide-sm">' + (nU ? Math.round(a.n / Math.max(1, distinct(scoped, uKey).length) * 100) : 0) + '%</div>';
+    }).join('') : '<div class="aud-empty" style="grid-column:1/-1">No app activity in this date range.</div>';
+
+    /* Telemetry */
+    var allU = distinct(scoped, uKey).length;
+    var sess = distinct(scoped.filter(function(x){ return x.last_seen && now - new Date(x.last_seen).getTime() <= 15 * 60000; }), uKey).length;
+    var admins = distinct(scoped.filter(function(x){ return /admin/i.test(x.role || ''); }), uKey).length;
+    var sumApps = 0; distinct(scoped, uKey).forEach(function(k){ sumApps += Object.keys(userApps[k] || {}).length; });
+    var multiAll = distinct(scoped, uKey).filter(function(k){ return Object.keys(userApps[k] || {}).length > 1; }).length;
+    var perCo = {}; scoped.forEach(function(x){ var c = String(x.company_id); (perCo[c] = perCo[c] || {})[low(x.app)] = 1; });
+    var coList = Object.keys(perCo).map(function(c){ return { n: coName(c), a: Object.keys(perCo[c]) }; }).sort(function(a, b){ return b.a.length - a.a.length; });
+    var insight = 'No activity in this date range.';
+    if (coList.length){ var top = coList[0]; insight = esc(top.n) + ' accounts use ' + top.a.length + (top.a.length > 1 ? ' interconnected apps' : ' app');
+      var singles = coList.filter(function(c, i){ return i > 0 && c.a.length === 1; });
+      if (singles.length) insight += '; ' + singles.map(function(c){ return esc(c.n) + ' is single-app (' + esc(appParts(c.a[0]).n) + ' only)'; }).join(', ');
+      insight += '.'; }
+    document.getElementById('audTel').innerHTML = '<h2 class="aud-h3" style="color:#fff">Tenant &amp; Session Telemetry</h2><div class="aud-m" style="margin-bottom:10px">Real-time cross-app activity</div>' +
+      '<div class="row"><span>Active Sessions</span><b><span class="aud-dot"></span>&nbsp; ' + sess + '</b></div>' +
+      '<div class="row"><span>Admin Accounts</span><b>' + admins + ' Administrator' + (admins === 1 ? '' : 's') + '</b></div>' +
+      '<div class="row"><span>Multi-App Depth</span><b>' + multiAll + ' / ' + allU + ' Users (' + (allU ? (multiAll / allU * 100).toFixed(1) : '0.0') + '%)</b></div>' +
+      '<div class="row"><span>Average Apps per User</span><b>' + (allU ? (sumApps / allU).toFixed(1) : '0.0') + ' Apps</b></div>' +
+      '<div class="aud-ins"><i class="fa-solid fa-wand-magic-sparkles"></i><b>Insight:</b> ' + insight + '</div>' +
+      '<button class="aud-dkb" onclick="audAudit(\'admins\')">Audit Permissions <i class="fa-solid fa-arrow-right"></i></button>';
+
+    /* Directory */
+    var tabs = [['all', 'All Users (' + allU + ')'], ['app', 'By App'], ['company', 'By Company'], ['sessions', 'Active Sessions']];
+    document.getElementById('audTabs').innerHTML = tabs.map(function(t){ return '<button class="aud-tab' + (audTab === t[0] ? ' on' : '') + '" role="tab" onclick="audSetTab(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('');
+    appsView = view.slice();
+    var list = [], head = '', body = '';
+    var th = function(label, k){ return '<th class="srt' + (audSort.k === k ? ' ' + audSort.d : '') + '" onclick="audSortBy(\'' + k + '\')">' + label + '</th>'; };
+    var cmp = function(a, b){ return a < b ? -1 : (a > b ? 1 : 0); };
+    var sortRows = function(arr, keyFn){ var s = audSort.d === 'asc' ? 1 : -1; return arr.sort(function(a, b){ var x = keyFn(a, audSort.k), y = keyFn(b, audSort.k); return s * cmp(x, y); }); };
+    if (audTab === 'company'){
+      list = Object.keys(perCo).map(function(c){ var rs = scoped.filter(function(x){ return String(x.company_id) === c; });
+        return { c: c, name: coName(c), users: distinct(rs, uKey).length, apps: perCo[c], admins: distinct(rs.filter(function(x){ return /admin/i.test(x.role || ''); }), uKey).length, last: lastOf(rs) }; });
+      sortRows(list, function(r, k){ return k === 'company' ? low(r.name) : (k === 'user' ? r.users : r.last); });
+      head = '<tr>' + th('COMPANY', 'company') + th('USERS', 'user') + '<th>APPS IN USE</th><th>ADMINS</th><th>COMPANY STATUS</th>' + th('LAST ACTIVE', 'last') + '<th>ACTIONS</th></tr>';
+    } else if (audTab === 'app'){
+      list = appKeys.filter(function(k){ return cnt(k) > 0; }).map(function(k){ var rs = scoped.filter(function(x){ return low(x.app) === k; });
+        return { k: k, name: appParts(k).n, users: cnt(k), cos: distinct(rs, function(x){ return String(x.company_id); }).length, admins: distinct(rs.filter(function(x){ return /admin/i.test(x.role || ''); }), uKey).length, last: lastOf(rs) }; });
+      sortRows(list, function(r, k){ return k === 'app' ? low(r.name) : (k === 'user' ? r.users : r.last); });
+      head = '<tr>' + th('APP', 'app') + th('USERS', 'user') + '<th>COMPANIES</th><th>ADMINS</th>' + th('LAST ACTIVE', 'last') + '<th>ACTIONS</th></tr>';
+    } else {
+      list = (audTab === 'sessions' ? view.filter(function(x){ return x.last_seen && now - new Date(x.last_seen).getTime() <= 15 * 60000; }) : view).slice();
+      sortRows(list, function(x, k){ return k === 'app' ? low(appParts(x.app).n) : (k === 'user' ? low(x.user_key) : (k === 'company' ? low(coName(x.company_id)) : (k === 'role' ? low(x.role) : (x.last_seen ? new Date(x.last_seen).getTime() : 0)))); });
+      head = '<tr>' + th('APP', 'app') + th('USER', 'user') + th('COMPANY', 'company') + th('ROLE', 'role') + '<th>ALSO USES &amp; STACK DEPTH</th><th>COMPANY STATUS</th>' + th('LAST ACTIVE', 'last') + '<th>ACTIONS</th></tr>';
+    }
+    document.getElementById('audHead').innerHTML = head;
+    var per = parseInt(document.getElementById('audPer').value, 10) || 10, total = list.length, pages = Math.max(1, Math.ceil(total / per));
+    if (window.audPage > pages) window.audPage = pages; if (window.audPage < 1) window.audPage = 1;
+    var from = (window.audPage - 1) * per, slice = list.slice(from, from + per);
+    var stBadge = function(id){ var r = byCo[String(id)], e = r ? eff(r) : 'active'; return '<span class="aud-st ' + (e === 'active' ? 'active' : (e === 'pending' ? 'pending' : 'bad')) + '">' + esc(title(e)) + '</span>'; };
+    var act = function(co, u){ return '<div class="aud-act"><button data-a="manage" data-co="' + esc(co) + '">Manage</button><button data-a="audit" data-co="' + esc(co) + '" data-u="' + esc(u || '') + '">Audit</button></div>'; };
+    var colspan = audTab === 'company' ? 7 : (audTab === 'app' ? 6 : 8);
+    if (!slice.length) body = '<tr><td colspan="' + colspan + '" class="aud-empty">' + (audTab === 'sessions' ? 'No one active in the last 15 minutes.' : 'No app activity matches these filters.') + '</td></tr>';
+    else if (audTab === 'company') body = slice.map(function(r){ return '<tr><td><b>' + esc(r.name) + '</b></td><td>' + r.users + '</td><td><div class="aud-stack">' + Object.keys(r.apps).map(function(k){ return '<span class="aud-sc">' + esc(appParts(k).n) + '</span>'; }).join('') + '</div></td><td>' + r.admins + '</td><td>' + stBadge(r.c) + '</td><td>' + (r.last ? ago(r.last) : '-') + '</td><td>' + act(r.c, '') + '</td></tr>'; }).join('');
+    else if (audTab === 'app') body = slice.map(function(r){ var p = appParts(r.k); return '<tr><td><span class="aud-app">' + p.e + ' ' + esc(p.n) + '</span></td><td>' + r.users + '</td><td>' + r.cos + '</td><td>' + r.admins + '</td><td>' + (r.last ? ago(r.last) : '-') + '</td><td><div class="aud-act"><button data-a="filter" data-app="' + esc(r.k) + '">View users</button></div></td></tr>'; }).join('');
+    else body = slice.map(function(x){
+      var others = Object.keys(userApps[uKey(x)] || {}).filter(function(k){ return k !== low(x.app); }), p = appParts(x.app), shown = others.slice(0, 13);
+      return '<tr><td><span class="aud-app">' + p.e + ' ' + esc(p.n) + '</span></td><td style="font-weight:500">' + esc(x.user_key) + '</td><td>' + esc(coName(x.company_id)) + '</td><td>' + esc(x.role || 'User') + '</td>' +
+        '<td><div class="aud-stack">' + (others.length ? shown.map(function(k){ return '<span class="aud-sc">' + esc(appParts(k).n) + '</span>'; }).join('') + (others.length > shown.length ? '<span class="aud-sc more">+' + (others.length - shown.length) + ' apps</span>' : '') : '<span class="aud-m">Only this app</span>') + '</div></td>' +
+        '<td>' + stBadge(x.company_id) + '</td><td>' + (x.last_seen ? ago(x.last_seen) : '-') + '</td><td>' + act(x.company_id, x.user_key) + '</td></tr>'; }).join('');
+    tb.innerHTML = body;
+    tb.onclick = function(e){ var b = e.target.closest('button[data-a]'); if (!b) return; var a = b.getAttribute('data-a');
+      if (a === 'manage') window.openPage('companies');
+      else if (a === 'audit') window.audAudit('user', b.getAttribute('data-co'), b.getAttribute('data-u'));
+      else if (a === 'filter'){ document.getElementById('appFilter').value = b.getAttribute('data-app'); audTab = 'all'; window.audPage = 1; window.renderAppsPage(); } };
+    document.getElementById('appShowingCount').textContent = total ? (from + 1) + '\u2013' + Math.min(from + per, total) + ' of ' + total + (audTab === 'company' ? ' companies' : (audTab === 'app' ? ' apps' : ' entries')) : '0 entries';
+    var pg = '<button ' + (window.audPage <= 1 ? 'disabled' : '') + ' onclick="audGo(' + (window.audPage - 1) + ')">Previous</button>';
+    var a0 = Math.max(1, Math.min(window.audPage - 2, pages - 4)), a1 = Math.min(pages, a0 + 4);
+    for (var i = a0; i <= a1; i++) pg += '<button class="' + (i === window.audPage ? 'on' : '') + '" onclick="audGo(' + i + ')">' + i + '</button>';
+    pg += '<button ' + (window.audPage >= pages ? 'disabled' : '') + ' onclick="audGo(' + (window.audPage + 1) + ')">Next</button>';
+    document.getElementById('audPager').innerHTML = pg;
+  };
+  window.audGo = function(n){ window.audPage = n; window.renderAppsPage(); };
+  window.audSetTab = function(t){ audTab = t; window.audPage = 1; audSort = { k: 'last', d: 'desc' }; window.renderAppsPage(); };
+  window.audSortBy = function(k){ audSort = { k: k, d: (audSort.k === k && audSort.d === 'asc') ? 'desc' : 'asc' }; window.renderAppsPage(); };
   window.resetAppFilters = function(){
-    ['appSearch', 'appFilter', 'appCompanyFilter'].forEach(function(id){ var el = document.getElementById(id); if (el) el.value = ''; });
-    window.renderAppsPage();
+    ['appSearch', 'appFilter', 'appCompanyFilter', 'appRoleFilter', 'audFilterRes'].forEach(function(id){ var el = document.getElementById(id); if (el) el.value = ''; });
+    document.getElementById('audRange').value = '30'; window.audPage = 1; audTab = 'all'; window.audRangeChange();
+  };
+  function audOpen(html){ document.getElementById('audSheet').innerHTML = html + '<div style="margin-top:16px;text-align:right"><button class="aud-btn" onclick="audClose()">Close</button></div>'; document.getElementById('audModal').classList.add('open'); }
+  window.audClose = function(){ document.getElementById('audModal').classList.remove('open'); };
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { var m = document.getElementById('audModal'); if (m) m.classList.remove('open'); } });
+  window.audAudit = function(kind, co, u){
+    var byCo = {}; rows.forEach(function(r){ byCo[String(r.company_id)] = r; });
+    var coName = function(id){ var r = byCo[String(id)]; return (r && r.company_name) || id; };
+    if (kind === 'admins'){
+      var ad = usage.filter(function(x){ return /admin/i.test(x.role || ''); });
+      audOpen('<h3>Administrator access</h3><div class="aud-m">Every account holding an admin role, by app</div><ul>' + (ad.length ? ad.sort(function(a, b){ return low(a.user_key) < low(b.user_key) ? -1 : 1; }).map(function(x){
+        return '<li><span><b>' + esc(x.user_key) + '</b><br><span class="aud-m">' + esc(coName(x.company_id)) + '</span></span><span style="text-align:right">' + esc(appParts(x.app).n) + '<br><span class="aud-m">' + esc(x.role) + '</span></span></li>'; }).join('') : '<li>No administrator accounts found.</li>') + '</ul>');
+      return; }
+    var mine = usage.filter(function(x){ return String(x.company_id) === String(co) && (!u || low(x.user_key) === low(u)); });
+    audOpen('<h3>' + esc(u || coName(co)) + '</h3><div class="aud-m">' + esc(coName(co)) + ' \u2022 ' + mine.length + ' app access record' + (mine.length === 1 ? '' : 's') + '</div><ul>' + (mine.length ? mine.sort(function(a, b){ return new Date(b.last_seen || 0) - new Date(a.last_seen || 0); }).map(function(x){
+      return '<li><span><b>' + appParts(x.app).e + ' ' + esc(appParts(x.app).n) + '</b>' + (u ? '' : '<br><span class="aud-m">' + esc(x.user_key) + '</span>') + '</span><span style="text-align:right">' + esc(x.role || 'User') + '<br><span class="aud-m">' + (x.last_seen ? ago(x.last_seen) : '-') + '</span></span></li>'; }).join('') : '<li>No records.</li>') + '</ul>');
+  };
+  window.audProvision = function(){ window.openPage('settings'); setTimeout(function(){ var c = document.getElementById('hubAccessCard'); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); };
+  window.audAskAI = function(){
+    var present = {}; Object.keys(APP_NAMES).forEach(function(k){ present[k] = 1; }); usage.forEach(function(x){ if (x.app) present[low(x.app)] = 1; });
+    var users = distinct(usage, uKey), ua = {}; usage.forEach(function(x){ (ua[uKey(x)] = ua[uKey(x)] || {})[low(x.app)] = 1; });
+    var per = {}; usage.forEach(function(x){ (per[low(x.app)] = per[low(x.app)] || {})[uKey(x)] = 1; });
+    var unused = Object.keys(present).filter(function(k){ return !per[k]; }).map(function(k){ return appParts(k).n; });
+    var stale = distinct(usage.filter(function(x){ return !x.last_seen || Date.now() - new Date(x.last_seen).getTime() > 30 * DAY; }), uKey).length;
+    var one = users.filter(function(k){ return Object.keys(ua[k]).length === 1; }).length;
+    var top = Object.keys(per).sort(function(a, b){ return Object.keys(per[b]).length - Object.keys(per[a]).length; })[0];
+    var li = [];
+    if (top) li.push('<b>' + esc(appParts(top).n) + '</b> is the most used app, with ' + Object.keys(per[top]).length + ' of ' + users.length + ' users.');
+    li.push(one + ' user' + (one === 1 ? ' uses' : 's use') + ' only one app, so ' + (one === 1 ? 'is' : 'are') + ' the easiest to introduce to others.');
+    li.push(stale + ' user' + (stale === 1 ? ' has' : 's have') + ' not been seen in 30 days.');
+    li.push(unused.length ? unused.length + ' app' + (unused.length === 1 ? ' has' : 's have') + ' no users yet: ' + esc(unused.join(', ')) + '.' : 'Every app has at least one user.');
+    audOpen('<h3>Usage insights</h3><div class="aud-m">Worked out from your live usage records. Not connected to a chat model.</div><ul>' + li.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul>');
   };
   window.exportAppsTable = function(){
     var byCo = {}; rows.forEach(function(r){ byCo[String(r.company_id)] = r; });
     var q = function(v){ return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
     var csv = ['App,User,Company,Role,Last Active'].concat(appsView.map(function(x){
-      var r = byCo[String(x.company_id)]; return [appName(x.app), x.user_key, (r && r.company_name) || x.company_id, x.role || 'User', x.last_seen || ''].map(q).join(','); })).join('\n');
+      var r = byCo[String(x.company_id)]; return [appParts(x.app).n, x.user_key, (r && r.company_name) || x.company_id, x.role || 'User', x.last_seen || ''].map(q).join(','); })).join('\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
     a.download = 'app-usage.csv'; a.click();
   };
