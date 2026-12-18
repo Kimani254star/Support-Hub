@@ -1,0 +1,466 @@
+/* Companies page (Registered Companies): editorial header, lime hero KPI, dark table head, side overview panel.
+   Everything is scoped to #companies.chx so no other page changes. */
+#companies.chx{--ink:#0f1f19;--mute:#6b7571;--line:#e6e8e4;--soft:#f4f5f2;--lime:#c9f23a;--lime-d:#b4dc22;--dark:#0e241b;--g:#1fa463;--a:#f0a020;--p:#5b5bd6;--r:#dc3a3a;
+  background:#f6f7f4;color:var(--ink);font-family:Inter,system-ui,sans-serif;padding:20px 22px 40px;min-height:100vh;font-size:13px}
+#companies.chx *{box-sizing:border-box}
+#companies.chx button{font-family:inherit;cursor:pointer}
+
+/* ---------- header ---------- */
+#companies .chx-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:14px}
+#companies .chx-eyebrow{font-size:10.5px;letter-spacing:.08em;color:var(--mute);text-transform:uppercase;margin-bottom:10px}
+#companies .chx-titlerow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#companies .chx-titlerow h1{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:36px;line-height:1.1;margin:0;color:var(--ink);letter-spacing:-.01em}
+#companies .chx-sync{display:inline-flex;align-items:center;gap:6px;background:#dff5e7;color:#18754a;font-size:10.5px;font-weight:600;border-radius:999px;padding:3px 10px}
+#companies .chx-sync i{width:6px;height:6px;border-radius:50%;background:var(--g);animation:chxPulse 1.8s infinite}
+@keyframes chxPulse{50%{opacity:.35}}
+#companies .chx-head-l p{margin:8px 0 0;color:#4b5651;font-size:12px}
+#companies .chx-head-r{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+#companies .chx-range{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#companies .chx-to{color:var(--mute);font-size:12px}
+#companies .chx-date{position:relative;display:inline-flex;align-items:center}
+#companies .chx-date input{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 30px 7px 10px;font:inherit;font-size:12px;color:var(--ink);width:128px;color-scheme:light}
+#companies .chx-date input::-webkit-calendar-picker-indicator{opacity:0;position:absolute;inset:0;width:100%;cursor:pointer}
+#companies .chx-date i{position:absolute;right:9px;font-size:12px;color:var(--ink);pointer-events:none}
+#companies .chx-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+#companies .chx-btn{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 12px;font-size:11.5px;font-weight:500;line-height:1.2;white-space:nowrap;transition:background .15s,border-color .15s}
+#companies .chx-btn:hover{background:var(--soft);border-color:#d5d9d3}
+#companies .chx-btn i{font-size:11px}
+#companies .chx-btn.lime{background:var(--lime);border-color:var(--lime-d);font-weight:600}
+#companies .chx-btn.lime:hover{background:var(--lime-d)}
+#companies .chx-btn.dark{background:var(--dark);border-color:var(--dark);color:#fff;font-weight:600}
+#companies .chx-btn.dark:hover{background:#17382b}
+#companies .chx-btn.sm{padding:6px 11px}
+#companies .chx-btn.xs{padding:5px 10px;font-size:11px;color:var(--mute)}
+#companies .chx-btn.danger{color:#b42323;border-color:#f1c9c9}
+#companies .chx-btn.danger:hover{background:#fdeeee}
+#companies .chx-icons{display:inline-flex;gap:2px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px}
+#companies .chx-ic{width:28px;height:28px;border:0;background:transparent;border-radius:50%;font-size:12px;color:#3b4742}
+#companies .chx-ic:hover{background:var(--soft)}
+
+/* selects */
+#companies .chx-sel{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%230f1f19' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 11px center;
+  border:1px solid var(--line);border-radius:8px;padding:7px 30px 7px 12px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer;min-width:0}
+#companies .chx-sel.sm{padding:6px 28px 6px 11px;font-size:11.5px;font-weight:500}
+#companies .chx-sel.xs{padding:3px 22px 3px 8px;font-size:11px;background-position:right 7px center}
+#companies .chx-sel:focus,#companies .chx-date input:focus,#companies .chx-search input:focus{outline:0;border-color:#9cc24a;box-shadow:0 0 0 3px rgba(201,242,58,.35)}
+#companies #chxPreset{min-width:130px}
+
+/* ---------- chips ---------- */
+#companies .chx-chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px;padding-top:12px;border-top:1px solid var(--line)}
+#companies .chx-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font-size:10.5px;font-weight:500;color:#33403a}
+#companies .chx-chip:hover{background:var(--soft)}
+#companies .chx-chip.on{background:#e8f8a8;border-color:var(--lime-d);color:#233300;font-weight:600}
+#companies .chx-chip i{font-size:9px}
+#companies .chx-chip .fa-circle{font-size:7px}
+#companies .chx-chip .c-g{color:var(--g)}#companies .chx-chip .c-r{color:var(--r)}#companies .chx-chip .c-a{color:#d98512}#companies .chx-chip .c-p{color:var(--p)}
+
+/* ---------- KPI cards ---------- */
+#companies .chx-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
+#companies .chx-kpi{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px 16px;box-shadow:0 1px 2px rgba(15,31,25,.04);cursor:pointer;transition:box-shadow .15s,transform .15s;min-height:132px}
+#companies .chx-kpi:hover{box-shadow:0 6px 18px rgba(15,31,25,.09);transform:translateY(-1px)}
+#companies .chx-kpi.feat{background:linear-gradient(160deg,#cdf33f 0%,#bfe82a 100%);border-color:#aed21e}
+#companies .chx-kpi-top{display:flex;align-items:center;gap:10px}
+#companies .chx-kpi-top b{font-size:13.5px;font-weight:600;flex:1}
+#companies .chx-kic{width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;background:#e9edf7;color:#4455aa}
+#companies .chx-kic.g{background:#dff5e7;color:var(--g)}#companies .chx-kic.a{background:#fdf0d8;color:#d98512}#companies .chx-kic.p{background:#e6e6fb;color:var(--p)}
+#companies .chx-kpi.feat .chx-kic{background:#1b4a2c;color:#d8f56a}
+#companies .chx-go{font-size:11px;opacity:.7}
+#companies .chx-kpi-num{font-size:26px;font-weight:600;margin-top:14px;line-height:1}
+#companies .chx-kpi-sub{font-size:11.5px;color:var(--mute);margin-top:6px}
+#companies .chx-kpi.feat .chx-kpi-sub{color:#33440a}
+#companies .chx-bar{height:6px;background:#eceee9;border-radius:99px;margin-top:16px;overflow:hidden}
+#companies .chx-bar i{display:block;height:100%;border-radius:99px;width:0;transition:width .5s}
+#companies .chx-bar i.g{background:var(--g)}#companies .chx-bar i.a{background:var(--a)}#companies .chx-bar i.p{background:var(--p)}
+#companies .chx-tag{display:inline-block;margin-top:10px;background:rgba(255,255,255,.45);border-radius:6px;padding:2px 7px;font-size:10px;color:#2b3a0a}
+#companies .chx-spark{position:absolute;right:18px;top:62px;width:96px;height:34px}
+#companies .chx-spark svg{width:100%;height:100%;overflow:visible}
+
+/* ---------- main grid ---------- */
+#companies .chx-main{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:16px;align-items:start}
+#companies .chx-left{display:flex;flex-direction:column;gap:14px;min-width:0}
+#companies .chx-card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(15,31,25,.04)}
+#companies .chx-tools{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;flex-wrap:wrap}
+#companies .chx-search{position:relative;flex:1 1 280px;max-width:340px}
+#companies .chx-search i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:12px;color:#7d8782}
+#companies .chx-search input{width:100%;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px 8px 33px;font:inherit;font-size:12px;color:var(--ink)}
+#companies .chx-filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* table card */
+#companies .chx-tablecard{overflow:hidden}
+#companies .chx-bulk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line);font-size:12px}
+#companies .chx-bulk.hidden{display:none!important}
+#companies .chx-bulk-sep{width:1px;height:16px;background:var(--line)}
+#companies .chx-bulk-l{color:var(--mute)}
+#companies .chx-scroll{overflow-x:auto}
+#companies .chx-table{width:100%;border-collapse:collapse;min-width:1020px}
+#companies .chx-table thead th{background:var(--dark);color:#fff;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;text-align:left;padding:15px 12px;border-right:1px solid rgba(255,255,255,.1);white-space:nowrap}
+#companies .chx-table thead th:last-child{border-right:0}
+#companies .chx-table thead th.srt{cursor:pointer}
+#companies .chx-table thead th.srt:hover{background:#17382b}
+#companies .chx-table thead th.w-chk{width:44px;text-align:center}
+#companies .chx-table tbody td{padding:16px 12px;vertical-align:middle;border-bottom:1px solid var(--line);border-right:1px solid var(--line);font-size:12px;color:#26332d;background:#fff}
+#companies .chx-table tbody td:last-child{border-right:0}
+#companies .chx-table tbody td.c-chk{text-align:center;width:44px}
+#companies .chx-table tbody tr{cursor:pointer}
+#companies .chx-table tbody tr:hover td{background:#fafbf8}
+#companies .chx-table tbody tr.on td{background:#f5fbdc}
+#companies .chx-table input[type=checkbox]{width:15px;height:15px;accent-color:#0e241b;cursor:pointer}
+#companies .chx-co{font-weight:600;font-size:12.5px;color:var(--ink)}
+#companies .chx-apps{font-size:10.5px;color:var(--mute);margin-top:5px;line-height:1.5;max-width:260px}
+#companies .chx-mono{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:11.5px;white-space:nowrap}
+#companies .chx-muted{color:#a2aaa6}
+#companies .chx-mail{word-break:break-all;min-width:150px}
+#companies .chx-plan b{font-weight:500;font-size:12px}
+#companies .chx-plan small{display:block;font-size:10.5px;color:var(--mute);margin-top:4px;line-height:1.45}
+#companies .chx-plan .pos{color:#4338ca;font-weight:600}
+#companies .chx-plan .ok{color:#18754a;font-weight:600}
+#companies .chx-badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:600}
+#companies .chx-badge.Active{background:#d9f3e2;color:#17713f}
+#companies .chx-badge.Pending{background:#fdecc8;color:#8a5a06}
+#companies .chx-badge.Expired,#companies .chx-badge.Suspended{background:#fbdcdc;color:#b42323}
+#companies .chx-badge.Rejected{background:#e8eae7;color:#4b5651}
+#companies .chx-badge.Untracked{background:#dfe9fb;color:#2a50a8}
+#companies .chx-until{font-size:10.5px;color:var(--mute);margin-top:5px;line-height:1.45}
+#companies .chx-acts{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#companies .chx-manage{background:#fff;border:1px solid #d5d9d3;border-radius:8px;padding:6px 12px;font-size:11.5px;font-weight:500;color:var(--ink)}
+#companies .chx-manage:hover{background:var(--soft)}
+#companies .chx-more{border:0;background:transparent;font-size:16px;line-height:1;color:#46514c;padding:4px 7px;border-radius:6px}
+#companies .chx-more:hover{background:var(--soft)}
+#companies .chx-none{text-align:center;color:var(--mute);padding:36px!important}
+#companies .chx-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;font-size:11.5px;color:#46514c}
+#companies .chx-foot-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#companies .chx-dot{color:#b5bbb7}
+#companies .chx-pager{display:flex;align-items:center;gap:6px}
+#companies .chx-pages{display:flex;gap:4px}
+#companies .chx-pages button{min-width:26px;height:26px;padding:0 8px;border-radius:7px;border:1px solid var(--line);background:#fff;font-size:11px;color:var(--ink)}
+#companies .chx-pages button.bg-blue-600{background:var(--dark);border-color:var(--dark);color:#fff;font-weight:600}
+
+/* ---------- overview panel ---------- */
+#companies .chx-panel{position:sticky;top:12px;padding:0;overflow:hidden;max-height:calc(100vh - 24px);overflow-y:auto}
+#companies .chx-ph{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:18px 18px 14px;border-bottom:1px solid var(--line);background:#f8f9f6}
+#companies .chx-ph h3{margin:0;font-size:14px;font-weight:500;line-height:1.4;color:#26332d}
+#companies .chx-ph h3 b{font-weight:600;color:var(--ink)}
+#companies .chx-ph small{display:block;margin-top:2px;font-size:11px;color:var(--mute)}
+#companies .chx-psec{padding:16px 18px;border-bottom:1px solid var(--line)}
+#companies .chx-psec:last-child{border-bottom:0}
+#companies .chx-psec h4{margin:0 0 10px;font-size:12.5px;font-weight:600;color:var(--ink)}
+#companies .chx-insight{background:var(--dark);color:#d9e6df;border-radius:10px;padding:13px 14px;display:flex;gap:11px;margin-bottom:0}
+#companies .chx-insight>i{color:#d8f56a;font-size:14px;margin-top:2px}
+#companies .chx-insight b{display:block;color:#fff;font-size:12.5px;font-weight:600;margin-bottom:4px}
+#companies .chx-insight p{margin:0;font-size:11px;line-height:1.55;color:#c1d1c8}
+#companies .chx-qa{display:flex;flex-wrap:wrap;gap:7px}
+#companies .chx-q{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 10px;font-size:11px;font-weight:500;color:var(--ink)}
+#companies .chx-q:hover{background:var(--soft);border-color:#cfd5cd}
+#companies .chx-q.pri{background:var(--lime);border-color:var(--lime-d);font-weight:600}
+#companies .chx-q.dng{color:#b42323;border-color:#f1c9c9}
+#companies .chx-fp b{display:block;font-size:12.5px;font-weight:600;margin-bottom:4px}
+#companies .chx-fp p{margin:0;font-size:11.5px;line-height:1.6;color:#46514c}
+#companies .chx-kv{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;font-size:11.5px;margin:0}
+#companies .chx-kv dt{color:var(--mute)}
+#companies .chx-kv dd{margin:0;text-align:right;color:var(--ink);font-weight:500;word-break:break-word}
+#companies .chx-empty{padding:34px 20px;text-align:center;color:var(--mute);font-size:12px}
+
+/* row menu */
+.chx-menu{position:fixed;z-index:9999;min-width:170px;background:#fff;border:1px solid #e6e8e4;border-radius:10px;box-shadow:0 12px 30px rgba(15,31,25,.18);padding:5px;font-family:Inter,system-ui,sans-serif}
+.chx-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 11px;font-size:12px;color:#0f1f19;border-radius:7px;cursor:pointer}
+.chx-menu button:hover{background:#f4f5f2}
+.chx-menu button.dng{color:#b42323}
+.chx-menu hr{border:0;border-top:1px solid #eceee9;margin:4px 2px}
+.chx-toast{position:fixed;right:20px;bottom:20px;z-index:9999;background:#0e241b;color:#fff;font:12px Inter,system-ui,sans-serif;padding:10px 14px;border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+
+/* ---------- responsive ---------- */
+@media(max-width:1180px){#companies .chx-main{grid-template-columns:1fr}#companies .chx-panel{position:static;max-height:none}}
+@media(max-width:900px){#companies .chx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#companies .chx-head-r{align-items:flex-start;width:100%}#companies .chx-range,#companies .chx-btns{justify-content:flex-start}}
+@media(max-width:560px){#companies.chx{padding:14px 12px 30px}#companies .chx-titlerow h1{font-size:28px}#companies .chx-kpis{grid-template-columns:1fr}#companies .chx-spark{top:58px}}
+
+/* ---------- dark mode ---------- */
+body.dark-mode #companies.chx{--ink:#e5e7eb;--mute:#9ca3af;--line:#1c2f2d;--soft:#12302d;background:#0A1615;color:#e5e7eb}
+body.dark-mode #companies .chx-card,body.dark-mode #companies .chx-kpi:not(.feat),body.dark-mode #companies .chx-btn:not(.lime):not(.dark),body.dark-mode #companies .chx-sel,body.dark-mode #companies .chx-chip,body.dark-mode #companies .chx-q,body.dark-mode #companies .chx-manage,body.dark-mode #companies .chx-icons,body.dark-mode #companies .chx-pages button{background:#0F201F;color:#e5e7eb;border-color:#1c2f2d}
+body.dark-mode #companies .chx-chip.on{background:#2c3d12;border-color:#7ba81c;color:#e6f7a6}
+body.dark-mode #companies .chx-table tbody td{background:#0F201F;color:#d4dad7;border-color:#1c2f2d}
+body.dark-mode #companies .chx-table tbody tr:hover td{background:#12302d}
+body.dark-mode #companies .chx-table tbody tr.on td{background:#1b2a10}
+body.dark-mode #companies .chx-ph{background:#0c1a19}
+body.dark-mode #companies .chx-co,body.dark-mode #companies .chx-ph h3 b,body.dark-mode #companies .chx-psec h4{color:#fff}
+body.dark-mode #companies .chx-insight{background:#06100c}
+body.dark-mode #companies .chx-search input,body.dark-mode #companies .chx-date input{background:#0F201F;color:#e5e7eb;border-color:#1c2f2d;color-scheme:dark}
+body.dark-mode #companies .chx-date i,body.dark-mode #companies .chx-titlerow h1{color:#e5e7eb}
+
+/* Payments page (Payments Management): editorial header, lime hero KPI, dark table head, side overview panel.
+   Everything is scoped to #payments.pmx so no other page changes. */
+#payments.pmx{--ink:#0f1f19;--mute:#6b7571;--line:#e6e8e4;--soft:#f4f5f2;--lime:#c9f23a;--lime-d:#b4dc22;--dark:#0e241b;--g:#1fa463;--a:#f0a020;--p:#5b5bd6;--r:#dc3a3a;
+  background:#f6f7f4;color:var(--ink);font-family:Inter,system-ui,sans-serif;padding:20px 22px 40px;min-height:100vh;font-size:13px}
+#payments.pmx *{box-sizing:border-box}
+#payments.pmx button{font-family:inherit;cursor:pointer}
+
+/* ---------- header ---------- */
+#payments .pmx-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:14px}
+#payments .pmx-eyebrow{font-size:10.5px;letter-spacing:.08em;color:var(--mute);text-transform:uppercase;margin-bottom:10px}
+#payments .pmx-titlerow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#payments .pmx-titlerow h1{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:36px;line-height:1.1;margin:0;color:var(--ink);letter-spacing:-.01em}
+#payments .pmx-sync{display:inline-flex;align-items:center;gap:6px;background:#dff5e7;color:#18754a;font-size:10.5px;font-weight:600;border-radius:999px;padding:3px 10px}
+#payments .pmx-sync i{width:6px;height:6px;border-radius:50%;background:var(--g);animation:pmxPulse 1.8s infinite}
+@keyframes pmxPulse{50%{opacity:.35}}
+#payments .pmx-head-l p{margin:8px 0 0;color:#4b5651;font-size:12px}
+#payments .pmx-head-r{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+#payments .pmx-range{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#payments .pmx-to{color:var(--mute);font-size:12px}
+#payments .pmx-date{position:relative;display:inline-flex;align-items:center}
+#payments .pmx-date input{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 30px 7px 10px;font:inherit;font-size:12px;color:var(--ink);width:128px;color-scheme:light}
+#payments .pmx-date input::-webkit-calendar-picker-indicator{opacity:0;position:absolute;inset:0;width:100%;cursor:pointer}
+#payments .pmx-date i{position:absolute;right:9px;font-size:12px;color:var(--ink);pointer-events:none}
+#payments .pmx-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+#payments .pmx-btn{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 12px;font-size:11.5px;font-weight:500;line-height:1.2;white-space:nowrap;transition:background .15s,border-color .15s}
+#payments .pmx-btn:hover{background:var(--soft);border-color:#d5d9d3}
+#payments .pmx-btn i{font-size:11px}
+#payments .pmx-btn.lime{background:var(--lime);border-color:var(--lime-d);font-weight:600}
+#payments .pmx-btn.lime:hover{background:var(--lime-d)}
+#payments .pmx-btn.dark{background:var(--dark);border-color:var(--dark);color:#fff;font-weight:600}
+#payments .pmx-btn.dark:hover{background:#17382b}
+#payments .pmx-btn.sm{padding:6px 11px}
+#payments .pmx-btn.xs{padding:5px 10px;font-size:11px;color:var(--mute)}
+#payments .pmx-btn.danger{color:#b42323;border-color:#f1c9c9}
+#payments .pmx-btn.danger:hover{background:#fdeeee}
+#payments .pmx-icons{display:inline-flex;gap:2px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px}
+#payments .pmx-ic{width:28px;height:28px;border:0;background:transparent;border-radius:50%;font-size:12px;color:#3b4742}
+#payments .pmx-ic:hover{background:var(--soft)}
+
+/* selects */
+#payments .pmx-sel{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%230f1f19' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 11px center;
+  border:1px solid var(--line);border-radius:8px;padding:7px 30px 7px 12px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer;min-width:0}
+#payments .pmx-sel.sm{padding:6px 28px 6px 11px;font-size:11.5px;font-weight:500}
+#payments .pmx-sel.xs{padding:3px 22px 3px 8px;font-size:11px;background-position:right 7px center}
+#payments .pmx-sel:focus,#payments .pmx-date input:focus,#payments .pmx-search input:focus{outline:0;border-color:#9cc24a;box-shadow:0 0 0 3px rgba(201,242,58,.35)}
+#payments #pmxPreset{min-width:130px}
+
+/* ---------- chips ---------- */
+#payments .pmx-chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px;padding-top:12px;border-top:1px solid var(--line)}
+#payments .pmx-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font-size:10.5px;font-weight:500;color:#33403a}
+#payments .pmx-chip:hover{background:var(--soft)}
+#payments .pmx-chip.on{background:#e8f8a8;border-color:var(--lime-d);color:#233300;font-weight:600}
+#payments .pmx-chip i{font-size:9px}
+#payments .pmx-chip .fa-circle{font-size:7px}
+#payments .pmx-chip .c-g{color:var(--g)}#payments .pmx-chip .c-r{color:var(--r)}#payments .pmx-chip .c-a{color:#d98512}#payments .pmx-chip .c-p{color:var(--p)}
+
+/* ---------- KPI cards ---------- */
+#payments .pmx-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
+#payments .pmx-kpi{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px 16px;box-shadow:0 1px 2px rgba(15,31,25,.04);cursor:pointer;transition:box-shadow .15s,transform .15s;min-height:132px}
+#payments .pmx-kpi:hover{box-shadow:0 6px 18px rgba(15,31,25,.09);transform:translateY(-1px)}
+#payments .pmx-kpi.feat{background:linear-gradient(160deg,#cdf33f 0%,#bfe82a 100%);border-color:#aed21e}
+#payments .pmx-kpi-top{display:flex;align-items:center;gap:10px}
+#payments .pmx-kpi-top b{font-size:13.5px;font-weight:600;flex:1}
+#payments .pmx-kic{width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;background:#e9edf7;color:#4455aa}
+#payments .pmx-kic.g{background:#dff5e7;color:var(--g)}#payments .pmx-kic.a{background:#fdf0d8;color:#d98512}#payments .pmx-kic.p{background:#e6e6fb;color:var(--p)}
+#payments .pmx-kpi.feat .pmx-kic{background:#1b4a2c;color:#d8f56a}
+#payments .pmx-go{font-size:11px;opacity:.7}
+#payments .pmx-kpi-num{font-size:26px;font-weight:600;margin-top:14px;line-height:1}
+#payments .pmx-kpi-sub{font-size:11.5px;color:var(--mute);margin-top:6px}
+#payments .pmx-kpi.feat .pmx-kpi-sub{color:#33440a}
+#payments .pmx-bar{height:6px;background:#eceee9;border-radius:99px;margin-top:16px;overflow:hidden}
+#payments .pmx-bar i{display:block;height:100%;border-radius:99px;width:0;transition:width .5s}
+#payments .pmx-bar i.g{background:var(--g)}#payments .pmx-bar i.a{background:var(--a)}#payments .pmx-bar i.p{background:var(--p)}
+#payments .pmx-tag{display:inline-block;margin-top:10px;background:rgba(255,255,255,.45);border-radius:6px;padding:2px 7px;font-size:10px;color:#2b3a0a}
+#payments .pmx-spark{position:absolute;right:18px;top:62px;width:96px;height:34px}
+#payments .pmx-spark svg{width:100%;height:100%;overflow:visible}
+
+/* ---------- main grid ---------- */
+#payments .pmx-main{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:16px;align-items:start}
+#payments .pmx-left{display:flex;flex-direction:column;gap:14px;min-width:0}
+#payments .pmx-card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(15,31,25,.04)}
+#payments .pmx-tools{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;flex-wrap:wrap}
+#payments .pmx-search{position:relative;flex:1 1 280px;max-width:340px}
+#payments .pmx-search i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:12px;color:#7d8782}
+#payments .pmx-search input{width:100%;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px 8px 33px;font:inherit;font-size:12px;color:var(--ink)}
+#payments .pmx-filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* table card */
+#payments .pmx-tablecard{overflow:hidden}
+#payments .pmx-bulk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line);font-size:12px}
+#payments .pmx-bulk.hidden{display:none!important}
+#payments .pmx-bulk-sep{width:1px;height:16px;background:var(--line)}
+#payments .pmx-bulk-l{color:var(--mute)}
+#payments .pmx-scroll{overflow-x:auto}
+#payments .pmx-table{width:100%;border-collapse:collapse;min-width:1020px}
+#payments .pmx-table thead th{background:var(--dark);color:#fff;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;text-align:left;padding:15px 12px;border-right:1px solid rgba(255,255,255,.1);white-space:nowrap}
+#payments .pmx-table thead th:last-child{border-right:0}
+#payments .pmx-table thead th.srt{cursor:pointer}
+#payments .pmx-table thead th.srt:hover{background:#17382b}
+#payments .pmx-table thead th.w-chk{width:44px;text-align:center}
+#payments .pmx-table tbody td{padding:16px 12px;vertical-align:middle;border-bottom:1px solid var(--line);border-right:1px solid var(--line);font-size:12px;color:#26332d;background:#fff}
+#payments .pmx-table tbody td:last-child{border-right:0}
+#payments .pmx-table tbody td.c-chk{text-align:center;width:44px}
+#payments .pmx-table tbody tr{cursor:pointer}
+#payments .pmx-table tbody tr:hover td{background:#fafbf8}
+#payments .pmx-table tbody tr.on td{background:#f5fbdc}
+#payments .pmx-table input[type=checkbox]{width:15px;height:15px;accent-color:#0e241b;cursor:pointer}
+#payments .pmx-co{font-weight:600;font-size:12.5px;color:var(--ink)}
+#payments .pmx-apps{font-size:10.5px;color:var(--mute);margin-top:5px;line-height:1.5;max-width:260px}
+#payments .pmx-mono{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:11.5px;white-space:nowrap}
+#payments .pmx-muted{color:#a2aaa6}
+#payments .pmx-mail{word-break:break-all;min-width:150px}
+#payments .pmx-plan b{font-weight:500;font-size:12px}
+#payments .pmx-plan small{display:block;font-size:10.5px;color:var(--mute);margin-top:4px;line-height:1.45}
+#payments .pmx-plan .pos{color:#4338ca;font-weight:600}
+#payments .pmx-plan .ok{color:#18754a;font-weight:600}
+#payments .pmx-badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:600}
+#payments .pmx-badge.Active{background:#d9f3e2;color:#17713f}
+#payments .pmx-badge.Pending{background:#fdecc8;color:#8a5a06}
+#payments .pmx-badge.Expired,#payments .pmx-badge.Suspended{background:#fbdcdc;color:#b42323}
+#payments .pmx-badge.Rejected{background:#e8eae7;color:#4b5651}
+#payments .pmx-badge.Untracked{background:#dfe9fb;color:#2a50a8}
+#payments .pmx-until{font-size:10.5px;color:var(--mute);margin-top:5px;line-height:1.45}
+#payments .pmx-acts{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#payments .pmx-manage{background:#fff;border:1px solid #d5d9d3;border-radius:8px;padding:6px 12px;font-size:11.5px;font-weight:500;color:var(--ink)}
+#payments .pmx-manage:hover{background:var(--soft)}
+#payments .pmx-more{border:0;background:transparent;font-size:16px;line-height:1;color:#46514c;padding:4px 7px;border-radius:6px}
+#payments .pmx-more:hover{background:var(--soft)}
+#payments .pmx-none{text-align:center;color:var(--mute);padding:36px!important}
+#payments .pmx-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;font-size:11.5px;color:#46514c}
+#payments .pmx-foot-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#payments .pmx-dot{color:#b5bbb7}
+#payments .pmx-pager{display:flex;align-items:center;gap:6px}
+#payments .pmx-pages{display:flex;gap:4px}
+#payments .pmx-pages button{min-width:26px;height:26px;padding:0 8px;border-radius:7px;border:1px solid var(--line);background:#fff;font-size:11px;color:var(--ink)}
+#payments .pmx-pages button.bg-blue-600{background:var(--dark);border-color:var(--dark);color:#fff;font-weight:600}
+
+/* ---------- overview panel ---------- */
+#payments .pmx-panel{position:sticky;top:12px;padding:0;overflow:hidden;max-height:calc(100vh - 24px);overflow-y:auto}
+#payments .pmx-ph{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:18px 18px 14px;border-bottom:1px solid var(--line);background:#f8f9f6}
+#payments .pmx-ph h3{margin:0;font-size:14px;font-weight:500;line-height:1.4;color:#26332d}
+#payments .pmx-ph h3 b{font-weight:600;color:var(--ink)}
+#payments .pmx-ph small{display:block;margin-top:2px;font-size:11px;color:var(--mute)}
+#payments .pmx-psec{padding:16px 18px;border-bottom:1px solid var(--line)}
+#payments .pmx-psec:last-child{border-bottom:0}
+#payments .pmx-psec h4{margin:0 0 10px;font-size:12.5px;font-weight:600;color:var(--ink)}
+#payments .pmx-insight{background:var(--dark);color:#d9e6df;border-radius:10px;padding:13px 14px;display:flex;gap:11px;margin-bottom:0}
+#payments .pmx-insight>i{color:#d8f56a;font-size:14px;margin-top:2px}
+#payments .pmx-insight b{display:block;color:#fff;font-size:12.5px;font-weight:600;margin-bottom:4px}
+#payments .pmx-insight p{margin:0;font-size:11px;line-height:1.55;color:#c1d1c8}
+#payments .pmx-qa{display:flex;flex-wrap:wrap;gap:7px}
+#payments .pmx-q{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 10px;font-size:11px;font-weight:500;color:var(--ink)}
+#payments .pmx-q:hover{background:var(--soft);border-color:#cfd5cd}
+#payments .pmx-q.pri{background:var(--lime);border-color:var(--lime-d);font-weight:600}
+#payments .pmx-q.dng{color:#b42323;border-color:#f1c9c9}
+#payments .pmx-fp b{display:block;font-size:12.5px;font-weight:600;margin-bottom:4px}
+#payments .pmx-fp p{margin:0;font-size:11.5px;line-height:1.6;color:#46514c}
+#payments .pmx-kv{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;font-size:11.5px;margin:0}
+#payments .pmx-kv dt{color:var(--mute)}
+#payments .pmx-kv dd{margin:0;text-align:right;color:var(--ink);font-weight:500;word-break:break-word}
+#payments .pmx-empty{padding:34px 20px;text-align:center;color:var(--mute);font-size:12px}
+
+/* row menu */
+
+/* ---------- responsive ---------- */
+@media(max-width:1180px){#payments .pmx-main{grid-template-columns:1fr}#payments .pmx-panel{position:static;max-height:none}}
+@media(max-width:900px){#payments .pmx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#payments .pmx-head-r{align-items:flex-start;width:100%}#payments .pmx-range,#payments .pmx-btns{justify-content:flex-start}}
+@media(max-width:560px){#payments.pmx{padding:14px 12px 30px}#payments .pmx-titlerow h1{font-size:28px}#payments .pmx-kpis{grid-template-columns:1fr}#payments .pmx-spark{top:58px}}
+
+/* ---------- dark mode ---------- */
+body.dark-mode #payments.pmx{--ink:#e5e7eb;--mute:#9ca3af;--line:#1c2f2d;--soft:#12302d;background:#0A1615;color:#e5e7eb}
+body.dark-mode #payments .pmx-card,body.dark-mode #payments .pmx-kpi:not(.feat),body.dark-mode #payments .pmx-btn:not(.lime):not(.dark),body.dark-mode #payments .pmx-sel,body.dark-mode #payments .pmx-chip,body.dark-mode #payments .pmx-q,body.dark-mode #payments .pmx-manage,body.dark-mode #payments .pmx-icons,body.dark-mode #payments .pmx-pages button{background:#0F201F;color:#e5e7eb;border-color:#1c2f2d}
+body.dark-mode #payments .pmx-chip.on{background:#2c3d12;border-color:#7ba81c;color:#e6f7a6}
+body.dark-mode #payments .pmx-table tbody td{background:#0F201F;color:#d4dad7;border-color:#1c2f2d}
+body.dark-mode #payments .pmx-table tbody tr:hover td{background:#12302d}
+body.dark-mode #payments .pmx-table tbody tr.on td{background:#1b2a10}
+body.dark-mode #payments .pmx-ph{background:#0c1a19}
+body.dark-mode #payments .pmx-co,body.dark-mode #payments .pmx-ph h3 b,body.dark-mode #payments .pmx-psec h4{color:#fff}
+body.dark-mode #payments .pmx-insight{background:#06100c}
+body.dark-mode #payments .pmx-search input,body.dark-mode #payments .pmx-date input{background:#0F201F;color:#e5e7eb;border-color:#1c2f2d;color-scheme:dark}
+body.dark-mode #payments .pmx-date i,body.dark-mode #payments .pmx-titlerow h1{color:#e5e7eb}
+
+/* ================= Payments-specific additions ================= */
+#payments.pmx{--blue:#2a50a8}
+/* status pills */
+#payments .pmx-badge.Completed{background:#d9f3e2;color:#17713f}
+#payments .pmx-badge.Pending{background:#fdecc8;color:#8a5a06}
+#payments .pmx-badge.Failed{background:#fbdcdc;color:#b42323}
+#payments .pmx-badge.Refunded{background:#e8eae7;color:#4b5651}
+#payments .pmx-badge.sm{padding:2px 9px;font-size:10px}
+/* invoice link + plan line */
+#payments .pmx-inv{border:0;background:transparent;padding:0;font:inherit;font-weight:600;font-size:12px;color:var(--blue);text-align:left;text-decoration:none}
+#payments .pmx-inv:hover{text-decoration:underline}
+#payments .pmx-cloud{display:inline-block;margin-left:6px;background:#dff5e7;color:#18754a;border-radius:999px;padding:1px 7px;font-size:9.5px;font-weight:600;vertical-align:middle}
+#payments .pmx-sub{display:block;font-size:10.5px;color:var(--mute);margin-top:4px}
+#payments .pmx-amt{font-weight:700;font-size:12.5px;white-space:nowrap;color:var(--ink)}
+#payments .pmx-table{min-width:1040px}
+/* KPI visuals */
+#payments .pmx-kpi{cursor:default}
+#payments .pmx-kpi.feat{cursor:pointer}
+#payments .pmx-bars{position:absolute;right:18px;top:60px;width:104px;height:36px;display:flex;align-items:flex-end;gap:2px}
+#payments .pmx-bars i{flex:1;min-width:2px;border-radius:2px 2px 0 0;background:#dde1dc}
+#payments .pmx-bars i.on{background:#aab3ad}
+#payments .pmx-pend{position:absolute;right:18px;top:62px;width:92px;height:32px;border-radius:6px;background:#fdf0d8;overflow:hidden;border-left:5px solid var(--a)}
+#payments .pmx-pend i{display:block;height:100%;background:linear-gradient(90deg,#f6c25b,#fbe3b0);transition:width .5s}
+#payments .pmx-spark.g svg polyline.l{stroke:#1fa463}
+#payments .pmx-note{display:block;margin-top:10px;font-size:10.5px;color:var(--mute)}
+#payments .pmx-kpi.feat .pmx-note{color:#2b3a0a}
+#payments .pmx-trend{display:inline-flex;align-items:center;gap:5px;margin-top:12px;font-size:10.5px;font-weight:600;color:#1b4a2c}
+#payments .pmx-trend.dn{color:#8f2a1d}
+#payments .pmx-trend.flat{color:#2b3a0a;font-weight:500}
+/* bulk strip as its own card */
+#payments .pmx-card.pmx-bulk{border-bottom:1px solid var(--line);padding:10px 14px;background:#fbfcf9}
+#payments .pmx-bulk .pmx-btn[disabled]{opacity:.45;cursor:not-allowed}
+/* quick actions: two-column grid */
+#payments .pmx-qa{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#payments .pmx-q{text-align:center;padding:7px 8px}
+#payments .pmx-q[disabled]{opacity:.45;cursor:not-allowed}
+#payments .pmx-kv dd small{display:block;font-weight:400;color:var(--mute);font-size:10.5px;margin-top:2px}
+#payments .pmx-gear{position:relative}
+#payments .pmx-head-l h1{font-size:36px}
+@media(max-width:560px){#payments .pmx-bars,#payments .pmx-pend{top:56px}}
+/* limited-role users: hide everything that changes data (same idea as the old Payments page) */
+body.role-limited #payments .pmx-mut{display:none!important}
+/* dark mode extras */
+body.dark-mode #payments .pmx-inv{color:#8fb4ff}
+body.dark-mode #payments .pmx-card.pmx-bulk{background:#0c1a19}
+body.dark-mode #payments .pmx-badge.Completed{background:#14391f;color:#8be0aa}
+body.dark-mode #payments .pmx-badge.Pending{background:#3b2d0b;color:#f3cf86}
+body.dark-mode #payments .pmx-badge.Failed{background:#3d1717;color:#f3a3a3}
+body.dark-mode #payments .pmx-badge.Refunded{background:#1f2a28;color:#b9c4bf}
+body.dark-mode #payments .pmx-bars i{background:#1f3330}
+body.dark-mode #payments .pmx-bars i.on{background:#4c6b66}
+body.dark-mode #payments .pmx-pend{background:#3b2d0b}
+body.dark-mode #payments .pmx-kpi.feat .pmx-kpi-num,body.dark-mode #payments .pmx-kpi.feat b{color:#14210a}
+
+/* ================= Type scale =================
+   style.css pins every element to one size (--app-fs). Like the Dashboard, this page scales its sizes
+   from that setting, so the title and KPI numbers can be larger while everything still follows Appearance. */
+#payments.pmx{--f:var(--app-fs,.875rem)}
+#payments .pmx-head-l h1,#payments .pmx-titlerow h1{font-size:calc(var(--f)*2.5)!important;line-height:1.12!important;font-weight:600!important}
+#payments .pmx-eyebrow{font-size:calc(var(--f)*.76)!important;line-height:1.3!important}
+#payments .pmx-sync{font-size:calc(var(--f)*.75)!important;line-height:1.3!important}
+#payments .pmx-head-l p{font-size:calc(var(--f)*.86)!important;line-height:1.4!important}
+#payments .pmx-btn,#payments .pmx-sel,#payments .pmx-date input,#payments .pmx-search input,#payments .pmx-manage,#payments .pmx-q{font-size:calc(var(--f)*.85)!important;line-height:1.25!important}
+#payments .pmx-btn.xs,#payments .pmx-sel.xs,#payments .pmx-pages button{font-size:calc(var(--f)*.8)!important;line-height:1.2!important}
+#payments .pmx-chip{font-size:calc(var(--f)*.78)!important;line-height:1.3!important}
+#payments .pmx-kpi-top b{font-size:calc(var(--f)*.96)!important;line-height:1.3!important}
+#payments .pmx-kpi-num{font-size:calc(var(--f)*1.9)!important;line-height:1.1!important;font-weight:600!important}
+#payments .pmx-kpi-sub{font-size:calc(var(--f)*.82)!important;line-height:1.35!important}
+#payments .pmx-trend,#payments .pmx-note,#payments .pmx-tag{font-size:calc(var(--f)*.78)!important;line-height:1.3!important}
+#payments .pmx-table thead th{font-size:calc(var(--f)*.76)!important;line-height:1.2!important}
+#payments .pmx-table tbody td,#payments .pmx-inv{font-size:calc(var(--f)*.86)!important;line-height:1.35!important}
+#payments .pmx-co,#payments .pmx-amt{font-size:calc(var(--f)*.9)!important;line-height:1.3!important}
+#payments .pmx-sub,#payments .pmx-badge,#payments .pmx-cloud{font-size:calc(var(--f)*.76)!important;line-height:1.3!important}
+#payments .pmx-more{font-size:calc(var(--f)*1.2)!important;line-height:1!important}
+#payments .pmx-foot,#payments .pmx-bulk{font-size:calc(var(--f)*.84)!important;line-height:1.4!important}
+#payments .pmx-ph h3{font-size:calc(var(--f)*1.02)!important;line-height:1.35!important}
+#payments .pmx-ph small,#payments .pmx-kv,#payments .pmx-kv dd small{font-size:calc(var(--f)*.82)!important;line-height:1.45!important}
+#payments .pmx-psec h4,#payments .pmx-insight b{font-size:calc(var(--f)*.92)!important;line-height:1.3!important}
+#payments .pmx-insight p{font-size:calc(var(--f)*.8)!important;line-height:1.55!important}
+#payments .pmx-empty,#payments .pmx-none{font-size:calc(var(--f)*.86)!important}
+/* keep cells on one line so all nine columns fit; the table scrolls sideways inside its card on narrow screens */
+#payments .pmx-table{min-width:1080px}
+#payments .pmx-table tbody td{padding:14px 10px;white-space:nowrap}
+#payments .pmx-table thead th{padding:14px 10px}
+#payments .pmx-table .pmx-mail{word-break:normal;min-width:0;max-width:230px;overflow:hidden;text-overflow:ellipsis}
+#payments .pmx-manage{padding:5px 9px}
+#payments .pmx-acts{gap:4px}
+/* style.css gives every table a 20px top margin; remove it so the dark header sits flush in the card */
+#payments .pmx-table{margin-top:0;min-width:1010px}
+#payments .pmx-table .pmx-mail{max-width:165px}
+#payments .pmx-table tbody td{padding:14px 9px}
+#payments .pmx-table thead th{padding:14px 9px}
+/* dark mode: readable secondary text and the lime primary action */
+body.dark-mode #payments .pmx-head-l p,body.dark-mode #payments .pmx-foot,body.dark-mode #payments .pmx-ph h3,body.dark-mode #payments .pmx-ph small{color:#b8c2be}
+body.dark-mode #payments .pmx-q.pri{background:#c9f23a;color:#14210a;border-color:#b4dc22}
+body.dark-mode #payments .pmx-q[disabled]{opacity:.4}

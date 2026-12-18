@@ -3930,34 +3930,201 @@ function devAutoRefresh(){
     if (s !== 'Untracked') out += b('Rename', "hubRenameCompany('" + id + "')", 'bg-slate-600');
     return out;
   }
+  /* ===== Companies page (new layout): chips, KPI cards, table, overview panel ===== */
+  var chx = { chip: 'all', sel: '' };
+  var CHX_DAY = 86400000;
+  function chxFree(c){ return ['free', 'trial'].indexOf(planKeyOf(c.plan)) >= 0; }
+  function chxPaid(c){ return Number(c.price || 0) > 0; }
+  var CHX_CHIPS = [
+    { k: 'all', l: 'All Companies', ic: '', f: function(){ return true; } },
+    { k: 'active', l: 'Active', ic: '<i class="fa-solid fa-circle c-g"></i>', f: function(c){ return c.status === 'Active'; } },
+    { k: 'trial', l: 'Trial', ic: '<i class="fa-solid fa-hourglass-half c-a"></i>', f: function(c){ return chxFree(c); } },
+    { k: 'expired', l: 'Expired', ic: '<i class="fa-solid fa-circle c-r"></i>', f: function(c){ return c.status === 'Expired'; } },
+    { k: 'paid', l: 'Paid Plans', ic: '<i class="fa-regular fa-credit-card c-p"></i>', f: function(c){ return chxPaid(c); } },
+    { k: 'subscribed', l: 'Subscribed', ic: '<i class="fa-regular fa-bookmark c-p"></i>', f: function(c){ return chxPaid(c) && ['Active', 'Expired', 'Suspended'].indexOf(c.status) > -1; } },
+    { k: 'evaluation', l: 'Evaluation', ic: '<i class="fa-solid fa-tag c-a"></i>', f: function(c){ return c.status === 'Pending'; } }
+  ];
+  function chxVal(id){ var e = document.getElementById(id); return e ? e.value : ''; }
+  function chxReg(c){ var t = Date.parse((c._row && c._row.created_at) || c.registered); return isNaN(t) ? null : t; }
+  function chxExp(c){ var v = (c._row && c._row.paid_until) || (c.expiry && c.expiry !== '-' ? c.expiry : ''); var t = v ? Date.parse(v) : NaN; return isNaN(t) ? null : t; }
+  function chxDay(t){ return new Date(t).toISOString().slice(0, 10); }
+  function chxApps(id){ var by = {}; usage.forEach(function(x){ if (String(x.company_id) === String(id)) by[x.app] = (by[x.app] || 0) + 1; }); return by; }
+  function chxList(){
+    var q = chxVal('companySearch').toLowerCase(), pf = chxVal('companyPlanFilter'), sf = chxVal('companyStatusFilter');
+    var from = chxVal('chxFrom'), to = chxVal('chxTo');
+    var fT = from ? new Date(from + 'T00:00:00').getTime() : null, tT = to ? new Date(to + 'T23:59:59').getTime() : null;
+    var chip = CHX_CHIPS.filter(function(k){ return k.k === chx.chip; })[0] || CHX_CHIPS[0];
+    return companies.filter(function(c){
+      if (q && [c.companyName, c.orgCode, c.licenseCode, c.ownerName, c.email].every(function(v){ return String(v || '').toLowerCase().indexOf(q) === -1; })) return false;
+      if (pf && planLabel(c.plan, '') !== pf) return false;
+      if (sf && c.status !== sf) return false;
+      if (!chip.f(c)) return false;
+      if (fT != null || tT != null){ var t = chxReg(c); if (t == null) return false; if (fT != null && t < fT) return false; if (tT != null && t > tT) return false; }
+      return true;
+    });
+  }
+  function chxCur(){ return companies.filter(function(c){ return String(c.companyId) === String(chx.sel); })[0] || null; }
+  function chxToast(m){ var d = document.createElement('div'); d.className = 'chx-toast'; d.textContent = m; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 2600); }
+  function chxSpark(){
+    var now = new Date(), pts = [];
+    for (var i = 5; i >= 0; i--){ var end = new Date(now.getFullYear(), now.getMonth() - i + 1, 0, 23, 59, 59).getTime(); pts.push(companies.filter(function(c){ var t = chxReg(c); return t == null || t <= end; }).length); }
+    var mx = Math.max.apply(null, pts), mn = Math.min.apply(null, pts), span = (mx - mn) || 1;
+    var xy = pts.map(function(v, i){ return (i * 19.2).toFixed(1) + ',' + (30 - ((v - mn) / span) * 24).toFixed(1); });
+    return '<svg viewBox="0 0 96 34" preserveAspectRatio="none"><polyline points="' + xy.join(' ') + '" fill="none" stroke="#1d3b2a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="' + xy[5].split(',')[0] + '" cy="' + xy[5].split(',')[1] + '" r="2.4" fill="#1d3b2a"/></svg>';
+  }
+  function chxInsight(c){
+    var apps = Object.keys(chxApps(c.companyId)).length, exp = chxExp(c), now = Date.now();
+    var use = apps ? 'Active usage across ' + apps + ' app' + (apps === 1 ? '' : 's') + '. ' : 'No app activity recorded yet. ';
+    if (c.status === 'Expired'){
+      var d = exp ? Math.floor((now - exp) / CHX_DAY) : null;
+      return 'Subscription expired ' + (d == null ? 'recently' : d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago') + (exp ? ' (' + chxDay(exp) + ')' : '') + '. ' + use + 'Recommended action: Reactivate or follow up via email.';
+    }
+    if (c.status === 'Pending') return 'Registration is awaiting approval. Trace payments to confirm they have paid, then Approve or Reject.';
+    if (c.status === 'Suspended') return 'Account is deactivated and its users are locked out. Reactivate once payment or follow-up is confirmed.';
+    if (c.status === 'Rejected') return 'Registration was rejected. Reactivate only if the customer has resolved the reason.';
+    if (c.status === 'Untracked') return 'This company has user accounts but is not in the company registry yet. Start tracking to manage its licence.';
+    if (exp && exp - now < 14 * CHX_DAY){ var n = Math.max(0, Math.ceil((exp - now) / CHX_DAY)); return 'Subscription ends in ' + n + ' day' + (n === 1 ? '' : 's') + ' (' + chxDay(exp) + '). ' + use + 'Recommended action: send a renewal reminder or extend the licence.'; }
+    return 'Account looks healthy. ' + (exp ? 'Paid until ' + chxDay(exp) + '. ' : 'No expiry date set. ') + use.trim();
+  }
+  function chxPanel(){
+    var el = document.getElementById('chxPanel'); if (!el) return;
+    var c = chxCur();
+    if (!c){ el.innerHTML = '<div class="chx-empty">Select a company to see its overview.</div>'; return; }
+    var id = esc(c.companyId), by = chxApps(c.companyId), keys = Object.keys(by), yr = c.billing === 'Yearly', due = dueOf(c);
+    var apps = keys.length ? keys.map(function(k){ var n = appParts(k).n.replace(/^Acacia\s+/, ''); return esc(n) + (by[k] > 1 ? ' (' + by[k] + ')' : ''); }).join(', ') : (c.allApps ? 'All apps included in plan' : 'No app activity yet');
+    var s = c.status, q = function(l, act, cls){ return '<button class="chx-q ' + (cls || '') + '" data-id="' + id + '" onclick="chxAct(this,\'' + act + '\')">' + l + '</button>'; }, qa = '';
+    if (s === 'Pending') qa += q('Approve', 'approve', 'pri') + q('Reject', 'reject', 'dng');
+    if (s === 'Active' || s === 'Expired') qa += q('+30d Extend', 'x30') + q('+1y Extend', 'x365');
+    if (s === 'Suspended' || s === 'Expired' || s === 'Rejected') qa += q('Reactivate', 'react');
+    if (s === 'Active') qa += q('Deactivate', 'deact', 'dng');
+    if (s === 'Untracked') qa += q('Start tracking', 'track', 'pri');
+    else qa += q('Manage Users', 'users') + q('POS Config', 'pos') + q('Payments', 'pay') + q('Rename', 'rename');
+    var plan = esc(c.plan) + (due > 0 ? ' &middot; ' + money(due) + (yr ? ' / yr' : ' / mo') : '');
+    el.innerHTML =
+      '<div class="chx-ph"><div><h3>Company Overview &mdash; <b>' + esc(c.companyName) + '</b></h3><small>ID: ' + esc(c.orgCode || c.companyId) + '</small></div><span class="chx-badge ' + esc(s) + '">' + esc(s) + '</span></div>' +
+      '<div class="chx-psec"><div class="chx-insight"><i class="fa-solid fa-wand-magic-sparkles"></i><div><b>AI Account Insight</b><p>' + esc(chxInsight(c)) + '</p></div></div></div>' +
+      '<div class="chx-psec"><h4>Quick Actions</h4><div class="chx-qa">' + qa + '</div></div>' +
+      '<div class="chx-psec chx-fp"><h4>App Footprint Summary</h4><b>' + keys.length + ' Active App' + (keys.length === 1 ? '' : 's') + '</b><p>' + apps + '</p></div>' +
+      '<div class="chx-psec"><h4>Licensing Details</h4><dl class="chx-kv">' +
+        '<dt>License</dt><dd>' + (c.licenseCode ? esc(c.licenseCode) : '-') + '</dd>' +
+        '<dt>Plan</dt><dd>' + plan + '</dd>' +
+        '<dt>Registered</dt><dd>' + esc(c.registered || '-') + '</dd>' +
+        '<dt>Paid until</dt><dd>' + (chxExp(c) ? chxDay(chxExp(c)) : '-') + '</dd>' +
+        '<dt>Contact</dt><dd>' + esc(c.ownerName || '-') + '<br>(' + esc(c.email || '-') + ')</dd>' +
+      '</dl></div>';
+  }
+  window.chxAct = async function(btn, act){
+    var id = btn.getAttribute('data-id'), f = { approve: 'hubApprove', reject: 'hubReject', x30: 'hubExtend', x365: 'hubExtend', react: 'hubReactivate', deact: 'hubSuspend', track: 'hubTrack', users: 'hubSetExtraUsers', pos: 'hubSetPos', pay: 'hubTracePayments', rename: 'hubRenameCompany' }[act];
+    if (!window[f]) return;
+    if (act === 'x30') return window[f](id, 30);
+    if (act === 'x365') return window[f](id, 365);
+    return window[f](id);
+  };
+  window.chxPick = function(el, ev){ var tr = el.closest ? el.closest('tr') : null; var id = (tr || el).getAttribute('data-id'); if (!id) return; chx.sel = id; document.querySelectorAll('#companiesTable tr.on').forEach(function(r){ r.classList.remove('on'); }); if (tr) tr.classList.add('on'); chxPanel(); };
+  window.chxCheck = function(cb){ onRowCheckToggle('companies'); var t = document.getElementById('companyTotalCount'); if (t) t.textContent = companies.length; if (cb.checked){ var tr = cb.closest('tr'); if (tr) chxPick(tr); } };
+  window.chxChip = function(k){ chx.chip = k; paginationState.companies.page = 1; renderCompanies(); };
+  window.chxPreset = function(v){
+    var fr = document.getElementById('chxFrom'), to = document.getElementById('chxTo'), now = new Date(), today = chxDay(now.getTime());
+    if (v === 'all'){ fr.value = ''; to.value = ''; }
+    else if (v === 'year'){ fr.value = now.getFullYear() + '-01-01'; to.value = today; }
+    else { var d = new Date(now.getTime() - Number(v) * CHX_DAY); fr.value = chxDay(d.getTime()); to.value = today; }
+    paginationState.companies.page = 1; renderCompanies();
+  };
+  window.chxRange = function(){
+    var p = document.getElementById('chxPreset'), o = p.querySelector('option[value="custom"]'); if (o) o.hidden = false; p.value = 'custom';
+    if (!chxVal('chxFrom') && !chxVal('chxTo')){ p.value = 'all'; }
+    paginationState.companies.page = 1; renderCompanies();
+  };
+  window.chxRefresh = function(){ try { var r = refresh(); if (r && r.then) r.then(function(){ renderCompanies(); }); } catch(e){ renderCompanies(); } };
+  window.chxAskAI = function(){ chxToast('Ask AI is not connected to this panel yet.'); };
+  function chxCsv(list){
+    var cols = [['Company', 'companyName'], ['Company ID', 'orgCode'], ['Owner', 'ownerName'], ['Email', 'email'], ['License Key', 'licenseCode'], ['Plan', 'plan'], ['Price (KES)', 'price'], ['Status', 'status'], ['Registered', 'registered'], ['Paid until', 'expiry']];
+    var q = function(v){ v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var out = [cols.map(function(c){ return q(c[0]); }).join(',')].concat(list.map(function(r){ return cols.map(function(c){ return q(r[c[1]]); }).join(','); }));
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out.join('\n')], { type: 'text/csv' })); a.download = 'companies_' + chxDay(Date.now()) + '.csv'; a.click();
+  }
+  window.chxExportCsv = function(){ chxCsv(chxList()); };
+  window.bulkExportCompanies = function(){ var ids = Array.from(bulkSelections.companies); chxCsv(companies.filter(function(c){ return ids.indexOf(String(c.id || c.companyName)) > -1; })); };
+  function chxPicked(){ var ids = Array.from(bulkSelections.companies); return companies.filter(function(c){ return ids.indexOf(String(c.id || c.companyName)) > -1 && c._row; }); }
+  function chxBulkGuard(){
+    if (!canWrite){ alert('Read-only: hub admin sign-in missing.'); return null; }
+    var l = chxPicked(); if (!l.length){ alert('Select at least one company that is tracked in the registry.'); return null; } return l;
+  }
+  window.chxBulkDeactivate = async function(){
+    var l = chxBulkGuard(); if (!l) return;
+    if (!confirm('Deactivate ' + l.length + ' compan' + (l.length === 1 ? 'y' : 'ies') + '? Their users will be locked out.')) return;
+    for (var i = 0; i < l.length; i++) await patch(l[i].companyId, { status: 'suspended', note: 'Deactivated by admin' }, 'Deactivated ' + l[i].companyName);
+    bulkSelections.companies.clear(); renderCompanies();
+  };
+  window.chxBulkExtend = async function(sel){
+    var days = Number(sel.value); sel.value = ''; if (!days) return;
+    var l = chxBulkGuard(); if (!l) return;
+    if (!confirm('Extend ' + l.length + ' compan' + (l.length === 1 ? 'y' : 'ies') + ' by ' + (days === 365 ? '1 year' : days + ' days') + '? Each one becomes Active.')) return;
+    for (var i = 0; i < l.length; i++) await window.hubExtend(l[i].companyId, days);
+    bulkSelections.companies.clear(); renderCompanies();
+  };
+  window.chxBulkPlan = async function(sel){
+    var plan = sel.value; sel.value = ''; if (!plan) return;
+    var l = chxBulkGuard(); if (!l) return; var price = signupPlanPrice(plan);
+    if (!confirm('Change ' + l.length + ' compan' + (l.length === 1 ? 'y' : 'ies') + ' to the ' + plan + ' plan?\nThe price is set to the list price (KES ' + price.toLocaleString() + ' / month). Paid-until dates are not changed.')) return;
+    for (var i = 0; i < l.length; i++) await patch(l[i].companyId, { plan: plan, price: price, amount_due: 0 }, 'Changed plan for ' + l[i].companyName + ' to ' + plan);
+    bulkSelections.companies.clear(); renderCompanies();
+  };
+  window.chxMenu = function(btn, ev){
+    if (ev) ev.stopPropagation();
+    var old = document.querySelector('.chx-menu'); if (old) old.remove();
+    var tr = btn.closest('tr'), id = tr.getAttribute('data-id'), c = co(id), s = c.status, items = [];
+    var it = function(l, fn, cls){ items.push('<button class="' + (cls || '') + '" data-id="' + esc(id) + '" onclick="' + fn + '">' + l + '</button>'); };
+    it('View overview', 'chxPick(this);chxCloseMenu()');
+    if (s === 'Pending'){ it('Approve', "chxAct(this,'approve');chxCloseMenu()"); it('Reject', "chxAct(this,'reject');chxCloseMenu()"); }
+    if (s === 'Active') it('Deactivate', "chxAct(this,'deact');chxCloseMenu()", 'dng');
+    if (s !== 'Untracked') it('Payments', "chxAct(this,'pay');chxCloseMenu()");
+    items.push('<hr>');
+    it('Delete company', "chxDelete(this)", 'dng');
+    var m = document.createElement('div'); m.className = 'chx-menu'; m.innerHTML = items.join(''); document.body.appendChild(m);
+    var r = btn.getBoundingClientRect(); m.style.top = Math.min(r.bottom + 4, window.innerHeight - m.offsetHeight - 8) + 'px'; m.style.left = Math.max(8, r.right - m.offsetWidth) + 'px';
+    setTimeout(function(){ document.addEventListener('click', chxCloseMenu, { once: true }); }, 0);
+  };
+  window.chxCloseMenu = function(){ var m = document.querySelector('.chx-menu'); if (m) m.remove(); };
+  window.chxDelete = function(btn){ var c = co(btn.getAttribute('data-id')); chxCloseMenu(); if (window.deleteCompany) window.deleteCompany(c.id || c.companyName); };
+
   window.renderCompanies = function(){
     var tbody = document.getElementById('companiesTable'); if (!tbody) return;
-    var search = (document.getElementById('companySearch').value || '').toLowerCase();
-    var planFilter = (document.getElementById('companyPlanFilter') || {}).value || '';
-    var statusFilter = (document.getElementById('companyStatusFilter') || {}).value || '';
+    var ey = document.getElementById('chxEyebrow');
+    if (ey) ey.textContent = (new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '') + ' \u00b7 Live Activity Monitor').toUpperCase();
     populateFilterOptionsLabeled('companyPlanFilter', companies.map(function(c){ return c.plan; }), 'All Plans');
     populateFilterOptionsLabeled('companyStatusFilter', companies.map(function(c){ return c.status; }), 'All Statuses');
-    var f = companies.filter(function(c){ return (c.companyName || '').toLowerCase().indexOf(search) > -1 || (c.orgCode || '').toLowerCase().indexOf(search) > -1 || (c.licenseCode || '').toLowerCase().indexOf(search) > -1 || (c.ownerName || '').toLowerCase().indexOf(search) > -1 || (c.email || '').toLowerCase().indexOf(search) > -1; });
-    if (planFilter) f = f.filter(function(c){ return planLabel(c.plan, "") === planFilter; });
-    if (statusFilter) f = f.filter(function(c){ return c.status === statusFilter; });
-    var pg = paginate(f, 'companies'), html = '';
-    if (!f.length) html = '<tr><td colspan="10" class="text-center p-6 text-gray-500">No companies yet.</td></tr>';
+    var f = chxList(), pg = paginate(f, 'companies'), html = '';
+    if (!f.some(function(c){ return String(c.companyId) === String(chx.sel); })) chx.sel = f.length ? String(f[0].companyId) : '';
+    if (!f.length) html = '<tr><td colspan="10" class="chx-none">No companies match these filters.</td></tr>';
     pg.pageItems.forEach(function(c){
-      html += '<tr><td class="p-4 pl-6"><input type="checkbox" class="companies-row-checkbox rounded border-gray-300 text-blue-600" value="' + esc(c.id || c.companyName) + '" onclick="onRowCheckToggle(\'companies\')"></td>' +
-        '<td>' + esc(c.companyName) + (c.apps ? '<div class="text-xs text-gray-500 mt-1">' + esc(c.apps) + '</div>' : '') + '</td><td class="font-mono text-xs whitespace-nowrap">' + (c.orgCode ? esc(c.orgCode) : '<span class="text-gray-400">-</span>') + '</td><td>' + esc(c.ownerName) + '</td><td>' + esc(c.email) + '</td><td class="font-mono text-xs whitespace-nowrap">' + (c.licenseCode ? esc(c.licenseCode) : '<span class="text-gray-400" title="Issued when the company is approved">-</span>') + '</td><td>' + esc(c.plan) + planLine(c) + (Number(c.extraUsers) > 0 ? '<div class="text-xs text-indigo-600 mt-1">+' + Number(c.extraUsers) + ' extra users</div>' : '') + '</td>' +
-        '<td><span class="px-2 py-1 rounded-full text-xs font-semibold ' + (badge[c.status] || 'bg-gray-100 text-gray-700') + '">' + esc(c.status) + '</span>' +
-        (c.expiry && c.expiry !== '-' ? '<div class="text-xs text-gray-500 mt-1">until ' + esc(c.expiry) + '</div>' : '') + (window.fundsDestinationLabel && c.status === 'Active' ? '<div class="text-xs text-gray-500 mt-1">Funds: ' + esc(window.fundsDestinationLabel(c.companyId)) + '</div>' : '') + '</td>' +
-        '<td>' + esc(c.registered || '-') + '</td><td class="pr-6 text-right">' + actions(c) + '</td></tr>';
+      var rid = esc(c.id || c.companyName), on = String(c.companyId) === String(chx.sel), chk = bulkSelections.companies.has(String(c.id || c.companyName));
+      html += '<tr data-id="' + esc(c.companyId) + '" class="' + (on ? 'on' : '') + '" onclick="chxPick(this)">' +
+        '<td class="c-chk" onclick="event.stopPropagation()"><input type="checkbox" class="companies-row-checkbox" value="' + rid + '"' + (chk ? ' checked' : '') + ' onclick="chxCheck(this)" aria-label="Select"></td>' +
+        '<td><div class="chx-co">' + esc(c.companyName) + '</div>' + (c.apps ? '<div class="chx-apps">' + esc(c.apps) + '</div>' : '') + '</td>' +
+        '<td class="chx-mono">' + (c.orgCode ? esc(c.orgCode) : '<span class="chx-muted">-</span>') + '</td>' +
+        '<td>' + esc(c.ownerName) + '</td><td class="chx-mail">' + esc(c.email) + '</td>' +
+        '<td class="chx-mono">' + (c.licenseCode ? esc(c.licenseCode) : '<span class="chx-muted" title="Issued when the company is approved">-</span>') + '</td>' +
+        '<td class="chx-plan"><b>' + esc(c.plan) + '</b>' + planLine(c).replace(/<div class="[^"]*">/g, '<small>').replace(/<\/div>/g, '</small>').replace(/<small>(POS [^<]*)<\/small>/, '<small class="pos">$1</small>').replace(/<small>(\u2713 All apps)<\/small>/, '<small class="ok">$1</small>') + (Number(c.extraUsers) > 0 ? '<small class="pos">+' + Number(c.extraUsers) + ' extra users</small>' : '') + '</td>' +
+        '<td><span class="chx-badge ' + esc(c.status) + '">' + esc(c.status) + '</span>' +
+          (c.expiry && c.expiry !== '-' ? '<div class="chx-until">' + (c.status === 'Active' ? 'Active until' : 'until') + '<br>' + esc(c.expiry) + '</div>' : '') +
+          (window.fundsDestinationLabel && c.status === 'Active' ? '<div class="chx-until">Funds: ' + esc(window.fundsDestinationLabel(c.companyId)) + '</div>' : '') + '</td>' +
+        '<td>' + esc(c.registered || '-') + '</td>' +
+        '<td onclick="event.stopPropagation()"><div class="chx-acts"><button class="chx-manage" onclick="chxPick(this)">Manage</button><button class="chx-more" onclick="chxMenu(this,event)" aria-label="More actions">&#8943;</button></div></td></tr>';
     });
     tbody.innerHTML = html;
     var set = function(id, v){ var e = document.getElementById(id); if (e) e.textContent = v; };
-    set('companyCount', companies.length); set('totalCompanies', companies.length);
-    set('activeCompanies', companies.filter(function(c){ return c.status === 'Active'; }).length);
-    set('trialCompanies', companies.filter(function(c){ return c.status === 'Pending'; }).length);
-    set('paidCompanies', companies.filter(function(c){ return Number(c.price || 0) > 0; }).length);
-    set('companyShowingCount', pg.pageItems.length);
+    var n = companies.length, act = companies.filter(CHX_CHIPS[1].f).length, tri = companies.filter(CHX_CHIPS[2].f).length, paid = companies.filter(CHX_CHIPS[4].f).length;
+    set('companyCount', n); set('totalCompanies', n); set('activeCompanies', act); set('trialCompanies', tri); set('paidCompanies', paid);
+    set('companyShowingCount', pg.pageItems.length); set('companyTotalCount', n);
+    var bar = function(id, v){ var e = document.getElementById(id); if (e) e.style.width = (n ? Math.round(v / n * 100) : 0) + '%'; };
+    bar('chxBarActive', act); bar('chxBarTrial', tri); bar('chxBarPaid', paid);
+    var sp = document.getElementById('chxSpark'); if (sp) sp.innerHTML = chxSpark();
+    var ch = document.getElementById('chxChips');
+    if (ch) ch.innerHTML = CHX_CHIPS.map(function(k){ return '<button class="chx-chip' + (chx.chip === k.k ? ' on' : '') + '" onclick="chxChip(\'' + k.k + '\')">' + k.ic + k.l + ' (' + companies.filter(k.f).length + ')</button>'; }).join('');
     renderPageNumbers('companyPageNumbers', 'companies', pg.totalPages, gotoCompanyPage);
     updateBulkBar('companies');
+    chxPanel();
   };
   
 
@@ -5169,4 +5336,380 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
     (document.body || document.documentElement).appendChild(btn);
   });
   window.addEventListener('appinstalled', hide);
+})();
+
+/* Payments Management page: status chips, KPI cards, table, invoice detail panel.
+   Loaded after script.js. It replaces renderPayments() and reuses the existing data
+   (payments, companies), the invoice preview/print, renew, edit and bulk-import dialogs. */
+(function () {
+  'use strict';
+
+  var DAY = 86400000;
+  var VAT = 0.16;
+  var S = { chip: 'all', sel: '' };
+
+  function $(id) { return document.getElementById(id); }
+  function val(id) { var e = $(id); return e ? e.value : ''; }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function n2(n) { return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 0 }); }
+  function kes(n) { return 'KES ' + n2(n); }
+  function p2(n) { return n < 10 ? '0' + n : '' + n; }
+  function isoLocal(t) { var d = new Date(t); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+  function toast(m) { var d = document.createElement('div'); d.className = 'chx-toast'; d.textContent = m; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2800); }
+  function log(level, msg) { try { addLog(level, 'Developer', msg, 'Payments'); } catch (e) {} }
+
+  /* "2026-12-16" stays as-is (no timezone shifts); "12/18/2026" and "18/12/2026" are parsed; anything else is blank */
+  function dayOf(s) {
+    if (!s || s === '-') return '';
+    s = String(s).trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+    var t = Date.parse(s);
+    if (!isNaN(t)) return isoLocal(t);
+    var m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/);
+    if (m) { t = new Date(+m[3], +m[2] - 1, +m[1]).getTime(); if (!isNaN(t)) return isoLocal(t); }
+    return '';
+  }
+  function dayNum(d) { return d ? new Date(d + 'T00:00:00').getTime() : null; }
+
+  function amountOf(p) { return calculateInvoiceAmount(p); }
+  function planName(p) { var k = (p.plan || 'pro').toLowerCase().replace(/\s+/g, ''); return (PRICING_PLANS[k] && PRICING_PLANS[k].label) || p.plan || '-'; }
+  function billingOf(p) { return isYearly(p.billing) ? 'Yearly' : 'Monthly'; }
+  function isCloud(p) { return p.source === 'cloud'; }
+  function status(p) { return p.status || 'Pending'; }
+  function badgeCls(s) { return ['Completed', 'Pending', 'Failed', 'Refunded'].indexOf(s) > -1 ? s : 'Pending'; }
+  function isMpesa(p) { return /m-?pesa/i.test(p.method || ''); }
+  function isBank(p) { return /bank/i.test(p.method || ''); }
+  function isSub(p) { var k = planKeyOf(p.plan || ''); return !!k && k !== 'free'; }
+
+  var CHIPS = [
+    { k: 'all', l: 'All Payments', ic: '<i class="fa-regular fa-credit-card c-p"></i>', f: function () { return true; } },
+    { k: 'completed', l: 'Completed', ic: '<i class="fa-solid fa-circle c-g"></i>', f: function (p) { return status(p) === 'Completed'; } },
+    { k: 'pending', l: 'Pending', ic: '<i class="fa-solid fa-hourglass-half c-a"></i>', f: function (p) { return status(p) === 'Pending'; } },
+    { k: 'failed', l: 'Failed', ic: '<i class="fa-solid fa-circle c-r"></i>', f: function (p) { return status(p) === 'Failed'; } },
+    { k: 'subs', l: 'Subscriptions', ic: '<i class="fa-solid fa-rotate c-p"></i>', f: isSub },
+    { k: 'mpesa', l: 'M-Pesa', ic: '<i class="fa-solid fa-mobile-screen c-g"></i>', f: isMpesa },
+    { k: 'bank', l: 'Bank Transfer', ic: '<i class="fa-solid fa-building-columns c-p"></i>', f: isBank }
+  ];
+
+  /* ---------- filtering ---------- */
+  function inRange(list) {
+    var fr = val('pmxFrom'), to = val('pmxTo');
+    if (!fr && !to) return list;
+    return list.filter(function (p) {
+      var d = dayOf(p.date);
+      if (!d) return false;
+      if (fr && d < fr) return false;
+      if (to && d > to) return false;
+      return true;
+    });
+  }
+  function filtered() {
+    var q = val('paymentSearch').toLowerCase().trim(), st = val('paymentStatusFilter'), me = val('paymentMethodFilter');
+    var chip = CHIPS.filter(function (c) { return c.k === S.chip; })[0] || CHIPS[0];
+    return inRange(payments).filter(function (p) {
+      if (q && [p.invoice, p.customer, p.email, planName(p), p.method, p.company].every(function (v) { return String(v || '').toLowerCase().indexOf(q) === -1; })) return false;
+      if (st && status(p) !== st) return false;
+      if (me && p.method !== me) return false;
+      return chip.f(p);
+    });
+  }
+  function cur() { return payments.filter(function (p) { return String(p.id) === String(S.sel); })[0] || null; }
+
+  /* ---------- small charts ---------- */
+  function monthSeries(fn) {
+    var now = new Date(), out = [];
+    for (var i = 5; i >= 0; i--) {
+      var d = new Date(now.getFullYear(), now.getMonth() - i, 1), key = d.getFullYear() + '-' + p2(d.getMonth() + 1);
+      out.push(fn(payments.filter(function (p) { return dayOf(p.date).slice(0, 7) === key; })));
+    }
+    return out;
+  }
+  function spark(pts, color, fill) {
+    var mx = Math.max.apply(null, pts), mn = Math.min.apply(null, pts), span = (mx - mn) || 1, flat = mx === mn;
+    var xy = pts.map(function (v, i) { return [(i * 19.2), flat ? 24 : (30 - ((v - mn) / span) * 24)]; });
+    var line = xy.map(function (a) { return a[0].toFixed(1) + ',' + a[1].toFixed(1); }).join(' ');
+    var last = xy[xy.length - 1];
+    return '<svg viewBox="0 0 96 34" preserveAspectRatio="none">' +
+      (fill ? '<defs><linearGradient id="pmxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + color + '" stop-opacity=".25"/><stop offset="1" stop-color="' + color + '" stop-opacity="0"/></linearGradient></defs><polygon points="0,34 ' + line + ' 96,34" fill="url(#pmxg)"/>' : '') +
+      '<polyline class="l" points="' + line + '" fill="none" stroke="' + color + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="2.4" fill="' + color + '"/></svg>';
+  }
+  function dailyBars() {
+    var counts = [], today = new Date(); today.setHours(0, 0, 0, 0);
+    for (var i = 27; i >= 0; i--) {
+      var key = isoLocal(today.getTime() - i * DAY);
+      counts.push(payments.filter(function (p) { return dayOf(p.date) === key; }).length);
+    }
+    var mx = Math.max.apply(null, counts.concat([1]));
+    return counts.map(function (c) { return '<i class="' + (c ? 'on' : '') + '" style="height:' + (c ? Math.max(8, Math.round(c / mx * 36)) : 4) + 'px"></i>'; }).join('');
+  }
+
+  /* ---------- insight + panel ---------- */
+  function periodEnd(p) {
+    var d = dayOf(p.date); if (!d) return '';
+    try { return isoLocal(nextPeriodDate(d, p.billing).getTime()); } catch (e) { return ''; }
+  }
+  function insight(p) {
+    var s = status(p), amt = kes(amountOf(p)), plan = planName(p), via = p.method && p.method !== 'N/A' ? p.method : 'the selected method';
+    var kind = p.source === 'renewal' ? 'Renewal' : (isYearly(p.billing) ? 'Annual' : 'Recurring');
+    var head = kind + ' ' + plan + ' subscription payment of ' + amt;
+    var d = dayOf(p.date), age = d ? Math.floor((Date.now() - dayNum(d)) / DAY) : 0;
+    if (s === 'Completed') {
+      var end = periodEnd(p);
+      return head + ' received via ' + via + (d ? ' on ' + d : '') + '.' + (end ? ' Coverage runs until ' + end + '.' : '') + ' Recommended action: send a receipt if the customer has not received one.';
+    }
+    if (s === 'Failed') return head + ' failed via ' + via + '. Recommended action: resend the invoice or ask the customer to retry.';
+    if (s === 'Refunded') return head + ' was refunded via ' + via + '. No action needed unless the customer is still using the plan.';
+    var wait = isMpesa(p) ? 'Awaiting network confirmation' : isBank(p) ? 'Awaiting bank confirmation' : /card/i.test(p.method || '') ? 'Awaiting card processor confirmation' : 'Awaiting verification';
+    var act = isMpesa(p) ? 'Verify reference on M-Pesa portal' : isBank(p) ? 'Check the deposit on the bank statement' : /card/i.test(p.method || '') ? 'Check the charge with the card processor' : /cash/i.test(p.method || '') ? 'Confirm the cash was received' : 'Confirm the payment with the customer';
+    return head + ' initiated via ' + via + '. ' + wait + '.' + (age >= 3 ? ' It has been pending for ' + age + ' days.' : '') + ' Recommended action: ' + act + '.';
+  }
+  function panel() {
+    var el = $('pmxPanel'); if (!el) return;
+    var p = cur();
+    if (!p) { el.innerHTML = '<div class="pmx-empty">Select an invoice to see its details.</div>'; return; }
+    var id = esc(p.id), s = status(p), amt = amountOf(p), cloud = isCloud(p);
+    var base = amt / (1 + VAT), vat = amt - base, d = dayOf(p.date), end = periodEnd(p);
+    var q = function (label, act, cls, off) { return '<button class="pmx-q ' + (cls || '') + '"' + (off ? ' disabled' : '') + ' onclick="pmxAct(\'' + act + '\',\'' + id + '\')">' + label + '</button>'; };
+    el.innerHTML =
+      '<div class="pmx-ph"><div><h3>Invoice <b>#' + esc(p.invoice) + '</b></h3><small>' + esc(p.company && !cloud ? p.company : p.customer) + '</small></div><span class="pmx-badge ' + badgeCls(s) + ' sm">' + esc(s) + '</span></div>' +
+      '<div class="pmx-psec"><div class="pmx-insight"><i class="fa-solid fa-wand-magic-sparkles"></i><div><b>AI Transaction Insight</b><p>' + esc(insight(p)) + '</p></div></div></div>' +
+      '<div class="pmx-psec"><h4>Quick Actions</h4><div class="pmx-qa">' +
+        q('Approve Payment', 'approve', 'pri pmx-mut', s === 'Completed' || cloud) + q('Resend Invoice', 'resend', '', false) +
+        q('View Receipt', 'receipt', '', false) + q('Mark as Failed', 'fail', 'pmx-mut', s === 'Failed' || cloud) +
+        q('Edit Details', 'edit', 'pmx-mut', cloud) + q('Download PDF', 'pdf', '', false) +
+      '</div></div>' +
+      '<div class="pmx-psec"><h4>Payment Metadata Summary</h4><dl class="pmx-kv">' +
+        '<dt>Amount</dt><dd>' + kes(amt) + (amt > 0 ? '<small>(' + kes(Math.round(base * 100) / 100) + ' base + ' + kes(Math.round(vat * 100) / 100) + ' VAT)</small>' : '') + '</dd>' +
+        '<dt>Method</dt><dd>' + esc(p.method || '-') + '</dd>' +
+        '<dt>Plan</dt><dd>' + esc(planName(p)) + ' &middot; ' + billingOf(p) + '</dd>' +
+        '<dt>Customer</dt><dd>' + esc(p.customer || '-') + '</dd>' +
+        '<dt>Contact</dt><dd>' + esc(p.email || '-') + '</dd>' +
+        '<dt>Created Date</dt><dd>' + esc(d || p.date || '-') + '</dd>' +
+        '<dt>Subscription Period</dt><dd>' + (d && end ? esc(d) + ' to ' + esc(end) : '-') + '</dd>' +
+      '</dl></div>';
+  }
+
+  /* ---------- status changes (shared by quick actions, row menu and bulk bar) ---------- */
+  function setStatus(p, st) {
+    if (isCloud(p)) return false;
+    p.status = st;
+    if (p.source === 'signup') {
+      var c = (typeof companies !== 'undefined' ? companies : []).filter(function (x) { return String(x.companyName) === String(p.company || p.customer) || (p.email && String(x.email) === String(p.email)); })[0];
+      if (c) { c.paymentStatus = st === 'Completed' ? 'Paid' : st; try { persistCompanies(); } catch (e) {} }
+    } else { try { persistPayments(); } catch (e) {} }
+    return true;
+  }
+  function find(id) { return payments.filter(function (p) { return String(p.id) === String(id); })[0] || null; }
+
+  function receiptMail(p) {
+    var amt = kes(amountOf(p)), end = periodEnd(p);
+    var body = 'Hello ' + (p.customer || '') + ',\n\nThank you for your payment. Here are the details:\n\n' +
+      'Invoice: ' + p.invoice + '\nPlan: ' + planName(p) + ' (' + billingOf(p) + ')\nAmount: ' + amt + '\nMethod: ' + (p.method || '-') + '\nStatus: ' + status(p) +
+      '\nDate: ' + (dayOf(p.date) || '-') + (end ? '\nCovered until: ' + end : '') + '\n\nAcacia Books Support';
+    return { to: p.email || '', subject: (status(p) === 'Completed' ? 'Receipt for invoice ' : 'Invoice ') + p.invoice, body: body };
+  }
+
+  window.pmxAct = function (act, id) {
+    var p = find(id); if (!p) return;
+    closeMenu();
+    if (act === 'approve') {
+      if (!confirm('Mark invoice ' + p.invoice + ' as completed?')) return;
+      if (setStatus(p, 'Completed')) { log('Info', 'Approved payment ' + p.invoice); renderPayments(); toast('Payment approved.'); }
+    } else if (act === 'fail') {
+      if (!confirm('Mark invoice ' + p.invoice + ' as failed?')) return;
+      if (setStatus(p, 'Failed')) { log('Info', 'Marked payment ' + p.invoice + ' as failed'); renderPayments(); toast('Marked as failed.'); }
+    } else if (act === 'resend') {
+      if (!p.email) return toast('This invoice has no customer email.');
+      var m = receiptMail(p); m.subject = 'Invoice ' + p.invoice + ' from Acacia Books';
+      m.body = m.body.replace('Thank you for your payment. Here are the details:', 'Please find your invoice details below:');
+      if (window.acxMailTo) window.acxMailTo(m); else location.href = 'mailto:' + p.email + '?subject=' + encodeURIComponent(m.subject) + '&body=' + encodeURIComponent(m.body);
+    } else if (act === 'receipt') {
+      if (status(p) !== 'Completed') return toast('No receipt yet: this payment is ' + status(p).toLowerCase() + '.');
+      previewPayment(p.id);
+    } else if (act === 'edit') {
+      if (isCloud(p)) return toast('Payments recorded in the cloud cannot be edited here.');
+      openPaymentModal(p.id);
+    } else if (act === 'pdf') {
+      previewPayment(p.id); printInvoice(p.id); closeModal();
+    } else if (act === 'preview') {
+      previewPayment(p.id);
+    } else if (act === 'renew') {
+      if (isCloud(p)) hubRenewPayment(p.id); else renewPayment(p.id);
+    } else if (act === 'delete') {
+      if (isCloud(p)) hubDeletePayment(p.id); else deletePayment(p.id);
+    }
+  };
+
+  window.pmxPick = function (el) {
+    var tr = el.closest ? el.closest('tr') : null, id = (tr || el).getAttribute('data-id'); if (id == null) return;
+    S.sel = id;
+    document.querySelectorAll('#paymentsTable tr.on').forEach(function (r) { r.classList.remove('on'); });
+    if (tr) tr.classList.add('on');
+    panel();
+  };
+  window.pmxCheck = function (cb) {
+    onRowCheckToggle('payments'); syncBulk();
+    if (cb.checked) { var tr = cb.closest('tr'); if (tr) pmxPick(tr); }
+  };
+  window.toggleSelectAll = window.pmxSelectAll = function (cb) { toggleSelectAllGeneric('payments', cb.checked); syncBulk(); };
+  function syncBulk() {
+    var n = bulkSelections.payments.size, bar = $('pmxBulk');
+    var c = $('selectedCount'); if (c) c.textContent = n;
+    if (bar) bar.querySelectorAll('[data-bulk]').forEach(function (b) { b.disabled = n === 0; });
+  }
+  function picked() { var ids = Array.from(bulkSelections.payments); return payments.filter(function (p) { return ids.indexOf(String(p.id)) > -1; }); }
+
+  window.pmxBulk = function (act) {
+    var l = picked(); if (!l.length) return toast('Select at least one invoice first.');
+    var editable = l.filter(function (p) { return !isCloud(p); });
+    if (act === 'export') return csv(l, 'payments_selected');
+    if (act === 'receipt') {
+      if (l.length > 1) return toast('Send receipts one at a time. Select a single invoice.');
+      if (!l[0].email) return toast('This invoice has no customer email.');
+      var m = receiptMail(l[0]); return window.acxMailTo ? window.acxMailTo(m) : (location.href = 'mailto:' + m.to + '?subject=' + encodeURIComponent(m.subject) + '&body=' + encodeURIComponent(m.body));
+    }
+    if (!editable.length) return toast('Payments recorded in the cloud cannot be changed here.');
+    if (act === 'complete') {
+      if (!confirm('Mark ' + editable.length + ' invoice(s) as completed?')) return;
+      editable.forEach(function (p) { setStatus(p, 'Completed'); });
+      log('Info', 'Bulk marked ' + editable.length + ' payments as completed');
+    } else if (act === 'refund') {
+      var done = editable.filter(function (p) { return status(p) === 'Completed'; });
+      if (!done.length) return toast('Only completed payments can be refunded.');
+      if (!confirm('Mark ' + done.length + ' completed invoice(s) as refunded?\n\nThis only records the refund here. Send the money back through M-Pesa, the bank or card yourself.')) return;
+      done.forEach(function (p) { setStatus(p, 'Refunded'); });
+      log('Info', 'Marked ' + done.length + ' payments as refunded');
+    } else if (act === 'delete') {
+      var del = editable.filter(function (p) { return p.source !== 'signup'; });
+      if (!del.length) return toast('Sign-up subscription invoices cannot be deleted. Change or remove the company instead.');
+      if (!confirm('Delete ' + del.length + ' selected payment(s)?' + (del.length < l.length ? '\n(Sign-up and cloud invoices are skipped.)' : ''))) return;
+      var gone = del.map(function (p) { return String(p.id); });
+      payments = payments.filter(function (p) { return gone.indexOf(String(p.id)) === -1; });
+      try { persistPayments(); } catch (e) {}
+      log('Error', 'Bulk deleted ' + del.length + ' payments');
+    }
+    bulkSelections.payments.clear();
+    renderPayments();
+  };
+
+  /* ---------- CSV ---------- */
+  function csv(list, name) {
+    var cols = [['Invoice', function (p) { return p.invoice; }], ['Customer', function (p) { return p.customer; }], ['Email', function (p) { return p.email; }],
+      ['Plan', planName], ['Billing', billingOf], ['Method', function (p) { return p.method; }], ['Status', status], ['Amount (KES)', amountOf], ['Date', function (p) { return dayOf(p.date) || p.date; }]];
+    var q = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var out = [cols.map(function (c) { return q(c[0]); }).join(',')].concat(list.map(function (p) { return cols.map(function (c) { return q(c[1](p)); }).join(','); }));
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out.join('\n')], { type: 'text/csv' }));
+    a.download = (name || 'payments') + '_' + isoLocal(Date.now()) + '.csv'; a.click();
+  }
+  window.pmxExportCsv = window.exportPayments = function () { csv(filtered(), 'payments'); };
+
+  /* ---------- header controls ---------- */
+  window.pmxChip = function (k) { S.chip = k; paginationState.payments.page = 1; renderPayments(); };
+  window.pmxPreset = function (v) {
+    var fr = $('pmxFrom'), to = $('pmxTo'), now = new Date(), today = isoLocal(now.getTime());
+    if (v === 'all') { fr.value = ''; to.value = ''; }
+    else if (v === 'year') { fr.value = now.getFullYear() + '-01-01'; to.value = today; }
+    else if (v !== 'custom') { fr.value = isoLocal(now.getTime() - Number(v) * DAY); to.value = today; }
+    var a = $('pmxPreset'), b = $('pmxTime'); if (a) a.value = v; if (b) b.value = v;
+    paginationState.payments.page = 1; renderPayments();
+  };
+  window.pmxRange = function () {
+    var a = $('pmxPreset'), b = $('pmxTime'), v = (val('pmxFrom') || val('pmxTo')) ? 'custom' : 'all';
+    [a, b].forEach(function (s) { if (!s) return; var o = s.querySelector('option[value="custom"]'); if (o) o.hidden = false; s.value = v; });
+    paginationState.payments.page = 1; renderPayments();
+  };
+  window.pmxRefresh = window.refreshPaymentsData = function () { renderPayments(); log('Info', 'Refreshed Payments Gateway Data'); toast('Payments refreshed.'); };
+  window.pmxAskAI = function () { toast('Ask AI is not connected to this panel yet.'); };
+  window.resetPaymentFilters = function () {
+    ['paymentSearch', 'paymentStatusFilter', 'paymentMethodFilter'].forEach(function (i) { var e = $(i); if (e) e.value = ''; });
+    S.chip = 'all'; pmxPreset('all');
+  };
+  window.filterPaymentsTable = function () { paginationState.payments.page = 1; renderPayments(); };
+
+  /* ---------- row menu ---------- */
+  function closeMenu() { var m = document.querySelector('.chx-menu'); if (m) m.remove(); }
+  window.pmxMenu = function (btn, ev) {
+    if (ev) ev.stopPropagation();
+    closeMenu();
+    var id = btn.closest('tr').getAttribute('data-id'), p = find(id); if (!p) return;
+    var items = [], it = function (l, act, cls) { items.push('<button class="' + (cls || '') + '" onclick="pmxAct(\'' + act + '\',\'' + esc(id) + '\')">' + l + '</button>'); };
+    it('View details', 'preview');
+    if (status(p) === 'Completed') it('Send receipt', 'resend'); else it('Resend invoice', 'resend');
+    it('Download PDF', 'pdf');
+    if (!isCloud(p)) {
+      if (status(p) !== 'Completed') it('Approve payment', 'approve');
+      if (status(p) !== 'Failed') it('Mark as failed', 'fail');
+    }
+    items.push('<hr>'); it('Delete payment', 'delete', 'dng');
+    var m = document.createElement('div'); m.className = 'chx-menu'; m.innerHTML = items.join(''); document.body.appendChild(m);
+    var r = btn.getBoundingClientRect();
+    m.style.top = Math.max(8, Math.min(r.bottom + 4, window.innerHeight - m.offsetHeight - 8)) + 'px';
+    m.style.left = Math.max(8, r.right - m.offsetWidth) + 'px';
+    setTimeout(function () { document.addEventListener('click', closeMenu, { once: true }); }, 0);
+  };
+
+  /* ---------- main render ---------- */
+  window.renderPayments = function () {
+    var tbody = $('paymentsTable'); if (!tbody) return;
+    var ey = $('pmxEyebrow');
+    if (ey) ey.textContent = (new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '') + ' \u00b7 Live Activity Monitor').toUpperCase();
+
+    var ranged = inRange(payments), f = filtered(), pg = paginate(f, 'payments'), html = '';
+    if (!f.some(function (p) { return String(p.id) === String(S.sel); })) S.sel = f.length ? String(f[0].id) : '';
+
+    if (!f.length) html = '<tr><td colspan="9" class="pmx-none">' + (payments.length ? 'No payments match these filters.' : 'No payments yet.') + '</td></tr>';
+    pg.pageItems.forEach(function (p) {
+      var id = esc(p.id), on = String(p.id) === String(S.sel), chk = bulkSelections.payments.has(String(p.id)), s = status(p), cloud = isCloud(p);
+      html += '<tr data-id="' + id + '" class="' + (on ? 'on' : '') + '" onclick="pmxPick(this)">' +
+        '<td class="c-chk" onclick="event.stopPropagation()"><input type="checkbox" class="payments-row-checkbox" value="' + id + '"' + (chk ? ' checked' : '') + ' onclick="pmxCheck(this)" aria-label="Select"></td>' +
+        '<td><button class="pmx-inv" onclick="pmxPick(this)">' + esc(p.invoice) + '</button>' + (cloud ? '<span class="pmx-cloud">Live</span>' : '') + '</td>' +
+        '<td><div class="pmx-co">' + esc(p.customer) + '</div><span class="pmx-sub">' + esc(planName(p)) + ' Tier &middot; ' + billingOf(p) + '</span></td>' +
+        '<td class="pmx-mail">' + (p.email ? esc(p.email) : '<span class="pmx-muted">-</span>') + '</td>' +
+        '<td><span class="pmx-amt">' + kes(amountOf(p)) + '</span></td>' +
+        '<td>' + esc(p.method || '-') + '</td>' +
+        '<td><span class="pmx-badge ' + badgeCls(s) + '">' + esc(s) + '</span></td>' +
+        '<td>' + esc(dayOf(p.date) || p.date || '-') + '</td>' +
+        '<td onclick="event.stopPropagation()"><div class="pmx-acts">' +
+          '<button class="pmx-manage" onclick="pmxAct(\'preview\',\'' + id + '\')">Preview</button>' +
+          '<button class="pmx-manage pmx-mut" onclick="pmxAct(\'renew\',\'' + id + '\')">Renew</button>' +
+          (cloud ? '' : '<button class="pmx-manage pmx-mut" onclick="pmxAct(\'edit\',\'' + id + '\')">Edit</button>') +
+          '<button class="pmx-more" onclick="pmxMenu(this,event)" aria-label="More actions">&#8943;</button>' +
+        '</div></td></tr>';
+    });
+    tbody.innerHTML = html;
+
+    /* KPI cards (date range only, so the chips and search do not change the headline numbers) */
+    var set = function (id, v) { var e = $(id); if (e) e.textContent = v; };
+    var done = ranged.filter(function (p) { return status(p) === 'Completed'; }), pend = ranged.filter(function (p) { return status(p) === 'Pending'; });
+    var fail = ranged.filter(function (p) { return status(p) === 'Failed' || status(p) === 'Refunded'; });
+    var revenue = done.reduce(function (a, p) { return a + amountOf(p); }, 0);
+    var resolved = done.length + fail.length, rate = resolved ? Math.round(done.length / resolved * 1000) / 10 : 0;
+    set('paymentRevenue', kes(revenue)); set('paymentCount', ranged.length); set('paymentPending', pend.length);
+    set('paymentSuccessRate', resolved ? rate + '%' : '-');
+    set('paymentCompleted', done.length + ' Succeeded \u00b7 ' + (!resolved ? 'No resolved payments yet' : rate >= 95 ? 'High Performance' : rate >= 80 ? 'Good Performance' : 'Needs Attention'));
+    set('pmxVolume', (ranged.length ? Math.round(f.length / ranged.length * 100) : 0) + '% Volume');
+    set('pmxTotalCount', ranged.length); set('paymentShowingCount', pg.pageItems.length);
+    var pf = $('pmxPendFill'); if (pf) pf.style.width = (ranged.length ? Math.round(pend.length / ranged.length * 100) : 0) + '%';
+
+    var rev = monthSeries(function (l) { return l.filter(function (p) { return status(p) === 'Completed'; }).reduce(function (a, p) { return a + amountOf(p); }, 0); });
+    var rt = monthSeries(function (l) { var d = l.filter(function (p) { return status(p) === 'Completed'; }).length, r = l.filter(function (p) { return ['Failed', 'Refunded'].indexOf(status(p)) > -1; }).length; return (d + r) ? d / (d + r) * 100 : 0; });
+    var sr = $('pmxSparkRev'); if (sr) sr.innerHTML = spark(rev, '#1d3b2a', false);
+    var sg = $('pmxSparkRate'); if (sg) sg.innerHTML = spark(rt, '#1fa463', true);
+    var bars = $('pmxBars'); if (bars) bars.innerHTML = dailyBars();
+    var tr = $('pmxTrend');
+    if (tr) {
+      var a = rev[5], b = rev[4];
+      if (b > 0) { var ch = Math.round((a - b) / b * 1000) / 10; tr.className = 'pmx-trend' + (ch < 0 ? ' dn' : ''); tr.innerHTML = '<i class="fa-solid fa-arrow-trend-' + (ch < 0 ? 'down' : 'up') + '"></i> ' + (ch >= 0 ? '+' : '') + ch + '% vs last month'; }
+      else if (a > 0) { tr.className = 'pmx-trend'; tr.innerHTML = '<i class="fa-solid fa-arrow-trend-up"></i> First revenue this month'; }
+      else { tr.className = 'pmx-trend flat'; tr.textContent = 'No revenue this month yet'; }
+    }
+
+    var ch = $('pmxChips');
+    if (ch) ch.innerHTML = CHIPS.map(function (k) { return '<button class="pmx-chip' + (S.chip === k.k ? ' on' : '') + '" onclick="pmxChip(\'' + k.k + '\')">' + k.ic + k.l + ' (' + ranged.filter(k.f).length + ')</button>'; }).join('');
+    renderPageNumbers('pageNumbers', 'payments', pg.totalPages, gotoPaymentPage);
+    var all = $('selectAllPayments'); if (all) { var boxes = document.querySelectorAll('.payments-row-checkbox'); all.checked = boxes.length > 0 && Array.prototype.every.call(boxes, function (b) { return b.checked; }); }
+    syncBulk();
+    panel();
+  };
 })();

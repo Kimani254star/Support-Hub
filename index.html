@@ -55,6 +55,7 @@
 <link rel="stylesheet" href="developer-dashboard.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@600&display=swap"><link rel="stylesheet" href="exec-dashboard.css"><link rel="stylesheet" href="website-manager.css"><link rel="stylesheet" href="system-logs.css"><link rel="stylesheet" href="business-analytics.css"><link rel="stylesheet" href="funds.css">
 <link rel="stylesheet" href="app-usage.css">
+<link rel="stylesheet" href="companies-hub.css">
 <link rel="stylesheet" href="dark-theme.css">
 </head>
 <body class="home-mode">
@@ -826,172 +827,160 @@
         </div>
     </div>
 </div>
-<div class="page p-4 sm:p-6 w-full bg-gray-50 min-h-screen" id="companies">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between border-b border-gray-200 pb-5 mb-6">
-        <div>
-            <div class="flex items-center gap-3">
-                <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Registered Companies</h1>
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                    <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-blue-500 animate-pulse"></span> Auto Sync Enabled
+<div class="page chx" id="companies">
+    <header class="chx-head">
+        <div class="chx-head-l">
+            <div class="chx-eyebrow" id="chxEyebrow">LIVE ACTIVITY MONITOR</div>
+            <div class="chx-titlerow">
+                <h1>Registered Companies</h1>
+                <span class="chx-sync"><i></i>Auto Sync Enabled</span>
+            </div>
+            <p>All companies registered through the Acacia Books website are displayed here automatically. &middot; Company Directory</p>
+        </div>
+        <div class="chx-head-r">
+            <div class="chx-range">
+                <select id="chxPreset" class="chx-sel" onchange="chxPreset(this.value)" aria-label="Date range">
+                    <option value="all">All time</option>
+                    <option value="7">Last 7 days</option>
+                    <option value="30">Last 30 days</option>
+                    <option value="90">Last 90 days</option>
+                    <option value="year">This year</option>
+                    <option value="custom" hidden>Custom range</option>
+                </select>
+                <label class="chx-date"><input type="date" id="chxFrom" onchange="chxRange()" aria-label="From date"><i class="fa-regular fa-calendar"></i></label>
+                <span class="chx-to">to</span>
+                <label class="chx-date"><input type="date" id="chxTo" onchange="chxRange()" aria-label="To date"><i class="fa-regular fa-calendar"></i></label>
+            </div>
+            <div class="chx-btns">
+                <button class="chx-btn" onclick="chxExportCsv()"><i class="fa-solid fa-download"></i> Export CSV</button>
+                <button class="chx-btn" onclick="chxRefresh()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                <button class="chx-btn lime" onclick="syncCompanies()"><i class="fa-solid fa-arrows-rotate"></i> Sync Companies</button>
+                <button class="chx-btn dark" onclick="chxAskAI()"><i class="fa-solid fa-plus"></i> Ask AI</button>
+                <span class="chx-icons">
+                    <button class="chx-ic" title="Website Manager" onclick="openPage('websites')"><i class="fa-solid fa-globe"></i></button>
+                    <button class="chx-ic" title="Notifications" onclick="openPage('notifications')"><i class="fa-regular fa-bell"></i></button>
                 </span>
             </div>
-            <p class="mt-2 text-sm text-gray-500">All companies registered through the Acacia Books website are displayed here automatically.</p>
         </div>
-        <div class="flex flex-wrap gap-2.5 mt-4 md:mt-0">
-            <button class="inline-flex items-center justify-center bg-blue-600 text-white font-medium text-sm px-4 py-2.5 rounded-lg shadow-sm hover:bg-blue-700 focus:ring-4 focus:ring-blue-100 transition-all cursor-pointer" onclick="syncCompanies()">
-                <span class="mr-2">🔄</span> Sync Companies
-            </button>
-            <button class="inline-flex items-center justify-center bg-white text-gray-700 font-medium text-sm px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 focus:ring-4 focus:ring-gray-100 transition-all cursor-pointer" onclick="exportCompanies()">
-                <span class="mr-2">📥</span> Export
-            </button>
-            <button class="inline-flex items-center justify-center bg-white text-gray-700 font-medium text-sm px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 focus:ring-4 focus:ring-gray-100 transition-all cursor-pointer" onclick="renderCompanies()">
-                <span class="mr-2">↻</span> Refresh
-            </button>
+    </header>
+
+    <div class="chx-chips" id="chxChips"></div>
+
+    <div class="chx-kpis">
+        <div class="chx-kpi feat" onclick="chxChip('all')">
+            <div class="chx-kpi-top"><span class="chx-kic"><i class="fa-solid fa-building"></i></span><b>Total Companies</b><i class="fa-solid fa-arrow-right chx-go"></i></div>
+            <div class="chx-kpi-num" id="companyCount">0</div>
+            <div class="chx-kpi-sub">Across all accounts</div>
+            <div class="chx-spark" id="chxSpark"></div>
+            <span class="chx-tag">All Accounts &middot; Organizations</span>
         </div>
+        <div class="chx-kpi" onclick="chxChip('active')">
+            <div class="chx-kpi-top"><span class="chx-kic g"><i class="fa-regular fa-circle-check"></i></span><b>Active</b></div>
+            <div class="chx-kpi-num" id="activeCompanies">0</div>
+            <div class="chx-kpi-sub">Operational &middot; Live Tenants</div>
+            <div class="chx-bar"><i id="chxBarActive" class="g"></i></div>
+        </div>
+        <div class="chx-kpi" onclick="chxChip('trial')">
+            <div class="chx-kpi-top"><span class="chx-kic a"><i class="fa-solid fa-hourglass-half"></i></span><b>Trial</b></div>
+            <div class="chx-kpi-num" id="trialCompanies">0</div>
+            <div class="chx-kpi-sub">Evaluation &middot; Free Tier</div>
+            <div class="chx-bar"><i id="chxBarTrial" class="a"></i></div>
+        </div>
+        <div class="chx-kpi" onclick="chxChip('paid')">
+            <div class="chx-kpi-top"><span class="chx-kic p"><i class="fa-regular fa-credit-card"></i></span><b>Paid Plans</b></div>
+            <div class="chx-kpi-num" id="paidCompanies">0</div>
+            <div class="chx-kpi-sub">Subscribed &middot; Premium Tier</div>
+            <div class="chx-bar"><i id="chxBarPaid" class="p"></i></div>
+        </div>
+        <span id="totalCompanies" hidden>0</span>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
-        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm transition-all hover:shadow-md">
-            <div class="flex justify-between items-start">
-                <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Total Companies</div>
-                <span class="text-blue-600 bg-blue-50 text-xs font-medium px-2.5 py-0.5 rounded-full">All Accounts</span>
-            </div>
-            <div class="mt-2 flex items-baseline justify-between">
-                <span class="text-3xl font-bold text-gray-900" id="companyCount">0</span>
-                <span class="text-gray-400 text-xs">Organizations</span>
-            </div>
-            <div class="w-full bg-gray-100 h-1.5 rounded-full mt-4 overflow-hidden">
-                <div class="bg-blue-500 h-full rounded-full" style="width: 100%"></div>
-            </div>
-        </div>
-
-        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm transition-all hover:shadow-md">
-            <div class="flex justify-between items-start">
-                <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Active</div>
-                <span class="text-emerald-700 bg-emerald-50 text-xs font-medium px-2 py-0.5 rounded">Operational</span>
-            </div>
-            <div class="mt-2 flex items-baseline justify-between">
-                <span class="text-3xl font-bold text-emerald-600" id="activeCompanies">0</span>
-                <span class="text-gray-400 text-xs">Live Tenants</span>
-            </div>
-            <div class="w-full bg-gray-100 h-1.5 rounded-full mt-4 overflow-hidden">
-                <div class="bg-emerald-500 h-full rounded-full" style="width: 80%"></div>
-            </div>
-        </div>
-
-        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm transition-all hover:shadow-md">
-            <div class="flex justify-between items-start">
-                <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Trial</div>
-                <span class="text-amber-700 bg-amber-50 text-xs font-medium px-2 py-0.5 rounded">Evaluation</span>
-            </div>
-            <div class="mt-2 flex items-baseline justify-between">
-                <span class="text-3xl font-bold text-amber-600" id="trialCompanies">0</span>
-                <span class="text-gray-400 text-xs">Free Tier</span>
-            </div>
-            <div class="w-full bg-gray-100 h-1.5 rounded-full mt-4 overflow-hidden">
-                <div class="bg-amber-500 h-full rounded-full" style="width: 35%"></div>
-            </div>
-        </div>
-
-        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm transition-all hover:shadow-md">
-            <div class="flex justify-between items-start">
-                <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Paid Plans</div>
-                <span class="text-indigo-700 bg-indigo-50 text-xs font-medium px-2 py-0.5 rounded">Subscribed</span>
-            </div>
-            <div class="mt-2 flex items-baseline justify-between">
-                <span class="text-3xl font-bold text-indigo-600" id="paidCompanies">0</span>
-                <span class="text-gray-400 text-xs">Premium</span>
-            </div>
-            <div class="w-full bg-gray-100 h-1.5 rounded-full mt-4 overflow-hidden">
-                <div class="bg-indigo-500 h-full rounded-full" style="width: 65%"></div>
-            </div>
-        </div>
-    </div>
-
-    <div id="companyBulkBar" class="hidden mb-4 p-3 bg-blue-50 border border-blue-200 rounded-xl flex items-center justify-between">
-        <div class="flex items-center gap-2 text-sm text-blue-900">
-            <span class="font-bold" id="selectedCompanyCount">0</span> companies selected
-        </div>
-        <div class="flex gap-2">
-            <button onclick="bulkExportCompanies()" class="px-3 py-1.5 bg-blue-600 text-white rounded text-xs font-medium hover:bg-blue-700 transition">Export Selected</button>
-            <button onclick="bulkDeleteCompanies()" class="px-3 py-1.5 bg-rose-600 text-white rounded text-xs font-medium hover:bg-rose-700 transition">Delete Selected</button>
-        </div>
-    </div>
-
-    <div class="mb-6 bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex flex-col xl:flex-row gap-3 items-center justify-between">
-        <div class="relative w-full xl:w-1/3">
-            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400 pointer-events-none">🔍</span>
-            <input type="text" id="companySearch" placeholder="Search company name, owner, email..." onkeyup="renderCompanies()" class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 w-full xl:w-auto">
-            <select id="companyPlanFilter" onchange="renderCompanies()" class="px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm focus:bg-white focus:ring-2 focus:ring-blue-500">
-                <option value="">All Plans</option>
-                <option value="Free">Free</option>
-                <option value="Starter">Starter</option>
-                <option value="Pro">Pro</option>
-                <option value="Business">Business</option>
-                <option value="Enterprise">Enterprise</option>
-                <option value="All Access">All Access</option>
-            </select>
-
-            <select id="companyStatusFilter" onchange="renderCompanies()" class="px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm focus:bg-white focus:ring-2 focus:ring-blue-500">
-                <option value="">All Statuses</option>
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-                <option value="Suspended">Suspended</option>
-            </select>
-
-            <button onclick="resetCompanyFilters()" class="px-3 py-2 border border-gray-300 text-gray-600 rounded-lg bg-gray-100 text-sm hover:bg-gray-200 transition">
-                Reset
-            </button>
-        </div>
-    </div>
-
-    <div class="overflow-x-auto bg-white rounded-xl border border-gray-200 shadow-sm w-full">
-        <table class="w-full text-left border-collapse min-w-[1000px]">
-            <thead>
-                <tr class="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                    <th class="p-4 pl-6 w-10">
-                        <input type="checkbox" id="selectAllCompanies" onclick="toggleSelectAllCompanies(this)" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
-                    </th>
-                    <th class="p-4 cursor-pointer hover:bg-gray-100" onclick="sortCompanies('company')">Company ↕</th>
-                    <th class="p-4 cursor-pointer hover:bg-gray-100" onclick="sortCompanies('orgcode')">Company ID ↕</th>
-                    <th class="p-4 cursor-pointer hover:bg-gray-100" onclick="sortCompanies('owner')">Owner ↕</th>
-                    <th class="p-4 cursor-pointer hover:bg-gray-100" onclick="sortCompanies('email')">Email ↕</th>
-                    <th class="p-4">License</th>
-                    <th class="p-4">Plan</th>
-                    <th class="p-4">Status</th>
-                    <th class="p-4 cursor-pointer hover:bg-gray-100" onclick="sortCompanies('registered')">Registered ↕</th>
-                    <th class="p-4 pr-6 text-right">Actions</th>
-                </tr>
-            </thead>
-            <tbody id="companiesTable" class="divide-y divide-gray-100 text-sm text-gray-700 font-normal">
-                <tr>
-                    <td colspan="8" class="text-center p-8 text-gray-500">No companies registered.</td>
-                </tr>
-            </tbody>
-        </table>
-
-        <div class="flex flex-col sm:flex-row items-center justify-between p-4 border-t border-gray-200 bg-gray-50 text-xs text-gray-500 gap-3">
-            <div class="flex items-center gap-4">
-                <span>Showing <span id="companyShowingCount" class="font-semibold text-gray-700">0</span> entries</span>
-                <div class="flex items-center gap-1">
-                    <span>Rows per page:</span>
-                    <select id="companyPageSize" onchange="changeCompanyPageSize()" class="bg-white border border-gray-300 rounded px-1.5 py-0.5 text-xs">
-                        <option value="10">10</option>
-                        <option value="25" selected>25</option>
-                        <option value="50">50</option>
-                        <option value="100">100</option>
+    <div class="chx-main">
+        <div class="chx-left">
+            <div class="chx-card chx-tools">
+                <label class="chx-search"><i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="companySearch" placeholder="Search company name, owner, email, license key..." onkeyup="paginationState.companies.page=1;renderCompanies()">
+                </label>
+                <div class="chx-filters">
+                    <select id="companyPlanFilter" class="chx-sel" onchange="paginationState.companies.page=1;renderCompanies()">
+                        <option value="">All Plans</option>
+                        <option value="Free">Free</option>
+                        <option value="Starter">Starter</option>
+                        <option value="Pro">Pro</option>
+                        <option value="Business">Business</option>
+                        <option value="Enterprise">Enterprise</option>
+                        <option value="All Access">All Access</option>
                     </select>
+                    <select id="companyStatusFilter" class="chx-sel" onchange="paginationState.companies.page=1;renderCompanies()">
+                        <option value="">All Statuses</option>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                        <option value="Suspended">Suspended</option>
+                    </select>
+                    <button class="chx-btn" onclick="resetCompanyFilters()">Reset</button>
                 </div>
             </div>
-            <div class="flex gap-1">
-                <button class="px-3 py-1 bg-white border border-gray-300 rounded hover:bg-gray-100 disabled:opacity-50" onclick="prevCompanyPage()">Previous</button>
-                <div id="companyPageNumbers" class="flex gap-1"></div>
-                <button class="px-3 py-1 bg-white border border-gray-300 rounded hover:bg-gray-100 disabled:opacity-50" onclick="nextCompanyPage()">Next</button>
+
+            <div class="chx-card chx-tablecard">
+                <div id="companyBulkBar" class="chx-bulk hidden">
+                    <span class="chx-bulk-n">Selected <b id="selectedCompanyCount">0</b> of <b id="companyTotalCount">0</b> companies</span>
+                    <span class="chx-bulk-sep"></span>
+                    <span class="chx-bulk-l">Bulk Actions:</span>
+                    <select class="chx-sel sm" onchange="chxBulkPlan(this)" aria-label="Change plan">
+                        <option value="">Change Plan</option>
+                        <option>Free</option><option>Starter</option><option>Pro</option><option>Business</option><option>Enterprise</option><option>All Access</option>
+                    </select>
+                    <button class="chx-btn sm" onclick="chxBulkDeactivate()">Deactivate</button>
+                    <select class="chx-sel sm" onchange="chxBulkExtend(this)" aria-label="Extend license">
+                        <option value="">Extend License</option>
+                        <option value="30">+30 days</option><option value="90">+90 days</option><option value="365">+1 year</option>
+                    </select>
+                    <button class="chx-btn sm" onclick="bulkExportCompanies()">Export Selected</button>
+                    <button class="chx-btn sm danger" onclick="bulkDeleteCompanies()">Delete Selected</button>
+                </div>
+                <div class="chx-scroll">
+                    <table class="chx-table">
+                        <thead>
+                            <tr>
+                                <th class="w-chk"><input type="checkbox" id="selectAllCompanies" onclick="toggleSelectAllCompanies(this)" aria-label="Select all"></th>
+                                <th class="srt" onclick="sortCompanies('company')">Company</th>
+                                <th class="srt" onclick="sortCompanies('orgcode')">Company ID</th>
+                                <th class="srt" onclick="sortCompanies('owner')">Owner</th>
+                                <th class="srt" onclick="sortCompanies('email')">Email</th>
+                                <th>License Key</th>
+                                <th>Plan</th>
+                                <th>Status</th>
+                                <th class="srt" onclick="sortCompanies('registered')">Registered</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="companiesTable">
+                            <tr><td colspan="10" class="chx-none">No companies registered.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="chx-foot">
+                    <div class="chx-foot-l">
+                        <span>Showing <b id="companyShowingCount">0</b> entries</span>
+                        <span class="chx-dot">&middot;</span>
+                        <span>Rows per page:</span>
+                        <select id="companyPageSize" class="chx-sel xs" onchange="changeCompanyPageSize()">
+                            <option value="10">10</option>
+                            <option value="25" selected>25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                    <div class="chx-pager">
+                        <button class="chx-btn xs" onclick="prevCompanyPage()">Previous</button>
+                        <div id="companyPageNumbers" class="chx-pages"></div>
+                        <button class="chx-btn xs" onclick="nextCompanyPage()">Next</button>
+                    </div>
+                </div>
             </div>
         </div>
+
+        <aside class="chx-card chx-panel" id="chxPanel"></aside>
     </div>
 </div>
 <div class="page" id="websites">
@@ -1142,179 +1131,161 @@
 </div>
 </div>
 
-<div class="page p-4 sm:p-6 w-full bg-gray-50 min-h-screen" id="payments">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between border-b border-gray-200 pb-5 mb-6">
-        <div>
-            <div class="flex items-center gap-3">
-                <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Payments Management</h1>
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
-                    <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Live Gateway
+<div class="page pmx" id="payments">
+    <header class="pmx-head">
+        <div class="pmx-head-l">
+            <div class="pmx-eyebrow" id="pmxEyebrow">LIVE ACTIVITY MONITOR</div>
+            <div class="pmx-titlerow">
+                <h1>Payments Management</h1>
+                <span class="pmx-sync"><i></i>Live Gateway</span>
+            </div>
+            <p>Track subscriptions, process new invoices, and monitor revenue flow in real-time. &middot; Revenue Ledger</p>
+        </div>
+        <div class="pmx-head-r">
+            <div class="pmx-range">
+                <select id="pmxPreset" class="pmx-sel" onchange="pmxPreset(this.value)" aria-label="Date range">
+                    <option value="all">All time</option>
+                    <option value="7">Last 7 days</option>
+                    <option value="30">Last 30 days</option>
+                    <option value="90">Last 90 days</option>
+                    <option value="year">This year</option>
+                    <option value="custom" hidden>Custom range</option>
+                </select>
+                <label class="pmx-date"><input type="date" id="pmxFrom" onchange="pmxRange()" aria-label="From date"><i class="fa-regular fa-calendar"></i></label>
+                <span class="pmx-to">to</span>
+                <label class="pmx-date"><input type="date" id="pmxTo" onchange="pmxRange()" aria-label="To date"><i class="fa-regular fa-calendar"></i></label>
+            </div>
+            <div class="pmx-btns">
+                <button class="pmx-btn" onclick="pmxExportCsv()"><i class="fa-solid fa-download"></i> Export CSV</button>
+                <button class="pmx-btn" onclick="pmxRefresh()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                <button class="pmx-btn lime pmx-mut" onclick="openPaymentModal()"><i class="fa-solid fa-plus"></i> New Payment</button>
+                <button class="pmx-btn dark" onclick="pmxAskAI()"><i class="fa-solid fa-plus"></i> Ask AI</button>
+                <span class="pmx-icons">
+                    <button class="pmx-ic pmx-mut" title="Bulk import payments" onclick="openBulkImportModal()"><i class="fa-solid fa-gear"></i></button>
+                    <button class="pmx-ic" title="Notifications" onclick="openPage('notifications')"><i class="fa-regular fa-bell"></i></button>
                 </span>
             </div>
-            <p class="mt-2 text-sm text-gray-500">Track subscriptions, process new invoices, and monitor revenue flow in real-time.</p>
         </div>
-        <div class="flex flex-wrap gap-2.5 mt-4 md:mt-0">
-            <button class="inline-flex items-center justify-center bg-blue-600 text-white font-medium text-sm px-4 py-2.5 rounded-lg shadow-sm hover:bg-blue-700 focus:ring-4 focus:ring-blue-100 transition-all cursor-pointer" onclick="openPaymentModal()">
-                <span class="mr-2">➕</span> New Payment
-            </button>
-            <button class="inline-flex items-center justify-center bg-white text-gray-700 font-medium text-sm px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 focus:ring-4 focus:ring-gray-100 transition-all cursor-pointer" onclick="openBulkImportModal()">
-                <span class="mr-2">📥</span> Bulk Import
-            </button>
-            <button class="inline-flex items-center justify-center bg-white text-gray-700 font-medium text-sm px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 focus:ring-4 focus:ring-gray-100 transition-all cursor-pointer" onclick="exportPayments()">
-                <span class="mr-2">📤</span> Export CSV
-            </button>
-            <button class="inline-flex items-center justify-center bg-white text-gray-700 font-medium text-sm px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 focus:ring-4 focus:ring-gray-100 transition-all cursor-pointer" onclick="refreshPaymentsData()">
-                <span class="mr-2">🔄</span> Refresh
-            </button>
-        </div>
-    </div>
+    </header>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
-        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm transition-all hover:shadow-md">
-            <div class="flex justify-between items-start">
-                <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Total Revenue</div>
-                <span class="text-green-600 bg-green-50 text-xs font-semibold px-2 py-0.5 rounded flex items-center gap-0.5">
-                    ▲ +12.5%
-                </span>
-            </div>
-            <div class="mt-2 flex items-baseline justify-between">
-                <span class="text-3xl font-bold text-gray-900" id="paymentRevenue">KES 0</span>
-                <span class="text-gray-400 text-xs">Gross</span>
-            </div>
-            <div class="w-full bg-gray-100 h-1.5 rounded-full mt-4 overflow-hidden">
-                <div class="bg-green-500 h-full rounded-full" style="width: 78%"></div>
-            </div>
-        </div>
+    <div class="pmx-chips" id="pmxChips"></div>
 
-        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm transition-all hover:shadow-md">
-            <div class="flex justify-between items-start">
-                <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Total Transactions</div>
-                <span class="text-blue-600 bg-blue-50 text-xs font-medium px-2.5 py-0.5 rounded-full">All-time</span>
-            </div>
-            <div class="mt-2 flex items-baseline justify-between">
-                <span class="text-3xl font-bold text-gray-900" id="paymentCount">0</span>
-                <span class="text-gray-400 text-xs">Orders</span>
-            </div>
-            <div class="w-full bg-gray-100 h-1.5 rounded-full mt-4 overflow-hidden">
-                <div class="bg-blue-500 h-full rounded-full" style="width: 100%"></div>
-            </div>
+    <div class="pmx-kpis">
+        <div class="pmx-kpi feat" onclick="pmxChip('completed')">
+            <div class="pmx-kpi-top"><span class="pmx-kic"><i class="fa-solid fa-coins"></i></span><b>Total Revenue</b><i class="fa-solid fa-arrow-right pmx-go"></i></div>
+            <div class="pmx-kpi-num" id="paymentRevenue">KES 0</div>
+            <div class="pmx-kpi-sub">Gross Revenue</div>
+            <div class="pmx-spark" id="pmxSparkRev"></div>
+            <span class="pmx-trend" id="pmxTrend"></span>
         </div>
-
-        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm transition-all hover:shadow-md">
-            <div class="flex justify-between items-start">
-                <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Pending Orders</div>
-                <span class="text-amber-700 bg-amber-50 text-xs font-medium px-2 py-0.5 rounded">Action Req.</span>
-            </div>
-            <div class="mt-2 flex items-baseline justify-between">
-                <span class="text-3xl font-bold text-amber-600" id="paymentPending">0</span>
-                <span class="text-gray-400 text-xs">Awaiting</span>
-            </div>
-            <div class="w-full bg-gray-100 h-1.5 rounded-full mt-4 overflow-hidden">
-                <div class="bg-amber-500 h-full rounded-full" style="width: 15%"></div>
-            </div>
+        <div class="pmx-kpi">
+            <div class="pmx-kpi-top"><span class="pmx-kic"><i class="fa-regular fa-credit-card"></i></span><b>Total Transactions</b></div>
+            <div class="pmx-kpi-num" id="paymentCount">0</div>
+            <div class="pmx-kpi-sub">All-time Orders</div>
+            <div class="pmx-bars" id="pmxBars"></div>
+            <span class="pmx-note" id="pmxVolume"></span>
         </div>
-
-        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm transition-all hover:shadow-md">
-            <div class="flex justify-between items-start">
-                <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Success Rate</div>
-                <span class="text-emerald-700 bg-emerald-50 text-xs font-medium px-2 py-0.5 rounded">High</span>
-            </div>
-            <div class="mt-2 flex items-baseline justify-between">
-                <span class="text-3xl font-bold text-green-600" id="paymentSuccessRate">98.4%</span>
-                <span class="text-gray-400 text-xs" id="paymentCompleted">0 Succeeded</span>
-            </div>
-            <div class="w-full bg-gray-100 h-1.5 rounded-full mt-4 overflow-hidden">
-                <div class="bg-emerald-500 h-full rounded-full" style="width: 98.4%"></div>
-            </div>
+        <div class="pmx-kpi" onclick="pmxChip('pending')" style="cursor:pointer">
+            <div class="pmx-kpi-top"><span class="pmx-kic a"><i class="fa-regular fa-clock"></i></span><b>Pending Orders</b></div>
+            <div class="pmx-kpi-num" id="paymentPending">0</div>
+            <div class="pmx-kpi-sub">Action Required &middot; Awaiting Verification</div>
+            <div class="pmx-pend"><i id="pmxPendFill"></i></div>
+        </div>
+        <div class="pmx-kpi">
+            <div class="pmx-kpi-top"><span class="pmx-kic g"><i class="fa-regular fa-circle-check"></i></span><b>Success Rate</b></div>
+            <div class="pmx-kpi-num" id="paymentSuccessRate">0%</div>
+            <div class="pmx-kpi-sub" id="paymentCompleted">0 Succeeded</div>
+            <div class="pmx-spark g" id="pmxSparkRate"></div>
         </div>
     </div>
 
-    <div id="bulkActionBar" class="hidden mb-4 p-3 bg-blue-50 border border-blue-200 rounded-xl flex items-center justify-between">
-        <div class="flex items-center gap-2 text-sm text-blue-900">
-            <span class="font-bold" id="selectedCount">0</span> transactions selected
-        </div>
-        <div class="flex gap-2">
-            <button onclick="bulkMarkAsPaid()" class="px-3 py-1.5 bg-green-600 text-white rounded text-xs font-medium hover:bg-green-700 transition">Mark Completed</button>
-            <button onclick="bulkSendReceipts()" class="px-3 py-1.5 bg-blue-600 text-white rounded text-xs font-medium hover:bg-blue-700 transition">Send Receipts</button>
-            <button onclick="bulkDelete()" class="px-3 py-1.5 bg-red-600 text-white rounded text-xs font-medium hover:bg-red-700 transition">Delete</button>
-        </div>
-    </div>
-
-    <div class="mb-6 bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex flex-col xl:flex-row gap-3 items-center justify-between">
-        <div class="relative w-full xl:w-1/3">
-            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400 pointer-events-none">🔍</span>
-            <input type="text" id="paymentSearch" placeholder="Search Invoice, Customer, Email, Transaction Code..." onkeyup="filterPaymentsTable()" class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 w-full xl:w-auto">
-            <select id="paymentStatusFilter" onchange="filterPaymentsTable()" class="px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm focus:bg-white focus:ring-2 focus:ring-blue-500">
-                <option value="">All Statuses</option>
-                <option value="Completed">Completed</option>
-                <option value="Pending">Pending</option>
-                <option value="Failed">Failed</option>
-                <option value="Refunded">Refunded</option>
-            </select>
-
-            <select id="paymentMethodFilter" onchange="filterPaymentsTable()" class="px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm focus:bg-white focus:ring-2 focus:ring-blue-500">
-                <option value="">All Methods</option>
-                <option value="M-Pesa">M-Pesa</option>
-                <option value="Credit Card">Credit Card</option>
-                <option value="Bank Transfer">Bank Transfer</option>
-                <option value="Cash">Cash</option>
-            </select>
-
-            <div class="flex items-center gap-1 bg-gray-50 border border-gray-300 rounded-lg px-2 py-1">
-                <input type="date" id="startDateFilter" onchange="filterPaymentsTable()" class="bg-transparent text-sm text-gray-700 focus:outline-none">
-                <span class="text-gray-400 text-xs">to</span>
-                <input type="date" id="endDateFilter" onchange="filterPaymentsTable()" class="bg-transparent text-sm text-gray-700 focus:outline-none">
-            </div>
-
-            <button onclick="resetPaymentFilters()" class="px-3 py-2 border border-gray-300 text-gray-600 rounded-lg bg-gray-100 text-sm hover:bg-gray-200 transition">
-                Reset
-            </button>
-        </div>
-    </div>
-
-    <div class="overflow-x-auto bg-white rounded-xl border border-gray-200 shadow-sm w-full">
-        <table class="w-full text-left border-collapse min-w-[1000px]">
-            <thead>
-                <tr class="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                    <th class="p-4 pl-6 w-10">
-                        <input type="checkbox" id="selectAllPayments" onclick="toggleSelectAll(this)" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
-                    </th>
-                    <th class="p-4 cursor-pointer hover:bg-gray-100" onclick="sortTable('invoice')">Invoice ↕</th>
-                    <th class="p-4 cursor-pointer hover:bg-gray-100" onclick="sortTable('customer')">Customer ↕</th>
-                    <th class="p-4 cursor-pointer hover:bg-gray-100" onclick="sortTable('email')">Email ↕</th>
-                    <th class="p-4 cursor-pointer hover:bg-gray-100" onclick="sortTable('amount')">Amount ↕</th>
-                    <th class="p-4">Method</th>
-                    <th class="p-4">Status</th>
-                    <th class="p-4 cursor-pointer hover:bg-gray-100" onclick="sortTable('date')">Date ↕</th>
-                    <th class="p-4 pr-6 text-right">Actions</th>
-                </tr>
-            </thead>
-            <tbody id="paymentsTable" class="divide-y divide-gray-100 text-sm text-gray-700 font-normal">
-            </tbody>
-        </table>
-
-        <div class="flex flex-col sm:flex-row items-center justify-between p-4 border-t border-gray-200 bg-gray-50 text-xs text-gray-500 gap-3">
-            <div class="flex items-center gap-4">
-                <span>Showing <span id="paymentShowingCount" class="font-semibold text-gray-700">0</span> entries</span>
-                <div class="flex items-center gap-1">
-                    <span>Rows per page:</span>
-                    <select id="pageSize" onchange="changePageSize()" class="bg-white border border-gray-300 rounded px-1.5 py-0.5 text-xs">
-                        <option value="10">10</option>
-                        <option value="25" selected>25</option>
-                        <option value="50">50</option>
-                        <option value="100">100</option>
+    <div class="pmx-main">
+        <div class="pmx-left">
+            <div class="pmx-card pmx-tools">
+                <label class="pmx-search"><i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="paymentSearch" placeholder="Search Invoice, Customer, Email, Transaction Code..." onkeyup="filterPaymentsTable()">
+                </label>
+                <div class="pmx-filters">
+                    <select id="paymentMethodFilter" class="pmx-sel" onchange="filterPaymentsTable()" aria-label="Method">
+                        <option value="">Method: All Methods</option>
+                        <option value="M-Pesa">Method: M-Pesa</option>
+                        <option value="Credit Card">Method: Credit Card</option>
+                        <option value="Bank Transfer">Method: Bank Transfer</option>
+                        <option value="Cash">Method: Cash</option>
                     </select>
+                    <select id="paymentStatusFilter" class="pmx-sel" onchange="filterPaymentsTable()" aria-label="Status">
+                        <option value="">Status: All Statuses</option>
+                        <option value="Completed">Status: Completed</option>
+                        <option value="Pending">Status: Pending</option>
+                        <option value="Failed">Status: Failed</option>
+                        <option value="Refunded">Status: Refunded</option>
+                    </select>
+                    <select id="pmxTime" class="pmx-sel" onchange="pmxPreset(this.value)" aria-label="Time">
+                        <option value="all">Time: All time</option>
+                        <option value="7">Time: Last 7 days</option>
+                        <option value="30">Time: Last 30 days</option>
+                        <option value="90">Time: Last 90 days</option>
+                        <option value="year">Time: This year</option>
+                        <option value="custom" hidden>Time: Custom range</option>
+                    </select>
+                    <button class="pmx-btn" onclick="resetPaymentFilters()">Reset</button>
                 </div>
             </div>
-            <div class="flex gap-1">
-                <button class="px-3 py-1 bg-white border border-gray-300 rounded hover:bg-gray-100 disabled:opacity-50" onclick="prevPage()">Previous</button>
-                <div id="pageNumbers" class="flex gap-1"></div>
-                <button class="px-3 py-1 bg-white border border-gray-300 rounded hover:bg-gray-100 disabled:opacity-50" onclick="nextPage()">Next</button>
+
+            <div class="pmx-card pmx-bulk pmx-mut" id="pmxBulk">
+                <span class="pmx-bulk-n">Selected <b id="selectedCount">0</b> of <b id="pmxTotalCount">0</b> invoices</span>
+                <span class="pmx-bulk-sep"></span>
+                <span class="pmx-bulk-l">Bulk Actions:</span>
+                <button class="pmx-btn sm" data-bulk onclick="pmxBulk('complete')"><i class="fa-regular fa-circle-check"></i> Mark Completed</button>
+                <button class="pmx-btn sm" data-bulk onclick="pmxBulk('receipt')"><i class="fa-regular fa-envelope"></i> Send Receipt</button>
+                <button class="pmx-btn sm" data-bulk onclick="pmxBulk('refund')"><i class="fa-solid fa-rotate-left"></i> Issue Refund</button>
+                <button class="pmx-btn sm" data-bulk onclick="pmxBulk('export')"><i class="fa-solid fa-download"></i> Export Selected</button>
+                <button class="pmx-btn sm danger" data-bulk onclick="pmxBulk('delete')">Delete Selected</button>
+            </div>
+
+            <div class="pmx-card pmx-tablecard">
+                <div class="pmx-scroll">
+                    <table class="pmx-table">
+                        <thead>
+                            <tr>
+                                <th class="w-chk"><input type="checkbox" id="selectAllPayments" onclick="pmxSelectAll(this)" aria-label="Select all"></th>
+                                <th class="srt" onclick="sortTable('invoice')">Invoice ID</th>
+                                <th class="srt" onclick="sortTable('customer')">Customer &amp; Company</th>
+                                <th class="srt" onclick="sortTable('email')">Email</th>
+                                <th class="srt" onclick="sortTable('amount')">Amount</th>
+                                <th>Method</th>
+                                <th>Status</th>
+                                <th class="srt" onclick="sortTable('date')">Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paymentsTable">
+                            <tr><td colspan="9" class="pmx-none">No payments yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pmx-foot">
+                    <div class="pmx-foot-l">
+                        <span>Showing <b id="paymentShowingCount">0</b> entries</span>
+                        <span class="pmx-dot">&middot;</span>
+                        <span>Rows per page:</span>
+                        <select id="pageSize" class="pmx-sel xs" onchange="changePageSize()">
+                            <option value="10">10</option>
+                            <option value="25" selected>25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                    <div class="pmx-pager">
+                        <button class="pmx-btn xs" onclick="prevPage()">Previous</button>
+                        <div id="pageNumbers" class="pmx-pages"></div>
+                        <button class="pmx-btn xs" onclick="nextPage()">Next</button>
+                    </div>
+                </div>
             </div>
         </div>
+
+        <aside class="pmx-card pmx-panel" id="pmxPanel"></aside>
     </div>
 </div>
 <div class="page" id="analytics">
