@@ -3367,7 +3367,7 @@ function devAutoRefresh(){
 
   
   var APP_NAMES = { books: '\uD83D\uDCDA Acacia Books', mail: '\uD83D\uDCEC Acacia Mail', crm: '\uD83E\uDD1D Acacia Books CRM', projects: '\uD83D\uDDC2\uFE0F Acacia Projects', payroll: '\uD83D\uDCB5 Acacia Payroll', sell: '\uD83D\uDED2 Acacia Sell', expenses: '\uD83E\uDDFE Acacia Expenses', plans: '\uD83D\uDCCB Acacia Plans', inventory: '\uD83D\uDCE6 Acacia Inventory', pos: '\uD83E\uDDFE Acacia POS',
-    budget: '\uD83D\uDCCA Budget', hospital: '\uD83C\uDFE5 Hospital', meet: '\uD83D\uDCF9 Meet', pay: '\uD83D\uDCB3 Pay', paywallet: '\uD83D\uDC5B Paywallet', school: '\uD83C\uDFEB School' };
+    budget: '\uD83D\uDCCA Budget', hospital: '\uD83C\uDFE5 Hospital', meet: '\uD83D\uDCF9 Meet', pay: '\uD83D\uDCB3 Pay', paywallet: '\uD83D\uDC5B Paywallet', school: '\uD83C\uDFEB School', messenger: '\uD83D\uDCAC Acacia Messenger' };
   function appName(k){ k = String(k || ''); return APP_NAMES[k.toLowerCase()] || (k ? '\uD83D\uDD39 ' + title(k) : 'Unknown'); }
   function appParts(k){ var s = appName(k), i = s.indexOf(' '); return i > 0 ? { e: s.slice(0, i), n: s.slice(i + 1) } : { e: '', n: s }; }
   var appsView = [];
