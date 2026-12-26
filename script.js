@@ -3367,7 +3367,7 @@ function devAutoRefresh(){
 
   
   var APP_NAMES = { books: '\uD83D\uDCDA Acacia Books', mail: '\uD83D\uDCEC Acacia Mail', crm: '\uD83E\uDD1D Acacia Books CRM', projects: '\uD83D\uDDC2\uFE0F Acacia Projects', payroll: '\uD83D\uDCB5 Acacia Payroll', sell: '\uD83D\uDED2 Acacia Sell', expenses: '\uD83E\uDDFE Acacia Expenses', plans: '\uD83D\uDCCB Acacia Plans', inventory: '\uD83D\uDCE6 Acacia Inventory', pos: '\uD83E\uDDFE Acacia POS',
-    budget: '\uD83D\uDCCA Budget', hospital: '\uD83C\uDFE5 Hospital', meet: '\uD83D\uDCF9 Meet', pay: '\uD83D\uDCB3 Pay', paywallet: '\uD83D\uDC5B Paywallet', school: '\uD83C\uDFEB School', messenger: '\uD83D\uDCAC Acacia Messenger' };
+    budget: '\uD83D\uDCCA Budget', hospital: '\uD83C\uDFE5 Hospital', meet: '\uD83D\uDCF9 Meet', pay: '\uD83D\uDCB3 Pay', paywallet: '\uD83D\uDC5B Paywallet', school: '\uD83C\uDFEB School' };
   function appName(k){ k = String(k || ''); return APP_NAMES[k.toLowerCase()] || (k ? '\uD83D\uDD39 ' + title(k) : 'Unknown'); }
   function appParts(k){ var s = appName(k), i = s.indexOf(' '); return i > 0 ? { e: s.slice(0, i), n: s.slice(i + 1) } : { e: '', n: s }; }
   var appsView = [];
@@ -3910,7 +3910,7 @@ function devAutoRefresh(){
   function planLine(c){
     var due = dueOf(c), yr = c.billing === 'Yearly';
     var h = '<div class="text-xs text-gray-500 mt-1">' + money(due) + (due > 0 ? (yr ? ' / year \u00b7 Full year (10% off)' : ' / month \u00b7 Monthly') : '') + '</div>';
-    var names = { mail: 'Acacia Mail', crm: 'Acacia Books CRM', projects: 'Acacia Projects', payroll: 'Acacia Payroll', sell: 'Acacia Sell', expenses: 'Acacia Expenses', plans: 'Acacia Plans', inventory: 'Acacia Inventory', pos: 'Acacia POS' };
+    var names = { mail: 'Acacia Mail', crm: 'Acacia Books CRM', projects: 'Acacia Projects', payroll: 'Acacia Payroll', sell: 'Acacia Sell', expenses: 'Acacia Expenses', plans: 'Acacia Plans', inventory: 'Acacia Inventory', pos: 'Acacia POS', pay: 'Acacia Pay' };
     if (c.posMode) h += '<div class="text-xs text-indigo-700 font-semibold mt-1">POS ' + (c.posMode === 'linked' ? 'on a paid Books plan' : 'on Free Books') + ' \u00b7 KES ' + Number(c.posPrice || POS_PRICE[c.posMode] || 0).toLocaleString() + ' / month' + (c.posUntil ? ' \u00b7 until ' + esc(String(c.posUntil).slice(0, 10)) : '') + '</div>';
     if (c.allApps) h += '<div class="text-xs text-emerald-700 font-semibold mt-1">\u2713 All apps</div>';
     else if (c.appList) h += '<div class="text-xs text-gray-500 mt-1">Apps: ' + String(c.appList).split(',').filter(Boolean).map(function(k){ return esc(names[k] || k); }).join(', ') + '</div>';
@@ -4005,6 +4005,7 @@ function devAutoRefresh(){
       '<div class="chx-psec"><div class="chx-insight"><i class="fa-solid fa-wand-magic-sparkles"></i><div><b>AI Account Insight</b><p>' + esc(chxInsight(c)) + '</p></div></div></div>' +
       '<div class="chx-psec"><h4>Quick Actions</h4><div class="chx-qa">' + qa + '</div></div>' +
       '<div class="chx-psec chx-fp"><h4>App Footprint Summary</h4><b>' + keys.length + ' Active App' + (keys.length === 1 ? '' : 's') + '</b><p>' + apps + '</p></div>' +
+      '<div class="chx-psec" data-payapp="' + esc(c.companyId) + '"></div>' +
       '<div class="chx-psec"><h4>Licensing Details</h4><dl class="chx-kv">' +
         '<dt>License</dt><dd>' + (c.licenseCode ? esc(c.licenseCode) : '-') + '</dd>' +
         '<dt>Plan</dt><dd>' + plan + '</dd>' +
