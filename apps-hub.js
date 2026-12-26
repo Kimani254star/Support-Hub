@@ -13,7 +13,8 @@
       sb.from('acacia_payments').select('*').order('created_at', { ascending: false })]);
     var bad = r.find(function (x) { return x.error; });
     if (bad) alert('Could not load: ' + bad.error.message);
-    data = { co: r[0].data || [], use: r[1].data || [], pay: r[2].data || [] };
+    var av = await sb.from('acacia_app_activity').select('company_id,app,user_key,role,last_seen');
+    data = { co: r[0].data || [], use: (r[1].data || []).concat(av.data || []), pay: r[2].data || [] };
     draw();
   }
   async function act(fn, id, days) {
